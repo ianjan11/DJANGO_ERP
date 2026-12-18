@@ -1,0 +1,43 @@
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Byte-compiled / cache files
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+
+# Logs & local debug traces
+*.log
+invoice_refresh.log
+
+# Environment files & secrets
+.env
+.env.*
+!.env.example
+
+# Django runtime artifacts
+db.sqlite3
+staticfiles/
+media/
+
+# Import / export staged files (keep source code & tests tracked)
+/data_exchange/imports/
+/data_exchange/exports/
+**/data_exchange/imports/
+**/data_exchange/exports/
+
+# IDEs & editors
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
