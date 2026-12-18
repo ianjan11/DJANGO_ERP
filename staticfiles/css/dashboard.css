@@ -157,65 +157,9 @@
 }
 
 
-
-/* Soft lavender card look for the inventory dashboard.
-   Load after your base CSS; it only touches .dashboard-page. */
-
-.dashboard-page {
-  background: #eef0fb;
-  border-radius: 24px;
-  padding: 20px;
-}
-
-.dashboard-page .chart-card {
-  background: #fff;
-  border: 0;
-  border-radius: 20px;
-  box-shadow: 0 8px 30px rgba(31, 42, 103, 0.10);
-  padding: 18px 20px 12px;
-}
-
-.dashboard-page .chart-card-header {
-  border-bottom: 0;
-  padding: 0 0 8px;
-}
-
-.dashboard-page .chart-eyebrow {
-  color: #9aa1bf;
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.dashboard-page .chart-title {
-  color: #1b2250;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-/* Apex tooltip: soft bubble */
-.apexcharts-tooltip {
-  border: 0 !important;
-  border-radius: 12px !important;
-  box-shadow: 0 8px 24px rgba(31, 42, 103, 0.18) !important;
-}
-.apexcharts-tooltip-title {
-  background: #f4f5fc !important;
-  border-bottom: 0 !important;
-  color: #1b2250;
-}
-
-
-
 @media (max-width: 575px) {
   .dash-toolbar { margin-bottom: var(--spacing-16); }
   .dash-switch span { display: none; } /* icon-only on phones, like the navbar */
-}
-
-/* ── Responsive ───────────────────────────────────────── */
-
-@media (max-width: 575px) {
   .dash-wrapper { padding-top: var(--spacing-24); }
   .dash-nav-grid {
     grid-template-columns: repeat(3, 1fr);
@@ -227,4 +171,277 @@
 
 @media (min-width: 1200px) {
   .dash-nav-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CHART DASHBOARDS  (Sales · Purchases · Accounting · Inventory)
+   No Bootstrap grid: a 12-column CSS grid driven by the width of
+   the dashboard itself (container queries), so layouts adapt when
+   the sidebar opens/closes, not just when the window resizes.
+
+   Markup:
+     <div class="main-wrapper dashboard-page">
+       <div class="dashboard">
+         <section class="dash-grid">
+           <article class="chart-card dash-col-4"> … </article>
+         </section>
+       </div>
+     </div>
+
+   Column spans (desktop):  dash-col-3 | 4 | 5 | 6 | 7 | 12
+   Chart heights:           chart-sm (220) | chart-md (300) | chart-lg (320)
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Page shell (soft lavender canvas) ────────────────────── */
+.dashboard-page {
+  --dash-gap: var(--spacing-20, 20px);
+  --dash-card-radius: 20px;
+  background: #eef0fb;
+  border-radius: 24px;
+  padding: var(--spacing-20, 20px);
+}
+
+.dashboard {
+  width: 100%;                  /* inline-size containment must never shrink-wrap to 0 */
+  min-width: 0;
+  container-type: inline-size;
+  container-name: dash;
+  display: flex;
+  flex-direction: column;
+  gap: var(--dash-gap);
+}
+
+
+/* ── Grid ─────────────────────────────────────────────────── */
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--dash-gap);
+  align-items: stretch;          /* equal-height cards in every row */
+}
+
+/* Mobile-first: everything full width */
+.dash-grid > .chart-card { grid-column: span 12; }
+
+/* Tablet: 2-up for small/medium cards, wide cards stay full */
+@container dash (min-width: 640px) and (max-width: 999px) {
+  .dash-grid > .dash-col-3,
+  .dash-grid > .dash-col-4,
+  .dash-grid > .dash-col-6 { grid-column: span 6; }
+
+  /* an orphan last card in a 2-up row fills the row */
+  .dash-grid > .dash-col-4:last-child:nth-child(odd),
+  .dash-grid > .dash-col-3:last-child:nth-child(odd) { grid-column: span 12; }
+}
+
+/* Desktop: true proportional layout */
+@container dash (min-width: 1000px) {
+  .dash-grid > .dash-col-3  { grid-column: span 3; }
+  .dash-grid > .dash-col-4  { grid-column: span 4; }
+  .dash-grid > .dash-col-5  { grid-column: span 5; }
+  .dash-grid > .dash-col-6  { grid-column: span 6; }
+  .dash-grid > .dash-col-7  { grid-column: span 7; }
+  .dash-grid > .dash-col-12 { grid-column: span 12; }
+}
+
+/* Four donuts are cramped between 1000 and 1250px: go 2×2 there */
+@container dash (min-width: 1000px) and (max-width: 1249px) {
+  .dash-grid > .dash-col-3 { grid-column: span 6; }
+}
+
+
+/* ── Fallback: browsers without container queries use viewport width ── */
+@supports not (container-type: inline-size) {
+  @media (min-width: 640px) and (max-width: 1249px) {
+    .dash-grid > .dash-col-3,
+    .dash-grid > .dash-col-4,
+    .dash-grid > .dash-col-6 { grid-column: span 6; }
+    .dash-grid > .dash-col-4:last-child:nth-child(odd),
+    .dash-grid > .dash-col-3:last-child:nth-child(odd) { grid-column: span 12; }
+  }
+  @media (min-width: 1250px) {
+    .dash-grid > .dash-col-3  { grid-column: span 3; }
+    .dash-grid > .dash-col-4  { grid-column: span 4; }
+    .dash-grid > .dash-col-5  { grid-column: span 5; }
+    .dash-grid > .dash-col-6  { grid-column: span 6; }
+    .dash-grid > .dash-col-7  { grid-column: span 7; }
+    .dash-grid > .dash-col-12 { grid-column: span 12; }
+  }
+}
+
+/* ── Card ─────────────────────────────────────────────────── */
+.dashboard-page .chart-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--surface-card, #fff);
+  border: 0;
+  border-radius: var(--dash-card-radius, 20px);
+  box-shadow: 0 8px 30px rgba(31, 42, 103, 0.10);
+  padding: 18px 20px 12px;
+  overflow: hidden;
+  transition: box-shadow .15s ease;
+}
+
+.dashboard-page .chart-card:hover { box-shadow: 0 12px 34px rgba(31, 42, 103, 0.14); }
+
+
+/* ── Header ───────────────────────────────────────────────── */
+.dashboard-page .chart-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-12);
+  padding: 0 0 8px;
+  border-bottom: 0;
+}
+
+.chart-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* Small context line: the period or category the chart covers */
+.dashboard-page .chart-eyebrow {
+  font-family: var(--font-suisseintl);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #9aa1bf;
+  font-size: 11px;
+  line-height: var(--leading-caption);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dashboard-page .chart-title {
+  font-family: var(--font-suisseintl);
+  letter-spacing: 0;
+  text-transform: none;
+  color: #1b2250;
+  font-size: 15px;
+  line-height: var(--leading-body);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Optional: buttons / legend toggles on the right of the header */
+.chart-card-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  flex-shrink: 0;
+}
+
+
+/* ── Body ─────────────────────────────────────────────────── */
+.chart-body {
+  flex: 1 1 auto;
+  display: block;
+  min-width: 0;
+  padding: var(--spacing-12) 0 var(--spacing-8);
+}
+
+
+
+/* Chart container: full width, height from a size class (no inline styles) */
+.chart-body > div {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: var(--chart-h, 300px);
+}
+
+.chart-sm { --chart-h: 220px; }
+.chart-md { --chart-h: 300px; }
+.chart-lg { --chart-h: 320px; }
+
+/* Loading state: chart_core.mount() empties the container, so an
+   empty one is a chart that has not rendered yet. */
+.chart-body > div:empty {
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    100deg,
+    var(--color-paper-white) 30%,
+    #eceef3 50%,
+    var(--color-paper-white) 70%
+  );
+  background-size: 200% 100%;
+  animation: chart-loading 1.4s ease-in-out infinite;
+}
+
+@keyframes chart-loading {
+  from { background-position: 100% 0; }
+  to   { background-position: -100% 0; }
+}
+
+
+/* ── ApexCharts skin ──────────────────────────────────────── */
+.chart-body .apexcharts-canvas { margin: 0 auto; }
+
+.chart-body .apexcharts-text,
+.chart-body .apexcharts-legend-text {
+  font-family: var(--font-suisseintl) !important;
+}
+
+.chart-body .apexcharts-legend-text { color: var(--color-slate) !important; }
+
+.chart-body .apexcharts-gridline { stroke: var(--color-mist); }
+
+.chart-body .apexcharts-xaxis-tick,
+.chart-body .apexcharts-xaxis line { stroke: var(--color-mist); }
+
+/* Tooltip */
+.apexcharts-tooltip.apexcharts-theme-light {
+  border: 1px solid var(--color-mist);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-dropdown);
+  background: var(--surface-card);
+  font-family: var(--font-suisseintl);
+  overflow: hidden;
+}
+
+.apexcharts-tooltip-title {
+  margin: 0 !important;
+  padding: var(--spacing-8) var(--spacing-12) !important;
+  background: var(--surface-canvas) !important;
+  border-bottom: 1px solid var(--color-mist) !important;
+  font-family: var(--font-suisseintl) !important;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-deep-indigo);
+}
+
+.apexcharts-tooltip-text-y-value { font-weight: var(--font-weight-semibold); }
+
+/* Chart empty message ("No data yet") */
+.chart-body .apexcharts-text.apexcharts-nodata-label,
+.chart-body .apexcharts-no-data { fill: var(--color-fog); }
+
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .dashboard-page {
+    --dash-gap: var(--spacing-12, 12px);
+    --dash-card-radius: var(--radius-lg, 16px);
+    border-radius: 16px;
+    padding: var(--spacing-8) var(--spacing-8) var(--spacing-24);
+  }
+
+  .dashboard-page .chart-card { padding: 14px 12px 8px; }
+   .chart-body { padding: var(--spacing-8) 0 var(--spacing-4); }
+}
+
+/* ── Reduced motion ───────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-page .chart-card { transition: none; }
+  .chart-body > div:empty {
+    animation: none;
+    background: var(--color-paper-white);
+  }
 }

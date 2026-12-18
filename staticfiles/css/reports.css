@@ -1,0 +1,283 @@
+/* ============================================================
+   REPORTS — P&L, Trial Balance, Balance Sheet, General Ledger, Aging
+   reports.css
+
+   Depends on: base.css tokens + doc_table.css
+   (.doc-card, .doc-toolbar, .doc-search, .doc-filter, .doc-scroll,
+    .doc-table, .td-*, .doc-footer, .doc-pager, .doc-table__empty).
+
+   This file only ADDS what reports need on top of doc_table.css and
+   never redefines its rules, so list pages that use doc_table.css are
+   not affected. Everything here is prefixed .rpt-* (plus the toolbar
+   date picker).
+   ============================================================ */
+
+:root {
+  --color-success:        #0f6e56;
+  --color-success-bg:     #e1f5ee;
+  --color-success-border: #9fe1cb;
+  --color-success-text:   #15803d;
+  --color-warning:        #854f0b;
+  --color-warning-bg:     #fdf0e0;
+  --color-warning-border: #f3d3a6;
+}
+
+
+/* ── Toolbar date picker (P&L, Trial Balance, Balance Sheet) ─ */
+.date-select-wrap { position: relative; display: inline-flex; align-items: center; }
+.date-select-icon {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  font-size: 13px; color: var(--color-fog); pointer-events: none;
+}
+.date-select-input {
+  height: 34px;
+  padding: 0 var(--spacing-12) 0 30px;
+  font-family: var(--font-suisseintl);
+  font-size: 13px;
+  color: var(--color-deep-ink);
+  background: var(--surface-card);
+  border: 1px solid var(--color-mist);
+  border-radius: var(--radius-inputs);
+  outline: none;
+  transition: border-color .12s ease, box-shadow .12s ease;
+}
+.date-select-input:focus { border-color: var(--color-sky-blue); box-shadow: 0 0 0 3px rgba(126,167,233,.18); }
+
+
+/* ── Banner (balance check) ───────────────────────────────── */
+.rpt-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  margin: 0 var(--spacing-24) var(--spacing-16);
+  padding: var(--spacing-12) var(--spacing-16);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  font-size: var(--text-body-sm);
+  line-height: 1.4;
+}
+.rpt-banner > i { flex-shrink: 0; }
+.rpt-banner--ok      { background: var(--color-success-bg); border-color: var(--color-success-border); color: var(--color-success); }
+.rpt-banner--error   { background: var(--color-danger-bg);  border-color: var(--color-danger-border);  color: var(--color-danger); }
+.rpt-banner--warning { background: var(--color-warning-bg); border-color: var(--color-warning-border); color: var(--color-warning); }
+
+
+/* ── Summary cards ────────────────────────────────────────── */
+.rpt-summary-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--spacing-12);
+  padding: 0 var(--spacing-24) var(--spacing-20);
+}
+.rpt-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--spacing-12) var(--spacing-16);
+  background: var(--surface-card);
+  border: 1px solid var(--color-mist);
+  border-radius: var(--radius-lg);
+}
+.rpt-summary__label { font-size: var(--text-caption); font-weight: var(--font-weight-medium); color: var(--color-slate); }
+.rpt-summary__value {
+  font-size: 18px;
+  line-height: 1.3;
+  letter-spacing: -0.2px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-deep-ink);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rpt-summary__sub { font-size: var(--text-caption); color: var(--color-fog); }
+
+
+/* ── Status text + amount modifiers ───────────────────────── */
+.rpt-text--ok      { color: var(--color-success-text); }
+.rpt-text--warning { color: var(--color-warning); }
+.rpt-text--danger  { color: var(--color-danger); }
+.rpt-amount--negative,
+.rpt-amount--expense { color: var(--color-danger); }
+.rpt-amount--strong  { font-weight: var(--font-weight-semibold); }
+
+.rpt-table .td-mono,
+.rpt-table .td-amount { font-variant-numeric: tabular-nums; }
+.td-amount--lg { font-size: var(--text-body); }
+
+
+/* ── Report tables (extend .doc-table) ────────────────────── */
+/* reports show full names, not ellipsised cells */
+.doc-table.rpt-table td { max-width: none; white-space: normal; }
+.rpt-table .td-primary { overflow: visible; }
+
+/* P&L / Trial Balance / Balance Sheet rows are not links */
+.rpt-table--static tbody tr { cursor: default; }
+.rpt-table--static tbody tr:hover { background: transparent; }
+
+/* section title row ("Income", "Expenses") */
+.doc-table thead tr:has(.rpt-section-head) { border-bottom: 0; }
+.rpt-section-head {
+  padding: var(--spacing-16) var(--spacing-16) var(--spacing-4) !important;
+  font-size: var(--text-body-sm) !important;
+  font-weight: var(--font-weight-semibold) !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-deep-indigo) !important;
+}
+
+/* column widths (replace inline styles) */
+.rpt-w-80  { width: 80px; }
+.rpt-w-110 { width: 110px; }
+.rpt-w-120 { width: 120px; }
+.rpt-w-130 { width: 130px; }
+.rpt-w-140 { width: 140px; }
+.rpt-w-220 { width: 220px; }
+.rpt-w-260 { width: 260px; }
+.rpt-w-300 { width: 300px; }
+
+/* totals footer row */
+.rpt-total-row { background: var(--surface-canvas); border-top: 1px solid var(--color-mist); }
+.rpt-total-row--grand { border-top-width: 2px; }
+.rpt-total-row td { padding: var(--spacing-12) var(--spacing-16); }
+.rpt-total-label { font-weight: var(--font-weight-semibold); color: var(--color-deep-indigo); }
+
+
+/* ── Net result (P&L) ─────────────────────────────────────── */
+.rpt-net {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-16);
+  margin: var(--spacing-16) var(--spacing-24) var(--spacing-24);
+  padding: var(--spacing-16) var(--spacing-20);
+  background: var(--surface-canvas);
+  border: 1px solid var(--color-mist);
+  border-radius: var(--radius-lg);
+}
+.rpt-net__label { font-size: var(--text-body-sm); font-weight: var(--font-weight-semibold); color: var(--color-deep-ink); }
+.rpt-net__value {
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-deep-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ── Balance Sheet layout ─────────────────────────────────── */
+.rpt-bs-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-16);
+  padding: 0 var(--spacing-24) var(--spacing-16);
+  align-items: start;
+}
+.rpt-bs-stack { display: flex; flex-direction: column; gap: var(--spacing-16); }
+.rpt-bs-grid .doc-toolbar { padding: var(--spacing-16) var(--spacing-16) var(--spacing-8); }
+.rpt-row--rollup { background: var(--surface-canvas); }
+
+.rpt-totals-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-16);
+  padding: var(--spacing-16) var(--spacing-24) var(--spacing-24);
+  border-top: 1px solid var(--color-mist);
+  background: var(--surface-canvas);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+}
+.rpt-kpi { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-16); }
+.rpt-kpi__label { font-size: var(--text-body-sm); color: var(--color-slate); }
+.rpt-kpi__value {
+  font-size: 20px;
+  letter-spacing: -0.2px;
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-deep-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ── Expandable rows (General Ledger, Aging) ──────────────── */
+.rpt-expand-row { cursor: pointer; }
+.rpt-expand-label { display: flex; align-items: center; gap: var(--spacing-8); }
+.rpt-chevron { font-size: 10px; color: var(--color-fog); transition: transform .15s ease; }
+.rpt-expand-row.is-open .rpt-chevron { transform: rotate(90deg); }
+
+.rpt-detail-row { display: none; }
+.rpt-detail-row.is-open { display: table-row; }
+.doc-table tbody tr.rpt-detail-row { cursor: default; }
+.doc-table tbody tr.rpt-detail-row:hover { background: transparent; }
+.doc-table td.rpt-detail-cell {
+  max-width: none;
+  padding: 0;
+  overflow: visible;
+  white-space: normal;
+  background: var(--surface-canvas);
+  border-bottom: 1px solid var(--color-mist);
+}
+
+/* nested table */
+.rpt-detail-table { width: 100%; border-collapse: collapse; font-size: var(--text-caption); }
+.rpt-detail-table thead tr { border-bottom: 1px solid var(--color-mist); color: var(--color-slate); }
+.rpt-detail-table th { padding: var(--spacing-8) var(--spacing-12); font-weight: var(--font-weight-medium); text-align: left; }
+.rpt-detail-table td { padding: var(--spacing-8) var(--spacing-12); border-bottom: 1px solid var(--color-mist); white-space: nowrap; }
+.rpt-detail-table tbody tr:last-child td { border-bottom: 0; }
+.rpt-detail-table th:first-child,
+.rpt-detail-table td:first-child { padding-left: 44px; }
+.rpt-detail-table th:last-child,
+.rpt-detail-table td:last-child  { padding-right: var(--spacing-16); }
+.rpt-detail-table .col-right  { text-align: right; }
+.rpt-detail-table .col-center { text-align: center; }
+.rpt-detail-table .td-mono,
+.rpt-detail-table .td-amount { font-size: var(--text-caption); font-variant-numeric: tabular-nums; }
+.rpt-detail-balance td { font-weight: var(--font-weight-semibold); color: var(--color-slate); }
+.rpt-detail-balance--closing td { color: var(--color-deep-indigo); }
+.rpt-badge-sm { font-size: 10px; padding: 2px 6px; }
+
+/* aging invoice rows: reference | due | badge | (filler) | amount */
+.rpt-detail-table td:nth-child(1) { width: 220px; }
+.rpt-detail-table td:nth-child(2) { width: 140px; }
+.rpt-detail-table td:nth-child(3) { width: 100px; }
+
+
+/* ── Aging buckets ────────────────────────────────────────── */
+.rpt-bucket--warn     { color: var(--color-warning); }
+.rpt-bucket--danger   { color: var(--color-danger); }
+.rpt-bucket--critical { color: var(--color-danger); font-weight: var(--font-weight-semibold); }
+
+
+/* ── Empty state wrapper ──────────────────────────────────── */
+.rpt-empty { padding: var(--spacing-48, 48px) var(--spacing-24); }
+.rpt-empty .doc-table__empty { padding: 0; }
+
+
+/* ── Print ────────────────────────────────────────────────── */
+@media print {
+  .doc-toolbar__actions,
+  .doc-toolbar form,
+  .doc-footer .doc-pager,
+  .rpt-chevron { display: none !important; }
+  .rpt-detail-row { display: table-row !important; }
+  .doc-card { box-shadow: none; border: 0; }
+  .rpt-banner, .rpt-summary, .rpt-net { break-inside: avoid; }
+}
+
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 992px) {
+  .rpt-bs-grid,
+  .rpt-totals-bar { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .rpt-banner { margin: 0 var(--spacing-16) var(--spacing-12); }
+  .rpt-summary-row { padding: 0 var(--spacing-16) var(--spacing-16); grid-template-columns: repeat(2, 1fr); }
+  .rpt-net { margin: var(--spacing-12) var(--spacing-16) var(--spacing-16); }
+  .rpt-bs-grid { padding: 0 var(--spacing-12) var(--spacing-12); gap: var(--spacing-12); }
+  .rpt-totals-bar { padding: var(--spacing-12) var(--spacing-16) var(--spacing-16); }
+  .rpt-detail-cell { overflow-x: auto; }
+  .rpt-detail-table { min-width: 640px; }
+  .rpt-detail-table th:first-child,
+  .rpt-detail-table td:first-child { padding-left: var(--spacing-16); }
+}

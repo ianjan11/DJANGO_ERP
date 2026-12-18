@@ -4,73 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="45b7f3c0-8f21-4351-bbe9-0251d494e96a" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/data_exchange/exports/19e0dc094c9448d0aa5713d7224ddb56.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/exports/2a023ca23d1a4154a0b81e2e60633f2f.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/exports/42f9bad247cb44be9b158f80a38dbd81.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/exports/4afa9a3fee674c3192198446778ded9c.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/exports/552313ae0fa94a0f8ca0737f37d23cca.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/exports/60695cf1e6a441afafaaf5f5f192cfa4.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/exports/70664c69410c4ac687d1194f01bf035c.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/exports/9bf1c77b7dbe46bd8533bd765c9b8db2.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/exports/a770576ae8364b01b395b00f890a23f8.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/exports/babca294dabc460b885bea5cdac52d9d.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/exports/bc51b7ec3a9b4f448bc5d35f2e85dc80.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/exports/f579d86604d14475ac138524205833a4.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/exports/fceeceadae494eb58e5ca3957931c8cf.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/062e368dd5244f64999822b65f5ad0b4.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/072f94e58c4c4bb98288fa8fd5e1d141.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/10a54a552a7244628916198b6868ad61.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/14debd9d3008407dac35581b42033f68.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/14ff3aa26c7f4a4a8f28716713485f22.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/2ccb8415d8694224b7124dddf2c6a51c.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/2e1d930ec9ba4348bc2809c9bed247bf.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/37578630b924473aa78e4ba83b6fa2bc.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/382044c53bf9459caebfc4e7317b1d5a.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/3d66f0a2bd964259aa6c3e3f941ae82f.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/46992533e70d423ea582dfa96804482b.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/4854a6a34d91469d924cfab9e97d81a4.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/4cacd968c8a94ea7b455e145786b14f4.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/4fc0f837df05484c88baf959943af4e0.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/512941157dfa40d58074f08aabe91dff.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/52ca4e7157e84fd99927098952c9ee20.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/5735b84110ad49aab571983a9d0b71f1.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/58847039cb274268bafc50766e433d12.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/5a65e354dd454a69b652f1c3e8b318fe.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/63a0dbb0fbe246e3864a3c4338ef0f09.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/66a8ce2ff9334272a35f88cc6e8e74b3.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/6c7e111a3fbe4759aa70e4dcc89c664b.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/7c76bff19a794a58b3fd9c2ff0d35849.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/81f1500af7eb47a3a01509dcc4fe0ab7.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/81f9d73aaec44d0fae8d929662d2424d.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/82da75bc14504d01844677d365ae7940.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/8346badae33147db80d224e8b164a913.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/8c12ed7c44c84c7784f7e30c3d1bd7c8.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/8d83879018a4421b9cfa81e672a994d3.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/8e52de7f7f944d2ca228e7a0068625d4.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/98bbf4ff76d34e2494b0d5e89156883c.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/9a74c15d856c45018a8af62a3da96145.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/9d94608ba30445c8906e867bd85daed7.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/9f2d1284509a42b39ef3dabbb1a5883b.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/a1d5b82b612b469da964e8af8403e20e.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/a2742165998348db88f37645d9e96dd7.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/a424986d876f40f6a56774159b150b69.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/b75809f8a7d54fe9bd912da80e0f1651.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/c2bd476b0b8741e9bd272bdad33c9c14.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/c66b08f4611a42a59b2a3cc91282a5aa.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/cb40a04601d14b93af3ceddf75b28e37.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/cd85d1afe41d4b8c8fc1f7af31635e53.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/d79aa647277d4755a5822c741a6d8764.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/d9aaa430feee4a90b66a979cb7b7d4f8.csv" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/e2cf0121e0024451bff37f3ee686481a.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/e590d3a4e7f4463ba62973611a5ba66e.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/e93c8462e80a42d2832cdaeec1e1c658.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/ed76bb747e794ced9b1db9e14051eb69.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/eed3248ed7fb4ef383fa8f0233972a06.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/f58fd02b763b488eb721818d120c2ce8.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/f84251daa3224ab5a033ccbec43e6123.xlsx" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/imports/1/f9821f92ade04c7294069ca86d0b24d6.xlsx" beforeDir="false" />
-    </list>
+    <list default="true" id="45b7f3c0-8f21-4351-bbe9-0251d494e96a" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />

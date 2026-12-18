@@ -262,27 +262,30 @@
 
 .date-select-wrap {
   position: relative;
-  display: flex;
+  display: inline-flex;
   align-items: center;
 }
 
 .date-select-icon {
   position: absolute;
-  left: 9px;
+  left: var(--spacing-12);
+  top: 50%;
+  transform: translateY(-50%);
   font-size: 13px;
+  line-height: 1;          /* stops the icon font adding extra height */
   color: var(--color-fog);
   pointer-events: none;
+  z-index: 1;              /* keeps it above the input background */
 }
-
 .date-select-input {
   height: 34px;
-  padding: 0 var(--spacing-12) 0 28px;
   font-family: var(--font-suisseintlmono);
   font-size: var(--text-caption);
   color: var(--color-deep-indigo);
   background: var(--surface-card);
   border: 1px solid var(--color-mist);
   border-radius: var(--radius-inputs);
+   padding-left: calc(var(--spacing-12) + 13px + var(--spacing-8)); /* 12 + icon + 8 gap */
   outline: none;
   cursor: pointer;
   width: 148px;
@@ -302,6 +305,10 @@
   font-size: var(--text-caption);
   color: var(--color-fog);
   flex-shrink: 0;
+}
+
+.date-select-wrap:focus-within .date-select-icon {
+  color: var(--color-deep-indigo);
 }
 
 /* ═══════════════════════════════════════════

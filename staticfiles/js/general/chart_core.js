@@ -1,9 +1,8 @@
-
 (function () {
   'use strict';
 
   // ============================================================
-  // Shared chart theme
+  // Theme (read from CSS tokens, with fallbacks)
   // ============================================================
 
   const DEFAULTS = {
@@ -29,7 +28,6 @@
     const value = getComputedStyle(document.documentElement)
       .getPropertyValue(name)
       .trim();
-
     return value || fallback;
   }
 
@@ -40,25 +38,22 @@
       ...DEFAULTS,
       purple: accent,
       indigo: accent,
-      mist: token('--color-mist', DEFAULTS.mist),
-      ink: token('--color-deep-ink', DEFAULTS.ink),
-      muted: token('--color-fog', DEFAULTS.muted),
-      card: token('--surface-card', DEFAULTS.card),
+      mist:   token('--color-mist',      DEFAULTS.mist),
+      ink:    token('--color-deep-ink',  DEFAULTS.ink),
+      muted:  token('--color-fog',       DEFAULTS.muted),
+      card:   token('--surface-card',    DEFAULTS.card),
     };
-
     FONT = token('--font-suisseintl', DEFAULT_FONT);
 
     return C;
   }
 
   // ============================================================
-  // Shared chart helpers
+  // Option helpers (passed to every module as `h`)
   // ============================================================
 
   const fmt = value =>
-    Number(value).toLocaleString(undefined, {
-      maximumFractionDigits: 2,
-    });
+    Number(value).toLocaleString(undefined, { maximumFractionDigits: 2 });
 
   function base(type, height) {
     return {
@@ -70,31 +65,29 @@
       toolbar: { show: false },
       zoom: { enabled: false },
       parentHeightOffset: 0,
+      offsetX: 0,
+      offsetY: 0,
       dropShadow: { enabled: false },
-       animations: {
+      animations: {
         enabled: true,
         easing: 'easeinout',
         speed: 600,
         animateGradually: { enabled: true, delay: 40 },
-        dynamicAnimation: { enabled: false },   // was true; it re-animates every updateOptions
+        dynamicAnimation: { enabled: false }, // avoids re-animating on updateOptions
       },
-
-
     };
   }
 
+  // Zero padding by default so the plot sits flush with the card padding.
+  // Pass { y: false } to hide horizontal gridlines,
+  // and { padding: { right: 8 } } to override any side.
   function grid(options = {}) {
     return {
       borderColor: C.mist,
       strokeDashArray: 0,
       xaxis: { lines: { show: false } },
       yaxis: { lines: { show: options.y !== false } },
-      padding: {
-        top: 0,
-        right: 10,
-        bottom: 0,
-        left: 6,
-      },
+      padding: { top: 0, right: 0, bottom: 0, left: 0, ...options.padding },
     };
   }
 
@@ -110,16 +103,23 @@
     };
   }
 
+  // Y-axis labels, left-aligned. Their exact position is measured and
+  // corrected by alignToHeader() below.
+  //   yaxis: { labels: h.yLabel({ formatter: v => fmt(Math.round(v)) }) }
+  function yLabel(extra = {}) {
+    return axisLabel({
+      align: 'left',
+      offsetX: 0,
+      maxWidth: 48,
+      ...extra,
+    });
+  }
+
   function tip(unit, extra = {}) {
     return {
       theme: 'light',
-      style: {
-        fontSize: '11px',
-        fontFamily: FONT,
-      },
-      y: {
-        formatter: value => `${fmt(value)} ${unit}`,
-      },
+      style: { fontSize: '11px', fontFamily: FONT },
+      y: { formatter: value => `${fmt(value)} ${unit}` },
       marker: { show: true },
       ...extra,
     };
@@ -130,11 +130,7 @@
       text: 'No data yet',
       align: 'center',
       verticalAlign: 'middle',
-      style: {
-        color: C.muted,
-        fontSize: '12px',
-        fontFamily: FONT,
-      },
+      style: { color: C.muted, fontSize: '12px', fontFamily: FONT },
     };
   }
 
@@ -146,26 +142,96 @@
 
   function destroy(selector) {
     const instance = instances[selector];
-
     if (!instance) return;
 
     try {
+      if (instance.observer) instance.observer.disconnect();
       instance.chart.destroy();
     } catch (error) {
       console.warn('[charts] destroy error:', selector, error);
     }
-
     delete instances[selector];
   }
 
   function isMounted(selector, element) {
     const instance = instances[selector];
-
     return Boolean(
       instance &&
       instance.element === element &&
       element.isConnected
     );
+  }
+
+  // ── Align the chart's left edge with the card header ────────
+  // Apex reserves its own space left of the plot, and how much depends on
+  // the labels. So measure it: pull the chart left by that amount and make
+  // the canvas wider by the same amount so the right edge stays put.
+  // Also lines the legend's first marker up with the header.
+
+  const rectLeft = el => el.getBoundingClientRect().left;
+
+  function measureInsets(element) {
+    const base = rectLeft(element);
+    const labels = Array.from(element.querySelectorAll('.apexcharts-yaxis-label'));
+    const marker = element.querySelector('.apexcharts-legend-marker');
+    return {
+      labelInset: labels.length
+        ? Math.max(0, Math.round(Math.min(...labels.map(rectLeft)) - base)) : 0,
+      legendInset: marker ? Math.max(0, Math.round(rectLeft(marker) - base)) : null,
+    };
+  }
+
+  function applyAlignment(instance) {
+    const { element, chart } = instance;
+    const parent = element.parentElement;
+    if (!parent || !element.isConnected) return;
+
+    const width = parent.clientWidth;
+    const inset = instance.labelInset || 0;
+
+    element.style.transform = inset ? `translateX(-${inset}px)` : '';
+    instance.appliedWidth = width;
+
+    const placeLegend = () => {
+      const legend = element.querySelector('.apexcharts-legend');
+      const marker = element.querySelector('.apexcharts-legend-marker');
+      if (!legend || !marker) return;
+      legend.style.transform = '';
+      const shift = Math.round(rectLeft(marker) - rectLeft(parent));
+      if (shift) legend.style.transform = `translateX(${-shift}px)`;
+    };
+
+    if (inset) {
+      Promise.resolve(chart.updateOptions({ chart: { width: width + inset } }, true, false))
+        .then(placeLegend)
+        .catch(() => {});
+    } else {
+      placeLegend();
+    }
+  }
+
+  function alignToHeader(selector) {
+    const instance = instances[selector];
+    if (!instance || !instance.element.isConnected) return;
+
+    const { labelInset } = measureInsets(instance.element);
+    instance.labelInset = labelInset;
+    applyAlignment(instance);
+
+    // Re-apply when the card width changes (sidebar, window resize).
+    instance.observer = new ResizeObserver(() => {
+      if (instance.element.parentElement.clientWidth !== instance.appliedWidth) {
+        requestAnimationFrame(() => applyAlignment(instance));
+      }
+    });
+    instance.observer.observe(instance.element.parentElement);
+  }
+
+  function hasYAxisColumn(options) {
+    const type = options.chart && options.chart.type;
+    const horizontal = options.plotOptions && options.plotOptions.bar &&
+      options.plotOptions.bar.horizontal;
+    return (type === 'area' || type === 'bar') && !horizontal;
   }
 
   function mount(selector, options) {
@@ -176,38 +242,35 @@
       return null;
     }
 
-    // Avoid destroying and recreating a chart unnecessarily.
-    // This prevents animations from replaying on unrelated HTMX swaps.
+    // Already rendered into this exact element: leave it alone so
+    // unrelated HTMX swaps don't replay animations.
     if (isMounted(selector, element)) {
       return instances[selector].chart;
     }
 
-    // Destroy the previous instance if its element was replaced.
+    // Element was replaced (or never mounted): clean up and rebuild.
     destroy(selector);
-
     element.innerHTML = '';
 
     const chart = new ApexCharts(element, options);
+    instances[selector] = { element, chart };
 
-    instances[selector] = {
-      element,
-      chart,
-    };
-
-    chart.render().catch(error => {
-      console.error('[charts] render error:', selector, error);
-    });
+    chart.render()
+      .then(() => {
+        // Vertical area / column charts only; donuts and ranking bars
+        // have no y-axis column.
+        if (hasYAxisColumn(options)) alignToHeader(selector);
+      })
+      .catch(error => {
+        console.error('[charts] render error:', selector, error);
+      });
 
     return chart;
   }
 
   function pruneDetached() {
     Object.keys(instances).forEach(selector => {
-      const instance = instances[selector];
-
-      if (!instance.element.isConnected) {
-        destroy(selector);
-      }
+      if (!instances[selector].element.isConnected) destroy(selector);
     });
   }
 
@@ -218,17 +281,10 @@
   async function fetchData(url) {
     try {
       const response = await fetch(url, {
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest',
-        },
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
       });
-
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`);
-      }
-
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return await response.json();
-
     } catch (error) {
       console.error('[charts] fetch error:', error);
       return null;
@@ -236,7 +292,7 @@
   }
 
   // ============================================================
-  // App chart registration
+  // Module registration and boot
   // ============================================================
 
   const modules = {};
@@ -247,40 +303,28 @@
       console.warn(`[charts] module already registered: ${name}`);
       return;
     }
-
     modules[name] = config;
   }
 
   function getModuleUrl(config) {
     const holder = document.querySelector(config.urlSelector);
-
-    if (holder) {
-      return holder.getAttribute(config.urlAttribute);
-    }
-
-    return config.fallbackUrl || null;
+    return holder
+      ? holder.getAttribute(config.urlAttribute)
+      : config.fallbackUrl || null;
   }
 
   async function bootModule(name) {
     const config = modules[name];
-
     if (!config || loading[name]) return;
 
-    const available = config.selectors.filter(selector =>
-      document.querySelector(selector)
-    );
-
-    if (!available.length) return;
-
-    const pending = available.filter(selector => {
+    // Only boot when at least one container is present and not yet mounted.
+    const pending = config.selectors.some(selector => {
       const element = document.querySelector(selector);
-      return !isMounted(selector, element);
+      return element && !isMounted(selector, element);
     });
-
-    if (!pending.length) return;
+    if (!pending) return;
 
     const url = getModuleUrl(config);
-
     if (!url) {
       console.warn(`[charts] URL not found for module: ${name}`);
       return;
@@ -295,7 +339,6 @@
 
     try {
       const data = await fetchData(url);
-
       if (!data) return;
 
       loadTheme();
@@ -307,14 +350,13 @@
         base,
         grid,
         axisLabel,
+        yLabel,
         tip,
         noDataOpts,
         mount,
       });
-
     } catch (error) {
       console.error(`[charts] module initialization failed: ${name}`, error);
-
     } finally {
       loading[name] = false;
     }
@@ -322,14 +364,11 @@
 
   function bootCharts() {
     pruneDetached();
-
-    Object.keys(modules).forEach(name => {
-      bootModule(name);
-    });
+    Object.keys(modules).forEach(bootModule);
   }
 
   // ============================================================
-  // HTMX and DOM lifecycle
+  // Lifecycle: page events, HTMX, DOM changes
   // ============================================================
 
   let timer = null;
@@ -339,9 +378,10 @@
     timer = setTimeout(bootCharts, 30);
   }
 
+  // Events bubble to document, so listening there is enough.
+  // `pageshow` fires on window only, so it is registered separately.
   [
     'DOMContentLoaded',
-    'pageshow',
     'popstate',
 
     // HTMX 2.x
@@ -356,29 +396,31 @@
     'htmx:after:load',
     'htmx:history:restore',
     'htmx:after:init',
-  ].forEach(name => {
-    document.addEventListener(name, scheduleBoot);
-    window.addEventListener(name, scheduleBoot);
-  });
+  ].forEach(name => document.addEventListener(name, scheduleBoot));
 
-  // Observe inserted elements. This also handles containers inserted
-  // by code that does not trigger an HTMX event.
+  window.addEventListener('pageshow', scheduleBoot);
+
+  // Catch containers inserted without an HTMX event.
+  // Ignore nodes Apex itself adds, otherwise every render re-triggers a boot.
+  function isRelevantNode(node) {
+    return (
+      node.nodeType === 1 &&
+      !node.closest('.apexcharts-canvas') &&
+      !node.classList.contains('apexcharts-canvas') &&
+      !node.classList.contains('apexcharts-tooltip')
+    );
+  }
+
   function watchDom() {
     if (!document.body || watchDom.active) return;
-
     watchDom.active = true;
 
     new MutationObserver(mutations => {
-      for (const mutation of mutations) {
-        if (mutation.addedNodes.length) {
-          scheduleBoot();
-          return;
-        }
-      }
-    }).observe(document.body, {
-      childList: true,
-      subtree: true,
-    });
+      const relevant = mutations.some(m =>
+        Array.from(m.addedNodes).some(isRelevantNode)
+      );
+      if (relevant) scheduleBoot();
+    }).observe(document.body, { childList: true, subtree: true });
   }
 
   if (document.readyState === 'loading') {
@@ -396,12 +438,8 @@
     boot: bootCharts,
     destroy,
     pruneDetached,
-
-    get theme() {
-      return C;
-    },
+    get theme() { return C; },
   };
 
   window.bootCharts = bootCharts;
-
 })();

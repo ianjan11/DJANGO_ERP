@@ -1,0 +1,275 @@
+/* ═══════════════════════════════════════════════════════
+   DATA EXCHANGE — import additions
+   Load AFTER export.css (which owns the modal shell, buttons, alerts,
+   .dx-drop, .dx-file and .dx-result). Uses base.css tokens only.
+   Sections: 1 Full page · 2 Column mapping · 3 Match badges
+             4 Errors · 5 Preview table · 6 Confirm · 7 Mobile
+   ═══════════════════════════════════════════════════════ */
+
+/* ═══════════════════ 1. FULL PAGE ═══════════════════ */
+
+/* Full-page layout: fills the content area, header/footer span edge to edge */
+.dx-import-page {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  font-family: var(--font-suisseintl);
+  background: var(--surface-card);
+}
+
+/* Step fills the remaining height so the footer sits at the bottom */
+.dx-import-page > #ImportStep,
+.dx-import-page .dx-import-upload,
+.dx-import-page .dx-import-step {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.dx-import-page .dx-modal__body { flex: 1; }
+
+/* #ImportError sits between header and step, so give it the body gutter */
+.dx-import-page > #ImportError { margin: var(--spacing-16) var(--spacing-24) 0; }
+
+/* ═══════════════════ 2. COLUMN MAPPING ═══════════════════ */
+
+.dx-map {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--color-mist);
+  border-radius: var(--radius-cards);
+}
+
+.dx-map__row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1fr) minmax(180px, 1.4fr) 90px;
+  gap: var(--spacing-12);
+  align-items: center;
+  padding: var(--spacing-8) var(--spacing-12);
+  border-bottom: 1px solid var(--color-mist);
+}
+.dx-map__row:last-child { border-bottom: 0; }
+
+.dx-map__row--head {
+  font-size: var(--text-caption);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-slate);
+  background: var(--surface-canvas);
+}
+
+.dx-map__target {
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+  color: var(--color-carbon);
+}
+
+.dx-map__target small {
+  display: block;
+  font-size: var(--text-caption);
+  color: var(--color-fog);
+}
+
+.dx-map__req { margin-left: 2px; color: var(--color-danger); }
+
+.dx-map__row.is-missing .dx-select {
+  background-color: var(--color-danger-bg);
+  border-color: var(--color-danger-border);
+}
+
+/* ═══════════════════ 3. MATCH BADGES ═══════════════════ */
+
+.dx-conf {
+  display: inline-block;
+  padding: 0 var(--spacing-8);
+  font-size: var(--text-caption);
+  line-height: 20px;
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+  border-radius: var(--radius-badges);
+}
+
+.dx-conf--high   { color: var(--color-forest-teal); background: #f0faf6; }
+.dx-conf--medium { color: #8a4b12; background: #fff7ed; }
+.dx-conf--low,
+.dx-conf--ambiguous { color: var(--color-danger); background: var(--color-danger-bg); }
+.dx-conf--none,
+.dx-conf--manual { color: var(--color-slate); background: var(--color-mist); }
+
+/* ═══════════════════ 4. ERRORS ═══════════════════ */
+
+.dx-errors__list {
+  max-height: 180px;
+  margin: 0;
+  padding: var(--spacing-8) var(--spacing-12) var(--spacing-8) var(--spacing-24);
+  overflow-y: auto;
+  font-size: var(--text-body-sm);
+  line-height: var(--leading-body-sm);
+  color: var(--color-carbon);
+  background: var(--color-danger-bg);
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-cards);
+}
+
+/* ═══════════════════ 5. PREVIEW TABLE ═══════════════════ */
+
+.dx-preview__scroll {
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--color-mist);
+  border-radius: var(--radius-cards);
+}
+
+.dx-table {
+  width: 100%;
+  font-size: var(--text-caption);
+  border-collapse: collapse;
+}
+
+.dx-table th,
+.dx-table td {
+  padding: var(--spacing-4) var(--spacing-8);
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-mist);
+}
+
+.dx-table th {
+  position: sticky;
+  top: 0;
+  color: var(--color-slate);
+  background: var(--surface-canvas);
+}
+
+/* ═══════════════════ 6. CONFIRM ═══════════════════ */
+
+.dx-confirm {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  font-size: var(--text-body-sm);
+  color: var(--color-deep-indigo);
+  cursor: pointer;
+}
+
+/* ═══════════════════ 7. MOBILE ═══════════════════ */
+
+@media (max-width: 768px) {
+  .dx-import-page > #ImportError { margin-left: var(--spacing-16); margin-right: var(--spacing-16); }
+  .dx-map__row { grid-template-columns: 1fr; gap: var(--spacing-4); }
+  .dx-map__row--head { display: none; }
+}
+
+/* ── status counts ── */
+.dx-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--spacing-8); }
+.dx-stat { padding: var(--spacing-8) var(--spacing-12); background: var(--surface-canvas); border: 1px solid var(--color-mist); border-radius: var(--radius-cards); }
+.dx-stat b { display: block; font-family: var(--font-suisseintlmono); font-size: var(--text-body-lg); font-weight: var(--font-weight-semibold); color: var(--color-deep-indigo); }
+.dx-stat span { font-size: var(--text-caption); color: var(--color-slate); }
+.dx-stat--error { background: var(--color-danger-bg); border-color: var(--color-danger-border); }
+.dx-stat--error b { color: var(--color-danger); }
+.dx-stat--muted { opacity: .7; }
+
+/* ── collapsible mapping ── */
+.dx-mapping { border: 1px solid var(--color-mist); border-radius: var(--radius-cards); padding: var(--spacing-8) var(--spacing-12); }
+.dx-mapping > summary { display: flex; align-items: center; gap: var(--spacing-12); cursor: pointer; list-style: none; }
+.dx-mapping > summary::-webkit-details-marker { display: none; }
+.dx-mapping > summary::before { content: "\25B8"; color: var(--color-fog); }
+.dx-mapping[open] > summary::before { content: "\25BE"; }
+.dx-mapping > summary .dx-group__label { margin: 0; }
+.dx-mapping[open] > summary { margin-bottom: var(--spacing-12); }
+
+/* ── review & fix ── */
+.dx-lines { display: flex; flex-direction: column; gap: var(--spacing-8); }
+.dx-lines__head { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-12); flex-wrap: wrap; }
+.dx-lines__head .dx-group__label { margin: 0; }
+.dx-tabs { display: inline-flex; gap: var(--spacing-4); }
+.dx-tab { padding: 2px var(--spacing-12); font-family: var(--font-suisseintl); font-size: var(--text-caption); line-height: 24px; color: var(--color-slate); background: none; border: 1px solid var(--color-mist); border-radius: var(--radius-badges); cursor: pointer; }
+.dx-tab:hover { border-color: var(--color-fog); }
+.dx-tab.is-active { color: var(--color-card-white); background: var(--color-deep-indigo); border-color: var(--color-deep-indigo); }
+.dx-lines__notice { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--spacing-8); font-size: var(--text-body-sm); color: var(--color-slate); }
+.dx-lines__tools { display: inline-flex; gap: var(--spacing-8); }
+.dx-lines__pager { display: flex; align-items: center; justify-content: center; gap: var(--spacing-12); }
+.dx-lines .dx-empty { margin: 0; padding: var(--spacing-24); text-align: center; color: var(--color-forest-teal); }
+
+/* fix mode: cards */
+.dx-fix-list { display: flex; flex-direction: column; gap: var(--spacing-8); }
+.dx-fix { padding: var(--spacing-12); background: var(--surface-card); border: 1px solid var(--color-danger-border); border-left: 3px solid var(--color-danger); border-radius: var(--radius-cards); }
+.dx-fix__head { display: flex; align-items: center; gap: var(--spacing-8); margin-bottom: var(--spacing-8); }
+.dx-fix__title { font-size: var(--text-body-sm); color: var(--color-deep-indigo); }
+.dx-fix__tools { margin-left: auto; display: inline-flex; gap: var(--spacing-4); }
+.dx-fix__general { margin-bottom: var(--spacing-8); font-size: var(--text-body-sm); color: var(--color-danger); }
+.dx-fix__fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--spacing-12); }
+.dx-fix__field { display: flex; flex-direction: column; gap: var(--spacing-4); margin: 0; }
+.dx-fix__label { font-size: var(--text-caption); font-weight: var(--font-weight-semibold); letter-spacing: .04em; text-transform: uppercase; color: var(--color-slate); }
+.dx-fix__msg { font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-danger); }
+.dx-tag { padding: 0 var(--spacing-8); font-size: var(--text-caption); line-height: 20px; text-transform: uppercase; letter-spacing: .04em; color: var(--color-slate); background: var(--color-mist); border-radius: var(--radius-badges); }
+
+/* grid mode */
+.dx-lines__scroll { max-height: 65vh; }
+.dx-lines__table td { vertical-align: top; }
+.dx-lines__table tr.has-error { background: var(--color-danger-bg); }
+.dx-lines__table tr.is-excluded { opacity: .55; }
+.dx-lines__table th:first-child,
+.dx-lines__table td.dx-lines__rowcell { position: sticky; left: 0; z-index: 2; min-width: 96px; background: var(--surface-card); }
+.dx-lines__table th:first-child { z-index: 4; background: var(--surface-canvas); }
+.dx-lines__table tr.has-error td.dx-lines__rowcell { background: var(--color-danger-bg); }
+.dx-lines__num { font-weight: var(--font-weight-semibold); color: var(--color-deep-indigo); }
+.dx-lines__action { margin-left: var(--spacing-4); color: var(--color-fog); text-transform: uppercase; letter-spacing: .04em; }
+.dx-lines__icons { display: flex; gap: var(--spacing-4); margin-top: 2px; }
+.dx-icon-btn { padding: 0 var(--spacing-4); line-height: 20px; color: var(--color-slate); background: none; border: 0; border-radius: var(--radius-lg); cursor: pointer; }
+.dx-icon-btn:hover { color: var(--color-deep-indigo); background: var(--color-mist); }
+.dx-lines__errrow td { padding-top: 0; background: var(--color-danger-bg); }
+.dx-lines__errs { position: sticky; left: var(--spacing-8); display: flex; flex-wrap: wrap; gap: var(--spacing-4); width: max-content; max-width: min(900px, 70vw); white-space: normal; }
+.dx-chip { padding: 0 var(--spacing-8); font-size: var(--text-caption); line-height: 20px; border-radius: var(--radius-badges); }
+.dx-chip--error { color: var(--color-danger); background: var(--color-card-white); border: 1px solid var(--color-danger-border); white-space: normal; }
+.dx-cell { min-width: 110px; min-height: 28px; padding: 2px var(--spacing-8); font-size: var(--text-caption); }
+.dx-cell.is-invalid { border-color: var(--color-danger); background-color: var(--color-card-white); }
+.dx-cell.is-edited { border-color: var(--color-sky-blue); }
+
+/* sticky footer: Test / Complete are always reachable */
+.dx-modal__footer--sticky { position: sticky; bottom: 0; z-index: 20; box-shadow: 0 -4px 12px rgba(0, 0, 0, .06); }
+.dx-footer-status { flex: 1; text-align: center; font-size: var(--text-body-sm); color: var(--color-slate); }
+.dx-footer-status.is-error { color: var(--color-danger); }
+.dx-modal__footer-actions { align-items: center; }
+
+@media (max-width: 768px) {
+  .dx-stats { grid-template-columns: repeat(2, 1fr); }
+  .dx-footer-status { display: none; }
+}
+
+/* ── template download ── */
+.dx-template {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-12);
+  padding: var(--spacing-12) var(--spacing-16);
+  background: var(--surface-canvas);
+  border: 1px solid var(--color-mist);
+  border-radius: var(--radius-cards);
+}
+.dx-template__icon {
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; width: 36px; height: 36px;
+  font-size: var(--text-body);
+  color: var(--color-deep-indigo);
+  background: var(--surface-card);
+  border: 1px solid var(--color-mist);
+  border-radius: var(--radius-lg);
+}
+.dx-template__text { flex: 1; min-width: 0; }
+.dx-template__title { margin: 0; font-size: var(--text-body-sm); font-weight: var(--font-weight-medium); color: var(--color-deep-indigo); }
+.dx-template__hint  { margin: 2px 0 0; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-slate); }
+.dx-template .dx-btn { flex-shrink: 0; }
+.dx-template__select { flex: 0 1 220px; width: auto; }
+
+/* Sits between the header and the upload step, so give it the body gutter */
+.dx-import-page > .dx-template { margin: var(--spacing-16) var(--spacing-24) 0; }
+
+@media (max-width: 768px) {
+  .dx-template { flex-direction: column; align-items: stretch; }
+  .dx-template .dx-btn,
+  .dx-template__select { width: 100%; flex-basis: auto; }
+  .dx-import-page > .dx-template { margin-left: var(--spacing-16); margin-right: var(--spacing-16); }
+}

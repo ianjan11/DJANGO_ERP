@@ -1,0 +1,4 @@
+sku,name,barcode,product_type,category,uom,default_price,product_cost,inventory_valuation
+GPS,GYPSUM BOARD,,storable,GENERAL MATERIAL,Unit,17500.00,15500.0000,automated
+MST,"Masking Tape 3""",,storable,GENERAL MATERIAL,Unit,3000.00,2500.0000,automated
+SLT5,SILKOTERASIT,,storable,GENERAL MATERIAL,Unit,120000.00,,automated
