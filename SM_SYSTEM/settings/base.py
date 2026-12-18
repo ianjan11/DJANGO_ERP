@@ -218,30 +218,38 @@ LOGGING = {
 
 
 
+
+import os
+from pathlib import Path
+
+PRIVATE_STORAGE_ROOT = Path(
+    os.environ.get(
+        "PRIVATE_STORAGE_ROOT",
+        "/tmp/app-private",
+    )
+)
+
 STORAGES = {
-    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
     "exports": {
         "BACKEND": "data_exchange.storage.PrivateExportStorage",
         "OPTIONS": {
-            # Must be outside MEDIA_ROOT and outside any web-served directory.
-            "location": "/var/app-private/exports",
+            "location": str(PRIVATE_STORAGE_ROOT / "exports"),
             "file_permissions_mode": 0o600,
             "directory_permissions_mode": 0o700,
         },
-
-
     },
-
     "imports": {
         "BACKEND": "data_exchange.storage.PrivateImportStorage",
         "OPTIONS": {
-            # Must be outside MEDIA_ROOT and outside any web-served directory.
-            "location": "/var/app-private/imports",
+            "location": str(PRIVATE_STORAGE_ROOT / "imports"),
             "file_permissions_mode": 0o600,
             "directory_permissions_mode": 0o700,
         },
-
     },
-
 }

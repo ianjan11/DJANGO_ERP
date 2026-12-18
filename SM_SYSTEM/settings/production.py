@@ -40,3 +40,14 @@ X_FRAME_OPTIONS = "DENY"
 SECURE_HSTS_SECONDS = 31536000
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
+
+
+from pathlib import Path
+import os
+
+PRIVATE_STORAGE_ROOT = Path(
+    os.environ.get(
+        "PRIVATE_STORAGE_ROOT",
+        BASE_DIR / "private_storage",
+    )
+)
