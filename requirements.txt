@@ -26,7 +26,6 @@ factory_boy==3.3.3
 Faker==40.69.0
 gunicorn==26.2.0
 idna==3.19
-import-export==0.3.1
 iniconfig==2.3.0
 kombu==5.6.2
 openpyxl==3.1.5
