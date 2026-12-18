@@ -12,14 +12,13 @@ from .accounting_dashboard import accounting_dashboard
 from .reports.aging_reports.aging_reports import ar_aging_report, ap_aging_report
 
 from .move_views.move_updates import  (invoice_item_row, invoice_update, invoice_totals)
-from .move_views.sales_dashboard import sales_dashboard
 from .move_views.move_list import (customer_invoices, vendor_invoices,
                                    vendor_credit_notes_view , customer_credit_notes_view)
 
 from .move_views.move_updates import (invoice_update, invoice_totals, invoice_create_or_detail,
                                       invoice_item_row,
                                       post_invoice_view, cancel_invoice,
-                                      refresh_invoice_view, reset_invoice)
+                                      refresh_invoice_view, reset_invoice, delete_invoice_view)
 
 from .move_views.move_credit_note import issue_credit_note_view
 
@@ -46,3 +45,5 @@ from .configurations.taxes import (taxes_view,toggle_tax_view,tax_detail,create_
                                    get_empty_tax_form, edit_tax)
 
 from .charts import accounting_view_charts
+from .configurations.company_default_accounts import company_default_accounts_view, edit_default_accounts_view
+from .configurations.company_default_journals import company_default_journals_view, edit_default_journals_view

@@ -190,6 +190,9 @@ class Payment(models.Model):
                 name="payment_amount_gt_zero",
             )
         ]
+        permissions = [
+            ("can_post_payment", "Can post payments"),
+        ]
 
     def __str__(self):
         return f"{self.payment_number or 'DRAFT'} | {self.partner} | {self.amount} {self.currency}"
@@ -282,7 +285,8 @@ class Payment(models.Model):
 
 
     def get_reconciliation_line_ids(self):
-        from accounting.models import PaymentInvoiceLine
+        from accounting.models import PaymentInvoiceLine, AccountMoveLine
+
 
         application = (
             PaymentInvoiceLine.objects
@@ -296,7 +300,10 @@ class Payment(models.Model):
 
         invoice_line_ids = list(
             application.invoice_move.lines
-            .filter(account__allow_reconciliation=True)
+            .filter(
+                account__allow_reconciliation=True,
+                line_type=AccountMoveLine.LineType.RECEIVABLE,
+            )
             .values_list("id", flat=True)
         )
 

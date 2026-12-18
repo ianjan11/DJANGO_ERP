@@ -1,242 +1,222 @@
 {% load humanize %}
+
 <div class="main-wrapper">
+  <div class="detail-card doc{% if flags.locked %} detail-card--locked{% endif %}">
 
-<div class="detail-card{% if flags.locked %} detail-card--locked{% endif %}">
-
-      {% if flags.locked %}
-    <div class="detail-lock-banner" role="status">
-      <i class="bi bi-lock-fill" aria-hidden="true"></i>
-      <div class="detail-lock-banner-text">
-        <span class="detail-lock-banner-title">This record is locked.</span>
-        <span class="detail-lock-banner-reason">{{ lock_reason }}</span>
-      </div>
-    </div>
-  {% endif %}
-    {# ── Card title ── #}
-      <div class="table-toolbar">
-      <h5 class="table-toolbar-title">
-        {% if payment and payment.payment_number %} {{ payment.payment_number }}{% else %}New Payment{% endif %}
-      </h5>
-               {% if payment.pk %}
-          {% include "core/bread_crumbs.html" %}
-          {% endif %}
-    </div>
-
-     {% if payment.pk %}
-      <div class="action-card">
-
-      {% include "accounting/payments_templates/partials/action_buttons.html" %}
-          <div class="action-card-status">
-        {% if payment.state == "draft" %}
-          <span class="badge badge--draft"><i class="bi bi-pencil"></i> Draft</span>
-        {% elif payment.state == "posted" %}
-          <span class="badge badge--posted"><i class="bi bi-send-fill"></i> Posted</span>
-        {% elif payment.state == "reconciled" %}
-              <span class="badge badge--paid"><i class="bi bi-shield-check"></i> Reconciled</span>
-        {% elif payment.state == "cancelled" %}
-          <span class="badge badge--cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
-        {% else %}
-          <span class="badge">{{ payment.state }}</span>
-        {% endif %}
-      </div>
-    </div>
-      {% endif %}
-
-
-
-<form id="paymentForm"
-      hx-post="{% if payment and payment.pk %}{% url 'accounting:edit_payment' payment.id %}{% elif invoice and invoice.pk %}{% url 'accounting:create_payment' %}{% else %}{% url 'accounting:create_pre_payment' %}{% endif %}"
-      hx-target="#accounting-display"
-      method="post"
-      >
-  {% csrf_token %}
-
-
-  {% if errors %}
-  <div class="alert alert-danger" id="payment-errors">
-    <strong>Please fix the following errors:</strong>
-    <ul class="mb-0 mt-1">
-      {% for field, error_list in errors.items %}
-        {% if error_list %}
-          <li><strong>{{ field|title }}</strong>: {{ error_list.0 }}</li>
-        {% endif %}
-      {% endfor %}
-    </ul>
-  </div>
-  {% endif %}
-
-      {# Hidden Inputs #}
-  {% if invoice %}
-    <input type="hidden" name="invoice_id" id="allocations-input" value="{{ invoice.id }}">
-  {% endif %}
-  <input type="hidden" name="partner_type" value="{{ partner_type }}">
-
-      <div class="detail-header">
-        <div class="detail-cols">
-    {# ── First Row (Partner & Amount / Payment Type depending on layout balance) ── #}
-        <div class="detail-col">
-      {# Partner #}
-      <div class="form-group">
-        <label for="{{ payment_form.partner.id_for_label }}" class="form-label mb-0">
-          Partner <span style="color:#b91c1c">*</span>
-        </label>
-        {{ payment_form.partner }}
-        {% for error in payment_form.partner.errors %}
-          <div class="invalid-feedback d-block">{{ error }}</div>
-        {% endfor %}
-      </div>
-
-      {# Amount #}
-      <div class="form-group">
-        <label for="{{ payment_form.amount.id_for_label }}" class="form-label mb-0">
-          Amount <span style="color:#b91c1c">*</span>
-        </label>
-        {{ payment_form.amount }}
-        {% for error in payment_form.amount.errors %}
-          <div class="invalid-feedback d-block">{{ error }}</div>
-        {% endfor %}
-      </div>
-
-      {# Payment Type (or hidden if invoice) #}
-      {% if invoice %}
-        <div style="display: none;">
-          {{ payment_form.payment_type }}
-        </div>
-      {% else %}
-        <div class="form-group">
-          <label for="{{ payment_form.payment_type.id_for_label }}" class="form-label mb-0">
-            Payment Type <span style="color:#b91c1c">*</span>
-          </label>
-          {{ payment_form.payment_type }}
-          {% for error in payment_form.payment_type.errors %}
-            <div class="invalid-feedback d-block">{{ error }}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-
-      {# Payment Method #}
-      <div class="form-group">
-        <label for="{{ payment_form.payment_method.id_for_label }}" class="form-label mb-0">
-          Payment Method <span style="color:#b91c1c">*</span>
-        </label>
-        {{ payment_form.payment_method }}
-        {% for error in payment_form.payment_method.errors %}
-          <div class="invalid-feedback d-block">{{ error }}</div>
-        {% endfor %}
-      </div>
-
-      {# Journal #}
-      <div class="form-group">
-        <label for="{{ payment_form.journal.id_for_label }}" class="form-label mb-0">
-          Journal <span style="color:#b91c1c">*</span>
-        </label>
-        {{ payment_form.journal }}
-        {% for error in payment_form.journal.errors %}
-          <div class="invalid-feedback d-block">{{ error }}</div>
-        {% endfor %}
-      </div>
-    </div>
-
-    {# ── Second Row (Date, Currency & Memo) ── #}
-            <div class="detail-col ">
-      {# Date #}
-      <div class="form-group">
-        <label for="{{ payment_form.date.id_for_label }}" class="form-label mb-0">
-          Date <span style="color:#b91c1c">*</span>
-        </label>
-        {{ payment_form.date }}
-        {% for error in payment_form.date.errors %}
-          <div class="invalid-feedback d-block">{{ error }}</div>
-        {% endfor %}
-      </div>
-
-      {# Currency #}
-      <div class="form-group">
-        <label for="{{ payment_form.currency.id_for_label }}" class="form-label mb-0">Currency</label>
-        {{ payment_form.currency }}
-        {% for error in payment_form.currency.errors %}
-          <div class="invalid-feedback d-block">{{ error }}</div>
-        {% endfor %}
-      </div>
-
-      {# Memo #}
-      <div class="form-group">
-        <label for="{{ payment_form.memo.id_for_label }}" class="form-label mb-0">Memo</label>
-        {{ payment_form.memo }}
-        {% for error in payment_form.memo.errors %}
-          <div class="invalid-feedback d-block">{{ error }}</div>
-        {% endfor %}
-      </div>
-
-
-          </div>
+    {% if flags.locked and payment.pk %}
+      <div class="detail-lock-banner" role="status">
+        <i class="bi bi-lock-fill" aria-hidden="true"></i>
+        <div class="detail-lock-banner-text">
+          <span class="detail-lock-banner-title">This record is locked.</span>
+          <span class="detail-lock-banner-reason">{{ lock_reason }}</span>
         </div>
       </div>
-
-
-          <div class="tabs" data-tabs>
-{% if payment and payment.pk %}
-        <div class="tabs-bar" role="tablist">
-           <button type="button" class="tabs-btn active" data-tab="operations" role="tab">
-            <i class="bi bi-list-check"></i> Journal Items
-          </button>
-        </div>
-
-        {# ── Tab 1: Operations & Journal Items ── #}
-        <div class="tabs-panel active" data-tab-panel="operations" role="tabpanel">
-
-          <div class="inv-table-wrap">
-                  {% include "accounting/payments_templates/partials/journal_lines.html" %}
-          </div>
-
-        </div>
-
-      </div>
-   {% endif %}
-
-  {# ── Dynamic Actions ── #}
-      <div class="detail-card-footer">
-
-    {% if invoice %}
-      {# In Invoice Modal: Simply close/cancel the modal #}
-      <button type="button"
-              class="btn btn-secondary"
-              data-bs-dismiss="modal">
-        <i class="bi bi-x-lg me-1"></i> Cancel
-      </button>
-    {% else %}
-      {# Standalone Form: Navigate back to the specific list view #}
-      <button type="button"
-              class="btn btn-secondary"
-              hx-get="{{ back_url }}"
-              hx-target="#accounting-display"
-              hx-swap="innerHTML"
-              hx-push-url="true">
-        <i class="bi bi-arrow-left me-1"></i> Back
-      </button>
     {% endif %}
 
-          {% if  payment  and payment.state == "draft" or invoice %}
-    <button type="submit" class="btn btn-primary">
-      <i class="bi bi-check-circle"></i>
-      {% if payment and payment.pk%}
-        Save Changes
-      {% elif invoice and invoice.pk %}
-        Pay Invoice
+    {# ── Card title + breadcrumbs ── #}
+    <div class="table-toolbar">
+      <h5 class="table-toolbar-title">
+        {% if payment and payment.payment_number %}{{ payment.payment_number }}{% else %}New Payment{% endif %}
+      </h5>
+      {% if payment.pk %}
+        {% include "core/bread_crumbs.html" %}
       {% endif %}
-    </button>
+    </div>
+
+    {# ── Actions (left) + status stepper (right) ── #}
+    {% if payment.pk %}
+      <div class="doc-bar">
+        <div class="doc-bar__actions">
+          {% include "accounting/payments_templates/partials/action_buttons.html" %}
+        </div>
+
+        {% if payment.state == "cancelled" %}
+          <span class="badge badge--cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
+        {% else %}
+          <ol class="doc-steps">
+            <li class="doc-step {% if payment.state == 'draft' %}active{% else %}done{% endif %}">Draft</li>
+            <li class="doc-step {% if payment.state == 'posted' %}active{% elif payment.state == 'reconciled' %}done{% endif %}">Posted</li>
+            <li class="doc-step {% if payment.state == 'reconciled' %}active{% endif %}">Reconciled</li>
+          </ol>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <form id="paymentForm"
+          hx-post="{% if payment and payment.pk %}{% url 'accounting:edit_payment' payment.id %}{% elif invoice and invoice.pk %}{% url 'accounting:create_payment' %}{% else %}{% url 'accounting:create_pre_payment' %}{% endif %}"
+          hx-target="#accounting-display"
+          method="post">
+
+      {% csrf_token %}
+
+      {% if errors %}
+        <div class="detail-card-errors" id="payment-errors" role="alert">
+          <strong>Please fix the following errors:</strong>
+          <ul>
+            {% for field, error_list in errors.items %}
+              {% if error_list %}
+                <li><strong>{{ field|title }}</strong>: {{ error_list.0 }}</li>
+              {% endif %}
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}
+
+      {# Hidden inputs #}
+      {% if invoice %}
+        <input type="hidden" name="invoice_id" id="allocations-input" value="{{ invoice.id }}">
+      {% endif %}
+      <input type="hidden" name="partner_type" value="{{ partner_type }}">
+
+      {# ══════════ HEADER: two-column ══════════ #}
+      <div class="doc-cols">
+
+        {# ── Left column ── #}
+        <div class="detail-col">
+
+          <div class="form-group">
+            <label for="{{ payment_form.partner.id_for_label }}" class="form-label mb-0">
+              Partner <span class="form-required" aria-hidden="true">*</span>
+            </label>
+            {{ payment_form.partner }}
+            {% for error in payment_form.partner.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ payment_form.amount.id_for_label }}" class="form-label mb-0">
+              Amount <span class="form-required" aria-hidden="true">*</span>
+            </label>
+            {{ payment_form.amount }}
+            {% for error in payment_form.amount.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          {# Payment type is fixed when paying an invoice #}
+          {% if invoice %}
+            <div hidden>{{ payment_form.payment_type }}</div>
+          {% else %}
+            <div class="form-group">
+              <label for="{{ payment_form.payment_type.id_for_label }}" class="form-label mb-0">
+                Payment Type <span class="form-required" aria-hidden="true">*</span>
+              </label>
+              {{ payment_form.payment_type }}
+              {% for error in payment_form.payment_type.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
           {% endif %}
 
-          {% if not  payment and not invoice %}
-    <button type="submit" class="btn btn-primary">
-      <i class="bi bi-check-circle"></i>
-        Record Pre-payment
-    </button>
-          {% endif %}
+          <div class="form-group">
+            <label for="{{ payment_form.payment_method.id_for_label }}" class="form-label mb-0">
+              Payment Method <span class="form-required" aria-hidden="true">*</span>
+            </label>
+            {{ payment_form.payment_method }}
+            {% for error in payment_form.payment_method.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
 
-  </div>
-</form>
+          <div class="form-group">
+            <label for="{{ payment_form.journal.id_for_label }}" class="form-label mb-0">
+              Journal <span class="form-required" aria-hidden="true">*</span>
+            </label>
+            {{ payment_form.journal }}
+            {% for error in payment_form.journal.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
 
+        </div>
 
+        {# ── Right column ── #}
+        <div class="detail-col">
+
+          <div class="form-group">
+            <label for="{{ payment_form.date.id_for_label }}" class="form-label mb-0">
+              Date <span class="form-required" aria-hidden="true">*</span>
+            </label>
+            {{ payment_form.date }}
+            {% for error in payment_form.date.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ payment_form.currency.id_for_label }}" class="form-label mb-0">Currency</label>
+            {{ payment_form.currency }}
+            {% for error in payment_form.currency.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ payment_form.memo.id_for_label }}" class="form-label mb-0">Memo</label>
+            {{ payment_form.memo }}
+            {% for error in payment_form.memo.errors %}
+              <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+          </div>
+
+        </div>
+      </div>
+
+      {# ══════════ TABS (saved payments only) ══════════ #}
+      {% if payment and payment.pk %}
+        <div class="tabs tabs--flush" data-tabs>
+
+          <div class="tabs-bar" role="tablist">
+            <button type="button" class="tabs-btn active" data-tab="operations" role="tab">
+              <i class="bi bi-list-check"></i> Journal Items
+            </button>
+          </div>
+
+          <div class="tabs-panel active" data-tab-panel="operations" role="tabpanel">
+            <div class="doc-scroll">
+              {% include "accounting/payments_templates/partials/journal_lines.html" %}
+            </div>
+          </div>
+
+        </div>
+      {% endif %}
+
+      {# ── Footer actions ── #}
+      <div class="detail-card-footer">
+
+        {% if invoice %}
+          {# Inside the invoice modal: just close it #}
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+            <i class="bi bi-x-lg"></i> Cancel
+          </button>
+        {% else %}
+          {# Standalone form: back to the list #}
+          <button type="button"
+                  class="btn btn-secondary"
+                  hx-get="{{ back_url }}"
+                  hx-target="#accounting-display"
+                  hx-swap="innerHTML"
+                  hx-push-url="true">
+            <i class="bi bi-arrow-left"></i> Back
+          </button>
+        {% endif %}
+
+        {% if invoice or payment.state == "draft" %}
+          <button type="submit" class="btn btn-primary js-loading-button">
+            <i class="bi bi-check-circle"></i>
+            {% if payment and payment.pk %}Save Changes{% elif invoice and invoice.pk %}Pay Invoice{% endif %}
+          </button>
+        {% endif %}
+
+        {% if not payment and not invoice %}
+          <button type="submit" class="btn btn-primary js-loading-button">
+            <i class="bi bi-check-circle"></i> Record Pre-payment
+          </button>
+        {% endif %}
+
+      </div>
+
+    </form>
   </div>
 </div>

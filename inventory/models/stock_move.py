@@ -245,12 +245,30 @@ class StockMove(models.Model):
         'sales.SalesOrderLine', null=True, blank=True, on_delete=models.SET_NULL,
         related_name='stock_moves', help_text="Source Sales Order Line that triggered this move demand.")
 
+    unit_cost = models.DecimalField(
+        max_digits=14, decimal_places=4, null=True, blank=True, editable=False,
+        help_text='Cost per storage-UoM unit this move was valued at. Set by the valuation service.')
+
     class Meta:
         ordering = ['id']
+
         constraints = [
-            models.CheckConstraint(condition=Q(quantity__gt=0), name='stock_move_qty_positive'),
-            models.CheckConstraint(condition=~Q(source_location=models.F('dest_location')),
-                                   name='stock_move_src_ne_dest'),
+            models.CheckConstraint(
+                condition=Q(quantity__gt=0),
+                name='stock_move_qty_positive',
+            ),
+            models.CheckConstraint(
+                condition=~Q(source_location=models.F('dest_location')),
+                name='stock_move_src_ne_dest',
+            ),
+        ]
+
+        permissions = [
+            ("can_confirm_stock_move", "Can confirm stock moves"),
+            ("can_assign_stock_move", "Can assign stock moves"),
+            ("can_unreserve_stock_move", "Can unreserve stock moves"),
+            ("can_complete_stock_move", "Can complete stock moves"),
+            ("can_cancel_stock_move", "Can cancel stock moves"),
         ]
 
     def __str__(self):
@@ -552,7 +570,11 @@ class StockMove(models.Model):
         lines = list(move.lines.select_related('product', 'lot', 'source_location', 'dest_location', 'product_uom',
                                                'package', 'result_package'))
         if not lines:
+            if not move._should_bypass_reservation:
+                raise ValidationError(
+                    f'Nothing is reserved for {move.product.name}; reserve stock before completing.')
             lines = [move._make_default_line()]
+
         for line in lines:
             line.clean()
 
@@ -673,11 +695,19 @@ class StockMoveLine(models.Model):
 
     class Meta:
         ordering = ['id']
+
         constraints = [
-            models.CheckConstraint(condition=Q(quantity__gt=0), name='stock_move_line_qty_positive'),
-            models.CheckConstraint(condition=~Q(source_location=models.F('dest_location')),
-                                   name='stock_move_line_src_ne_dest'),
+            models.CheckConstraint(
+                condition=Q(quantity__gt=0),
+                name='stock_move_line_qty_positive',
+            ),
+            models.CheckConstraint(
+                condition=~Q(source_location=models.F('dest_location')),
+                name='stock_move_line_src_ne_dest',
+            ),
         ]
+
+
 
     def __str__(self):
         lot = f' [{self.lot.name}]' if self.lot_id else ''

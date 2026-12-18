@@ -1,0 +1,45 @@
+<div class="dropdown dx-actions">
+  <button class="dx-actions__btn dropdown-toggle"
+          type="button"
+          data-bs-toggle="dropdown"
+          data-bs-offset="0,4"
+          aria-expanded="false">
+    <i class="bi bi-lightning-charge"></i>
+    <span>Actions</span>
+    <i class="bi bi-chevron-down dx-actions__chevron"></i>
+  </button>
+
+  <ul class="dropdown-menu dropdown-menu-end dx-menu">
+
+    <li class="dx-menu__section">
+      <span class="dx-menu__label">Data</span>
+
+      <button type="button"
+              class="dropdown-item dx-menu__item open-export-modal"
+              data-bs-toggle="modal"
+              data-bs-target="#ExportModal">
+        <i class="bi bi-box-arrow-up"></i>
+        <span>Export</span>
+      </button>
+
+     <button type="button"
+        class="dropdown-item dx-menu__item open-import-modal"
+        hx-get="{% url 'data_exchange:import_page' resource_key %}"
+        hx-target="closest .module-display"
+        hx-swap="innerHTML"
+        hx-push-url="true">
+  <i class="bi bi-box-arrow-in-down"></i>
+  <span>Import</span>
+</button>
+
+    </li>
+
+    <li class="dx-menu__section">
+      <button type="button" class="dropdown-item dx-menu__item dx-menu__item--danger">
+        <i class="bi bi-trash"></i>
+        <span>Delete</span>
+      </button>
+    </li>
+
+  </ul>
+</div>

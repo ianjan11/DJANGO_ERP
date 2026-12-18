@@ -1,7 +1,7 @@
 {% load humanize %}
 
 <div class="main-wrapper">
-  <div class="detail-card">
+  <div class="detail-card doc">
 
     {# ── Card title ── #}
     <div class="table-toolbar">
@@ -21,15 +21,12 @@
       {% csrf_token %}
 
       {# ══════════ HEADER ══════════ #}
-      <div class="detail-header">
-
-
-        <div class="detail-cols">
+      <div class="doc-cols">
 
           {# Column 1 — Identity #}
           <div class="detail-col">
             <div class="form-group form-group--primary">
-              <label for="{{ account_form.code.id_for_label }}" class="form-label mb-0">Code <span style="color:#b91c1c">*</span></label>
+              <label for="{{ account_form.code.id_for_label }}" class="form-label mb-0">Code <span class="form-required" aria-hidden="true">*</span></label>
               {{ account_form.code }}
               {% if account_form.code.help_text %}
                 <small class="text-muted d-block mt-1">{{ account_form.code.help_text }}</small>
@@ -41,7 +38,7 @@
             </div>
 
             <div class="form-group">
-              <label for="{{ account_form.name.id_for_label }}" class="form-label mb-0">Name <span style="color:#b91c1c">*</span></label>
+              <label for="{{ account_form.name.id_for_label }}" class="form-label mb-0">Name <span class="form-required" aria-hidden="true">*</span></label>
               {{ account_form.name }}
               {% if account_form.name.help_text %}
                 <small class="text-muted d-block mt-1">{{ account_form.name.help_text }}</small>
@@ -52,7 +49,7 @@
             </div>
 
             <div class="form-group">
-              <label for="{{ account_form.account_type.id_for_label }}" class="form-label mb-0">Account Type <span style="color:#b91c1c">*</span></label>
+              <label for="{{ account_form.account_type.id_for_label }}" class="form-label mb-0">Account Type <span class="form-required" aria-hidden="true">*</span></label>
               {{ account_form.account_type }}
               {% if account_form.account_type.help_text %}
                 <small class="text-muted d-block mt-1">{{ account_form.account_type.help_text }}</small>
@@ -68,12 +65,8 @@
 
 
               <div class="form-group">
-                <div class="form-check form-switch">
-                  {{ account_form.is_active }}
-                  <label class="form-label mx-2" for="{{ account_form.is_active.id_for_label }}">
-                    Active
-                  </label>
-                </div>
+                <label class="form-label mb-0" for="{{ account_form.is_active.id_for_label }}">Active</label>
+                <div class="form-check form-switch m-0">{{ account_form.is_active }}</div>
                 <small class="text-muted d-block mt-1">Inactive accounts are hidden from dropdowns but retain their history.</small>
                 {% for error in account_form.is_active.errors %}
                   <div class="invalid-feedback d-block">{{ error }}</div>
@@ -113,7 +106,6 @@
           </div>
 
         </div>
-      </div>
 
       {# ══════════ TABS ══════════ #}
       <div class="tabs" data-tabs>
@@ -140,12 +132,8 @@
 
 
               <div class="form-group">
-                <div class="form-check form-switch">
-                  {{ account_form.is_control_account }}
-                  <label class="form-check-label" for="{{ account_form.is_control_account.id_for_label }}">
-                    Control Account
-                  </label>
-                </div>
+                <label class="form-label mb-0" for="{{ account_form.is_control_account.id_for_label }}">Control Account</label>
+                <div class="form-check form-switch m-0">{{ account_form.is_control_account }}</div>
                 <small class="text-muted d-block mt-1">Prevents direct manual journal entry lines on this account.</small>
                 {% for error in account_form.is_control_account.errors %}
                   <div class="invalid-feedback d-block">{{ error }}</div>
@@ -156,12 +144,8 @@
 
               <div class="form-group">
 
-                  <div class="form-check form-switch">
-                  {{ account_form.allow_reconciliation }}
-                  <label class="form-check-label" for="{{ account_form.allow_reconciliation.id_for_label }}">
-                    Allow Reconciliation
-                  </label>
-                </div>
+                  <label class="form-label mb-0" for="{{ account_form.allow_reconciliation.id_for_label }}">Allow Reconciliation</label>
+                  <div class="form-check form-switch m-0">{{ account_form.allow_reconciliation }}</div>
                 <small class="text-muted d-block mt-1">Required for AR, AP, and bank accounts.</small>
                 {% for error in account_form.allow_reconciliation.errors %}
                   <div class="invalid-feedback d-block">{{ error }}</div>
@@ -201,16 +185,16 @@
       {# ── Actions ── #}
       <div class="detail-card-footer">
         <button type="button"
-                class="btn btn-secondary"
+                class="btn btn-secondary js-loading-button"
                 hx-get="{% url 'accounting:accounts_list' %}?module={{ module }}"
                 hx-target="closest .module-display"
                 hx-swap="innerHTML"
                 hx-push-url="true">
-          <i class="bi bi-arrow-left me-1"></i> Back
+          <i class="bi bi-arrow-left"></i> Back
         </button>
 
-        <button type="submit" class="btn btn-primary">
-          <i class="bi bi-check-circle me-1"></i>
+        <button type="submit" class="btn btn-primary js-loading-button">
+          <i class="bi bi-check-circle"></i>
           {% if account and account.pk %}Save Changes{% else %}Create Account{% endif %}
         </button>
       </div>

@@ -6,9 +6,9 @@ from django.utils import timezone
 from accounting.models import AccountMove, Journal
 from accounting.services import PeriodValidator
 from accounting.services.account_move_services.shared.account_utils import (
-    assert_same_company, round2, make_move_line,
+    round2, make_move_line,
 )
-
+from accounting.services.account_resolver import resolve_account, Role
 
 def inventory_revaluation_service(product, user, previous_valuation, current_valuation, *, company=None):
     """
@@ -25,7 +25,7 @@ def inventory_revaluation_service(product, user, previous_valuation, current_val
     if company is None:
         raise ValidationError("Company could not be determined for this revaluation.")
 
-    settings_map = company.get_settings_dict()
+    journals_map = company.get_journals_dict()
 
     date = timezone.localdate()
     PeriodValidator.validate_period(company, date)
@@ -34,33 +34,14 @@ def inventory_revaluation_service(product, user, previous_valuation, current_val
     if diff == 0:
         return None
 
-    if not product.category:
-        raise ValidationError(
-            f"Product '{product.name}' has no category assigned; cannot determine valuation account."
-        )
-
-    inventory_account = product.category.get_valuation_account()
-    if not inventory_account:
-        raise ValidationError(
-            f"No inventory valuation account configured for category '{product.category.name}'."
-        )
+    # Same resolver as receipts and deliveries, so every stock posting lands on the same accounts.
+    inventory_account = resolve_account(Role.INVENTORY, company=company, product=product)
 
     gain = diff > 0
-    if gain:
-        offset_account = settings_map.get("default_inventory_revaluation_gain")
-        offset_field, offset_label = 'default_inventory_revaluation_gain', 'gain'
-    else:
-        offset_account = settings_map.get("default_inventory_revaluation_expense")
-        offset_field, offset_label = 'default_inventory_revaluation_expense', 'expense'
+    offset_account = resolve_account(Role.REVALUATION_GAIN if gain else Role.REVALUATION_EXPENSE, company=company)
 
-    if not offset_account:
-        raise ValidationError(
-            f"No default inventory revaluation {offset_label} account configured for "
-            f"company '{company.name}'."
-        )
-    assert_same_company(offset_account, company, offset_field)
+    journal =  journals_map.get("default_inventory_journal")
 
-    journal = Journal.objects.filter(company=company, type="INVENTORY", currency=company.currency).first()
     if not journal:
         raise ValidationError("No inventory journal configured for this company.")
 

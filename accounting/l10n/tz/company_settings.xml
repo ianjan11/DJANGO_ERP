@@ -11,6 +11,7 @@
     <setting key="default_cogs_account" account_code="500000"/>
     <setting key="default_retained_earnings" account_code="310000"/>
     <setting key="default_current_year_earnings" account_code="320000"/>
+    <setting key="default_opening_balance_equity" account_code="330000"/>
     <setting key="default_exchange_gain_account" account_code="420000"/>
     <setting key="default_exchange_loss_account" account_code="590000"/>
     <setting key="default_customer_credit_note_account" account_code="400000"/>
@@ -41,5 +42,6 @@
     <setting key="default_return_journal" journal_code="RET"/>
     <setting key="default_cash_refund_journal" journal_code="CSH"/>
     <setting key="default_store_credit_journal" journal_code="SCR"/>
+    <setting key="default_inventory_journal" journal_code="STJ"/>
     <!-- If your settings loader expects a different attribute than journal_code, rename it here. -->
 </company_settings>

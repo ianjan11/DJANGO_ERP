@@ -51,9 +51,10 @@
   </td>
 
   <td class="col-center">
+
       <button
         type="button"
-        class="page-btn text-danger"
+        class="page-btn text-danger js-loading-button"
         hx-post="{% url 'accounting:journal_update' %}"
         hx-include="#line-row-{{ form.prefix }}, .move-header-field"
         hx-vals='{"row_prefix": "{{ form.prefix }}", "{{ form.prefix }}-DELETE": "on"}'

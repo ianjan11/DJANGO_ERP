@@ -1,0 +1,294 @@
+{% load humanize %}
+
+<div class="main-wrapper">
+  <div class="detail-card doc">
+
+    {# ── Card title + breadcrumbs (back_url) ── #}
+    <div class="table-toolbar">
+      <h5 class="table-toolbar-title">
+        Pricing &amp; Cost
+        <span class="badge badge--count">{{ product.name }}</span>
+      </h5>
+      {% include "core/bread_crumbs.html" %}
+    </div>
+
+    {# ══════════ CURRENT VALUES (read-only) ══════════ #}
+    <div class="doc-cols">
+
+      <div class="detail-col">
+        <div class="form-group">
+          <label class="form-label mb-0">Current Selling Price</label>
+          <div class="form-value">{{ product.default_price|floatformat:2|intcomma }}</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label mb-0">Current Cost</label>
+          <div class="form-value">{{ product.product_cost|floatformat:2|intcomma|default:"Not set" }}</div>
+        </div>
+      </div>
+
+      <div class="detail-col">
+        <div class="form-group">
+          <label class="form-label mb-0">On Hand</label>
+          <div class="form-value">{{ product.available_stock }} {{ product.unit_of_measure }}</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label mb-0">Costing Method</label>
+          <div class="form-value">
+            <span class="badge badge--draft"><span class="badge-dot"></span>{{product.get_costing_method}}</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    {# ══════════ TABS ══════════ #}
+    <div class="tabs tabs--flush" data-tabs>
+
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tabs-btn active" data-tab="revalue" role="tab"
+                {% if form.errors %}data-error="1"{% endif %}>
+          <i class="bi bi-arrow-repeat"></i> Revalue Cost
+          {% if form.errors %}<span class="tabs-dot"></span>{% endif %}
+        </button>
+
+        <button type="button" class="tabs-btn" data-tab="prices" role="tab"
+                {% if price_form.errors %}data-error="1"{% endif %}>
+          <i class="bi bi-tag"></i> Selling Prices
+          {% if price_form.errors %}<span class="tabs-dot"></span>{% endif %}
+        </button>
+
+        {# Only present for users allowed to see product costs #}
+        {% if cost_history is not None %}
+          <button type="button" class="tabs-btn" data-tab="history" role="tab">
+            <i class="bi bi-clock-history"></i> Cost History
+          </button>
+          <button type="button" class="tabs-btn" data-tab="layers" role="tab">
+            <i class="bi bi-stack"></i> Valuation Layers
+          </button>
+        {% endif %}
+      </div>
+
+      {# ── Tab 1: Revalue Cost ── #}
+      <div class="tabs-panel active" data-tab-panel="revalue" role="tabpanel">
+
+        {# Always shown: the costing method is Standard Price #}
+        <div class="detail-lock-banner" role="note">
+          <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+          <div class="detail-lock-banner-text">
+            <span class="detail-lock-banner-title">Changing the cost posts a revaluation entry.</span>
+            <span class="detail-lock-banner-reason">
+              The difference × {{ product.available_stock }} units on hand goes to the Inventory
+              Revaluation Account and changes the inventory value on the balance sheet.
+            </span>
+          </div>
+        </div>
+
+        <form id="cost_valuation_form"
+              hx-post="{% url 'inventory:revalue_cost' product.id %}"
+              hx-target="#stock-content">
+          {% csrf_token %}
+
+          <div class="doc-cols">
+            <div class="detail-col">
+              <div class="form-group">
+                <label for="{{ form.new_cost.id_for_label }}" class="form-label mb-0">
+                  {{ form.new_cost.label }} <span class="form-required" aria-hidden="true">*</span>
+                </label>
+                {{ form.new_cost }}
+                {% for error in form.new_cost.errors %}
+                  <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="detail-col">
+              <div class="form-group">
+                <label for="{{ form.reason.id_for_label }}" class="form-label mb-0">{{ form.reason.label }}</label>
+                {{ form.reason }}
+                {% for error in form.reason.errors %}
+                  <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          {% if form.non_field_errors %}
+            <div class="detail-card-errors">
+              {% for error in form.non_field_errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="detail-card-footer">
+            <button type="submit" class="btn btn-primary js-loading-button">
+              <i class="bi bi-check-circle"></i> Revalue Cost
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {# ── Tab 2: Selling Prices ── #}
+      <div class="tabs-panel" data-tab-panel="prices" role="tabpanel">
+
+        <form id="price_form"
+              hx-post="{% url 'inventory:price_update' product.id %}"
+              hx-target="#stock-content">
+          {% csrf_token %}
+
+          <div class="doc-cols">
+            <div class="detail-col">
+              <div class="form-group">
+                <label for="{{ price_form.price.id_for_label }}" class="form-label mb-0">
+                  Price <span class="form-required" aria-hidden="true">*</span>
+                </label>
+                {{ price_form.price }}
+                {% for error in price_form.price.errors %}
+                  <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="detail-col">
+              <div class="form-group">
+                <label for="{{ price_form.start_date.id_for_label }}" class="form-label mb-0">
+                  Start Date <span class="form-required" aria-hidden="true">*</span>
+                </label>
+                {{ price_form.start_date }}
+                {% for error in price_form.start_date.errors %}
+                  <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="form-group">
+                <label for="{{ price_form.end_date.id_for_label }}" class="form-label mb-0">End Date</label>
+                {{ price_form.end_date }}
+                <small class="text-muted">Leave empty for a price with no end date.</small>
+                {% for error in price_form.end_date.errors %}
+                  <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          {% if price_form.non_field_errors %}
+            <div class="detail-card-errors">
+              {% for error in price_form.non_field_errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="detail-card-footer">
+            <button type="submit" class="btn btn-primary js-loading-button">
+              <i class="bi bi-plus-lg"></i> Add Price
+            </button>
+          </div>
+        </form>
+
+        {# Price list (latest 25) #}
+        <div class="doc-scroll">
+          <table class="lines-table">
+            <thead>
+              <tr>
+                <th style="width:180px; min-width:180px">Start Date</th>
+                <th style="width:180px; min-width:180px">End Date</th>
+                <th style="width:160px; min-width:160px" class="col-right">Price</th>
+                <th class="col-del"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in prices %}
+                <tr>
+                  <td>{{ p.start_date|date:"d M Y" }}</td>
+                  <td>{% if p.end_date %}{{ p.end_date|date:"d M Y" }}{% else %}<span class="cell-empty">No end date</span>{% endif %}</td>
+                  <td class="col-right"><span class="line-total">{{ p.price|floatformat:2|intcomma }}</span></td>
+                  <td class="col-del">
+                       <button type="button"
+              class="doc-row-del"
+              hx-target="#inventory_display"
+              hx-post="{% url 'inventory:price_delete' p.id %}"
+              hx-confirm="Delete this Price ?"
+              >
+        <i class="bi bi-trash"></i>
+      </button>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="4" class="lines-empty">No prices recorded yet</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {% if cost_history is not None %}
+
+        {# ── Tab 3: Cost History ── #}
+        <div class="tabs-panel" data-tab-panel="history" role="tabpanel">
+          <div class="doc-scroll">
+            <table class="lines-table">
+              <thead>
+                <tr>
+                  <th style="width:180px; min-width:180px">Date</th>
+                  <th style="width:200px; min-width:200px">Changed By</th>
+                  <th style="width:140px; min-width:140px" class="col-right">Old Cost</th>
+                  <th style="width:140px; min-width:140px" class="col-right">New Cost</th>
+                  <th style="min-width:220px">Reason</th>
+                  <th class="col-del"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for entry in cost_history %}
+                  <tr>
+                    <td>{{ entry.created_at|date:"d M Y, H:i" }}</td>
+                    <td>{{ entry.created_by|default:"—" }}</td>
+                    <td class="col-right">{{ entry.old_cost|floatformat:2|intcomma }}</td>
+                    <td class="col-right"><span class="line-total">{{ entry.new_cost|floatformat:2|intcomma }}</span></td>
+                    <td>{{ entry.reason|default:"—" }}</td>
+                    <td class="col-del"></td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="6" class="lines-empty">No cost changes yet</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {# ── Tab 4: Open Valuation Layers ── #}
+        <div class="tabs-panel" data-tab-panel="layers" role="tabpanel">
+          <div class="doc-scroll">
+            <table class="lines-table">
+              <thead>
+                <tr>
+                  <th style="width:180px; min-width:180px">Received</th>
+                  <th style="width:140px; min-width:140px" class="col-right">Quantity</th>
+                  <th style="width:140px; min-width:140px" class="col-right">Remaining</th>
+                  <th style="width:140px; min-width:140px" class="col-right">Unit Cost</th>
+                  <th class="col-del"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for layer in open_layers %}
+                  <tr>
+                    <td>{{ layer.created_at|date:"d M Y, H:i" }}</td>
+                    <td class="col-right">{{ layer.quantity|floatformat:"-2" }}</td>
+                    <td class="col-right">{{ layer.remaining_quantity|floatformat:"-2" }}</td>
+                    <td class="col-right"><span class="line-total">{{ layer.unit_cost|floatformat:2|intcomma }}</span></td>
+                    <td class="col-del"></td>
+                  </tr>
+                {% empty %}
+                  <tr><td colspan="5" class="lines-empty">No open valuation layers</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      {% endif %}
+
+    </div>{# /tabs #}
+
+  </div>
+</div>

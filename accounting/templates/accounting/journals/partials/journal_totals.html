@@ -1,17 +1,24 @@
 {% load humanize %}
 
-<div id="move-total">
+<div id="move-total" class="totals-list">
+
+  <div class="totals-row">
+    <label>Total debit</label>
+    <span>{{ move.currency.symbol }} {{ move.total_debit|floatformat:2|intcomma }}</span>
+  </div>
+
+  <div class="totals-row">
+    <label>Total credit</label>
+    <span>{{ move.currency.symbol }} {{ move.total_credit|floatformat:2|intcomma }}</span>
+  </div>
+
+  <div class="totals-row totals-row--grand">
+    <label>Balance</label>
     {% if move.total_debit != move.total_credit %}
-        <span class="text-danger small ms-2"><i class="bi-journal-x"></i></span>
+      <span class="text-danger"><i class="bi bi-journal-x"></i> Not balanced</span>
     {% else %}
-        <span class="text-success small ms-2"><i class="bi bi-journal-check"></i></span>
+      <span class="text-success"><i class="bi bi-journal-check"></i> Balanced</span>
     {% endif %}
-    <label>Total Debit:</label>
-    <span>{{ move.currency.symbol }} {{ move.total_debit|intcomma }}</span>
-
-    <label>Total Credit:</label>
-    <span>{{ move.currency.symbol }} {{ move.total_credit|intcomma }}</span>
-
-
+  </div>
 
 </div>

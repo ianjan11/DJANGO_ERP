@@ -9,6 +9,7 @@ from django.db.models import Sum, Q
 from django.utils.functional import cached_property
 
 class AccountMove(models.Model):
+
     class MoveType(models.TextChoices):
         OUT_INVOICE = 'out_invoice', 'Customer Invoice'
         OUT_REFUND = 'out_refund', 'Customer Credit Note'
@@ -16,6 +17,8 @@ class AccountMove(models.Model):
         IN_REFUND = 'in_refund', 'Vendor Credit Note'
         PAYMENT = 'payment', 'Payment'
         ENTRY = 'entry', 'Journal Entry'
+
+
 
     class State(models.TextChoices):
         DRAFT = 'draft', 'Draft'
@@ -87,15 +90,27 @@ class AccountMove(models.Model):
 
     class Meta:
         ordering = ['-issue_date', '-pk']
+
         constraints = [
-            models.UniqueConstraint(fields=['company', 'journal', 'name'], condition=Q(name__isnull=False),
-                                    name='account_move_name_per_journal_uniq'),
+            models.UniqueConstraint(
+                fields=['company', 'journal', 'name'],
+                condition=Q(name__isnull=False),
+                name='account_move_name_per_journal_uniq',
+            ),
         ]
+
         indexes = [
             models.Index(fields=['origin_type', 'origin_id', 'is_prepayment_swap']),
             models.Index(fields=['company', 'state']),
             models.Index(fields=['company', 'move_type', 'issue_date']),
             models.Index(fields=['partner', 'state']),
+        ]
+
+        permissions = [
+            ("can_post_account_move", "Can post accounting moves"),
+            ("can_change_account_move_date", "Can change accounting move dates"),
+            ("can_reverse_account_move", "Can reverse accounting moves"),
+            ("can_cancel_account_move", "Can cancel accounting moves"),
         ]
 
     def __str__(self):
@@ -106,6 +121,10 @@ class AccountMove(models.Model):
         return self.move_type in self.INVOICE_TYPES
 
     @property
+    def is_reversal(self):
+        return self.reversal_of_id is not None
+
+    @property
     def payment_direction(self):
         return self.PAYMENT_DIRECTION.get(self.move_type, '')
 
@@ -114,11 +133,19 @@ class AccountMove(models.Model):
 
     def clean(self):
         super().clean()
+
         if self.move_type in ('out_invoice', 'in_invoice') and not self.payment_term and not self.due_date:
             raise ValidationError('An invoice must have either a payment term or a due date.')
         if not self.is_invoice and (self.fulfillment_location_id or self.origin_reference):
             raise ValidationError(f'{self.get_move_type_display()} entries do not carry invoice fields '
                                   '(fulfillment_location, origin_reference).')
+
+
+
+
+
+
+
 
     @cached_property
     def tax_summary(self) -> dict:
@@ -193,8 +220,10 @@ class AccountMove(models.Model):
 
         self.amount_residual = residual
         self.paid_amount = total - residual
-        if residual == 0:
-            self.payment_state, self.reconciled = self.PaymentState.PAID, True
+
+        self.reconciled = residual == 0 and total > 0
+        if residual == 0 and total > 0:
+            self.payment_state = self.PaymentState.PAID
         elif self.paid_amount > 0:
             self.payment_state = self.PaymentState.PARTIAL
         else:
@@ -219,8 +248,8 @@ class AccountMove(models.Model):
         if owner is not None:
             owner.apply_reconciliation_state(payment_state, residual)
 
-
 from core.models.abstract_line import PricedLineMixin
+
 class AccountMoveLine(PricedLineMixin, models.Model):
     """One posted line: either a *product* line (invoice: has product,
     quantity, UoM, price, discount, taxes) or a plain *accounting* line

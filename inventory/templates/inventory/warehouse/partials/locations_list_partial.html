@@ -13,7 +13,7 @@
       <div class="doc-toolbar__actions">
 
         <button type="button"
-                class="btn btn-primary btn-sm"
+                class="btn btn-primary btn-sm js-loading-button"
                 hx-get="{% url 'inventory:get_empty_location_form' %}?module={{ module }}"
                 hx-target="closest .module-display"
                 hx-push-url="true">

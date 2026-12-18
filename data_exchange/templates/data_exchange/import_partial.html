@@ -1,0 +1,105 @@
+<div class="dx-import-page"
+     id="ImportPage-{{ resource_key }}"
+     hx-headers:inherited='{"X-CSRFToken": "{{ csrf_token }}"}'>
+
+  {# ── Header ── #}
+  <div class="dx-modal__header">
+    <div class="dx-modal__icon"><i class="bi bi-box-arrow-in-down"></i></div>
+
+    <div class="dx-modal__heading">
+      <h5 class="dx-modal__title">Import {{ label }}</h5>
+      <p class="dx-modal__subtitle">
+        Upload a .csv or .xlsx file (max 5 MB), check the column mapping, test, then import.
+      </p>
+    </div>
+
+  </div>
+
+  {# Must stay empty (no whitespace) so :empty hides it #}
+  <div id="ImportError" class="dx-alert dx-alert--danger" role="alert" aria-live="polite"></div>
+
+  {# ── Download template ── #}
+  {% if blank_templates %}
+  <form class="dx-template"
+        method="post"
+        hx-post="{% url 'data_exchange:export' resource_key %}"
+        hx-target="#ImportError"
+        hx-swap="innerHTML"
+        hx-disable-elt="#DownloadTemplateButton">
+
+    {% csrf_token %}
+    <input type="hidden" name="action" value="import_template">
+
+    <div class="dx-template__icon"><i class="bi bi-file-earmark-spreadsheet"></i></div>
+
+    <div class="dx-template__text">
+      <p class="dx-template__title">Need a starting point?</p>
+      <p class="dx-template__hint">Download a blank file with the right column headers, fill it in, then upload it below.</p>
+    </div>
+
+    {% if blank_templates|length > 1 %}
+      <select name="template_id" class="dx-select dx-template__select" aria-label="Template" required>
+        {% for template in blank_templates %}
+          <option value="{{ template.id }}">{{ template.label }}</option>
+        {% endfor %}
+      </select>
+    {% else %}
+      <input type="hidden" name="template_id" value="{{ blank_templates.0.id }}">
+    {% endif %}
+
+    <button type="submit" class="dx-btn dx-btn--secondary" id="DownloadTemplateButton">
+      <span class="dx-spinner" aria-hidden="true"></span>
+      <i class="bi bi-download"></i>
+      Download template
+    </button>
+  </form>
+  {% endif %}
+
+  <div id="ImportStep">
+    <form class="dx-import-upload"
+          method="post"
+          enctype="multipart/form-data"
+          hx-post="{% url 'data_exchange:import_upload' resource_key %}"
+          hx-target="closest .module-display"
+          hx-swap="innerHTML"
+          hx-encoding="multipart/form-data"
+          hx-disable="#ImportUploadButton">
+
+      <div class="dx-modal__body">
+        <label class="dx-drop" for="ImportFile-{{ resource_key }}">
+          <i class="bi bi-cloud-arrow-up dx-drop__icon"></i>
+          <span class="dx-drop__title" data-dx-filename>Drop a file here or click to browse</span>
+          <span class="dx-drop__hint">.csv (UTF-8) or .xlsx — first row must be the column headers</span>
+
+          <input type="file"
+                 name="file"
+                 id="ImportFile-{{ resource_key }}"
+                 accept=".csv,.xlsx"
+                 required>
+        </label>
+      </div>
+
+      <div class="dx-modal__footer">
+        <div class="dx-modal__footer-actions">
+          {% if back_url %}
+            <button
+                type="button"
+                hx-post="{{ back_url }}?module={{module}}"
+                hx-target="closest .module-display"
+                hx-swap="innerHTML"
+                hx-push-url="true"
+                class="dx-btn dx-btn--secondary">
+                Cancel</button>
+            {% endif %}
+
+          <button type="submit" class="dx-btn dx-btn--primary" id="ImportUploadButton">
+            <span class="dx-spinner" aria-hidden="true"></span>
+            <i class="bi bi-upload"></i>
+            Upload &amp; map columns
+          </button>
+        </div>
+      </div>
+
+    </form>
+  </div>
+</div>

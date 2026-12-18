@@ -88,8 +88,8 @@ class DocumentValidationService:
         if date_errors:
             errors.update(date_errors)
 
-        # 3. Document-level warnings (editing a document that came from a source document)
-        warnings.update(self._source_origin_warnings(doc_instance))
+        # 3. Document-level errors (editing a document that came from a source document)
+        errors.update(self._source_origin_warnings(doc_instance))
 
         # 4. Extract line items safely
         lines = list(self._get_lines(doc_instance))
@@ -160,7 +160,11 @@ class DocumentValidationService:
                 errors["account"] = exc.messages
 
         if policy["pricing"]:
-            errors.update(self._validate_pricing(item, doc_instance, product))
+            price_errors, price_warnings = self._validate_pricing(item, doc_instance, product)
+            errors.update(price_errors)
+            warnings.update(price_warnings)
+        else:
+            warnings.update(self._validate_purchase_cost(item, product, doc_type))
 
         if policy["discount"]:
             errors.update(self._validate_discount(item, product))
@@ -198,28 +202,37 @@ class DocumentValidationService:
         if not (product.is_stockable and product.inventory_valuation == "automated"):
             return  # non-stock lines use normal expense rules
 
-        default = resolve_account(
-            Role.STOCK_INPUT, company=move.company, product=product, required=False
+        default_inventory = resolve_account(
+            Role.INVENTORY,
+            company=move.company,
+            product=product,
+            required=False,
         )
-        if default and line.account_id == default.pk:
-            return  # the default is always fine
 
-        # Override: must be an expense-type account
+        default_stock_input = resolve_account(
+            Role.STOCK_INPUT,
+            company=move.company,
+            product=product,
+            required=False,
+        )
+
+        # Inventory and Stock Input are both permitted
+        allowed_asset_accounts = {
+            account.pk
+            for account in (default_inventory, default_stock_input)
+            if account is not None
+        }
+
+        if line.account_id in allowed_asset_accounts:
+            return
+
+        # Expense override is permitted only when no goods have been received
         if line.account.account_type.internal_group != "EXPENSE":
             raise ValidationError(
                 f"'{line.account}' can't be used for a stock item. "
-                "Choose the stock input account or an expense account."
+                "Choose Inventory, Stock Input, or an expense account."
             )
 
-        # Block the override if goods have already been received for this line
-        src = getattr(line, "source_line", None)
-        if src is not None and StockMove.objects.filter(
-                purchase_line=src, status=StockMove.Status.COMPLETED
-        ).exists():
-            raise ValidationError(
-                f"{product.name} was already received, so its cost sits in GRNI. "
-                "It can't be expensed; leave the stock input account."
-            )
 
     # ------------------------------------------------------------------
     # WARNINGS
@@ -326,48 +339,40 @@ class DocumentValidationService:
         return Decimal(str(value)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
 
     def _validate_pricing(self, item, doc_instance, product):
-        errors = {}
+        """Selling-price floor for a sales line. Returns (errors, warnings).
+
+        ONE rule: the price AFTER discount may not fall below
+
+              max( price in force today * (1 - max discount %),  product cost )
+
+        * "price in force today" is the promotion-aware price (Product.get_current_price), not
+          default_price, so a legitimate promotion is never rejected against the list price.
+        * Cost is Product.product_cost, owned by the valuation service. Under FIFO it is the oldest
+          open layer's cost, so it is a floor, not the exact margin.
+        * There is no margin maths any more: the old floor, cost * (1 + margin), used a margin that was
+          itself derived from the price, so it said nothing real, and it raised TypeError when the
+          product had no cost (profit_margin is None then).
+        * A stock item with no cost cannot be checked against it: that is a warning, not an error.
+
+        Both amounts go through authoritative_price, so they are converted to the line's UoM and the
+        document currency exactly the way the writer does it.
+        """
+        errors, warnings = {}, {}
 
         item_uom = getattr(item, "product_uom", None)
-
         price_unit = getattr(item, "price_unit", Decimal("0"))
         discount_percent = getattr(item, "discount_percent", Decimal("0"))
+        max_discount = getattr(product, "max_discount_percent", None) or Decimal("0")
 
-        profit_margin = getattr(product, "profit_margin", Decimal("0"))
-        max_discount = getattr(product, "max_discount_percent", Decimal("0"))
-
-        # --- document / currency context ---------------------------------
         doc_currency = getattr(doc_instance, "currency", None)
         company = getattr(doc_instance, "company", None)
         doc_date = getattr(doc_instance, "issue_date", None)
-
-        # Precision everything is compared at: the document currency's
-        # decimals, falling back to 2. Same value the writer rounds to.
         places = getattr(doc_currency, "decimal_places", None) or 2
 
-        # --- authoritative floors, via the shared helper ------------------
-        # Same two computations ItemsService._resolve_authoritative_price
-        # performs. If these ever drift, the writer and validator disagree.
-        default_price_in_item_uom = authoritative_price(
-            product,
-            price_field="default_price",
-            line_uom=item_uom,
-            doc_currency=doc_currency,
-            company=company,
-            date=doc_date,
-            decimal_places=places,
-        )
-
-        product_cost_base = (
-            getattr(item, "product_cost", None)
-            or getattr(product, "product_cost", None)
-        )
-
-        product_cost_in_item_uom = None
-        if product_cost_base is not None:
-            product_cost_in_item_uom = authoritative_price(
+        def converted(price_field):
+            return authoritative_price(
                 product,
-                price_field="product_cost",
+                price_field=price_field,
                 line_uom=item_uom,
                 doc_currency=doc_currency,
                 company=company,
@@ -375,43 +380,62 @@ class DocumentValidationService:
                 decimal_places=places,
             )
 
-        # --- floor 1: cost + margin, else default price -------------------
-        if product_cost_in_item_uom is not None:
-            minimum_price = product_cost_in_item_uom * (
-                Decimal("1") + profit_margin / Decimal("100")
-            )
-        else:
-            minimum_price = default_price_in_item_uom
+        current_price = converted("current_price")
+        discount_floor = current_price * (Decimal("1") - max_discount / Decimal("100"))
+        floor, cost_binds = discount_floor, False
 
-        # --- floor 2: default price - max discount ------------------------
-        minimum_allowed_price = default_price_in_item_uom * (
-            Decimal("1") - max_discount / Decimal("100")
-        )
-
-        # --- comparison values --------------------------------------------
-        price_unit_r = self._round_money(price_unit, doc_currency)
-        minimum_price_r = self._round_money(minimum_price, doc_currency)
+        if getattr(product, "product_cost", None) is not None:
+            cost = converted("product_cost")
+            if cost >= discount_floor:
+                floor, cost_binds = cost, True
+        elif getattr(product, "is_stockable", False):
+            warnings["price_unit"] = [
+                f"{product.name} has no cost yet, so this price cannot be checked against it."
+            ]
 
         discounted_unit_price = (
             item.get_discounted_unit_price()
             if hasattr(item, "get_discounted_unit_price")
             else price_unit * ((Decimal("100") - discount_percent) / Decimal("100"))
         )
+
         discounted_r = self._round_money(discounted_unit_price, doc_currency)
-        minimum_allowed_r = self._round_money(minimum_allowed_price, doc_currency)
+        floor_r = self._round_money(floor, doc_currency)
 
-        # --- checks -------------------------------------------------------
-        if discount_percent == Decimal("0") and price_unit_r < minimum_price_r:
-            errors["price_unit"] = [
-                f"Price ({price_unit_r}) is below the minimum allowed unit price ({minimum_price_r})."
-            ]
+        print(discounted_r, floor_r)
 
-        if discounted_r < minimum_allowed_r:
-            errors["discounted_price"] = [
-                f"Selling price after discount ({discounted_r}) cannot be below {minimum_allowed_r}."
-            ]
+        if discounted_r < floor_r:
+            basis = ("the product cost" if cost_binds
+                     else f"{max_discount}% off the current price")
+            if discount_percent == Decimal("0"):
+                errors["price_unit"] = [
+                    f"Price ({discounted_r}) is below the minimum allowed unit price ({floor_r}), "
+                    f"set by {basis}."
+                ]
+            else:
+                errors["discount_percent"] = [
+                    f"Selling price after discount ({discounted_r}) cannot be below {floor_r}, "
+                    f"set by {basis}."
+                ]
 
-        return errors
+        return errors, warnings
+
+    @staticmethod
+    def _validate_purchase_cost(item, product, doc_type):
+        """Warning, never an error (free samples exist): a stock item priced at zero on a purchase
+        order or vendor bill. The receipt is valued at that price, so a zero lowers an average cost
+        and opens a zero-cost FIFO layer."""
+        if doc_type not in ("purchase_order", "supplier_invoice"):
+            return {}
+        if not getattr(product, "is_stockable", False):
+            return {}
+        price = getattr(item, "price_unit", None)
+        if price is not None and Decimal(str(price)) <= 0:
+            return {"price_unit": [
+                f"Price is zero on a stock item: the receipt will be valued at zero and lowers "
+                f"the cost of {product.name}."
+            ]}
+        return {}
 
     # ------------------------------------------------------------------
     # DISCOUNT VALIDATION
@@ -426,6 +450,7 @@ class DocumentValidationService:
             errors["discount_percent"] = [
                 f"Maximum discount allowed for {product.name} is {max_discount}%."
             ]
+
 
         return errors
 

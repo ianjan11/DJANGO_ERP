@@ -4214,3 +4214,1001 @@
 [INFO] 2026-11-23 12:21:11,472 core.events.handlers dispatch: Handler started: handle_order_created
 [INFO] 2026-11-23 12:21:11,474 core.events.handlers dispatch: Handler success: handle_order_created
 [INFO] 2026-11-23 12:21:11,474 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-11-24 10:37:07,314 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-11-24 10:37:07,314 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-11-24 15:35:19,319 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-11-24 15:35:19,321 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-11-24 15:35:19,325 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-11-24 15:35:19,325 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-11-24 16:32:41,932 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-11-24 16:32:41,932 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-11-24 16:32:45,314 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-11-24 16:32:45,314 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-11-24 16:32:49,919 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-11-24 16:32:49,919 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-11-24 16:32:55,393 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-11-24 16:32:55,393 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-11-24 16:32:59,266 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-11-24 16:32:59,266 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-11-24 18:50:11,019 core.events.handlers dispatch: Handler pipeline started for: purchase.deleted
+[WARNING] 2026-11-24 18:50:11,019 core.events.handlers dispatch: No handlers registered for: purchase.deleted
+[INFO] 2026-11-25 13:52:54,905 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-11-25 13:52:54,905 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-11-25 15:21:37,853 core.events.handlers dispatch: Handler pipeline started for: account_move.created
+[WARNING] 2026-11-25 15:21:37,854 core.events.handlers dispatch: No handlers registered for: account_move.created
+[INFO] 2026-11-30 13:09:38,863 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-11-30 13:09:38,863 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-11-30 13:10:05,901 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-11-30 13:10:05,901 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-02 10:42:20,678 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-02 10:42:20,678 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-02 10:42:20,682 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-02 10:42:20,682 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-02 10:42:29,047 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-02 10:42:29,047 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-02 10:42:29,047 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-02 10:42:29,047 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-02 10:42:31,761 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-02 10:42:31,761 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-02 10:42:31,761 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-02 10:42:31,761 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-02 10:42:39,457 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-02 10:42:39,457 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-02 10:42:52,499 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-02 10:42:52,499 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-02 10:45:54,450 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-02 10:45:54,451 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-02 11:24:17,424 core.events.handlers dispatch: Handler pipeline started for: purchase.created
+[WARNING] 2026-12-02 11:24:17,424 core.events.handlers dispatch: No handlers registered for: purchase.created
+[INFO] 2026-12-02 11:35:08,593 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-02 11:35:08,593 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-02 11:35:32,630 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-02 11:35:32,630 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-02 11:36:12,117 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-02 11:36:12,117 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-02 14:08:32,622 core.events.handlers dispatch: Handler pipeline started for: payment.refunded
+[WARNING] 2026-12-02 14:08:32,623 core.events.handlers dispatch: No handlers registered for: payment.refunded
+[INFO] 2026-12-02 14:08:52,210 core.events.handlers dispatch: Handler pipeline started for: payment.refunded
+[WARNING] 2026-12-02 14:08:52,210 core.events.handlers dispatch: No handlers registered for: payment.refunded
+[INFO] 2026-12-02 14:09:14,844 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-02 14:09:14,844 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-02 14:10:13,414 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-02 14:10:13,415 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-02 14:14:00,791 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-02 14:14:00,791 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-02 14:15:50,194 core.events.handlers dispatch: Handler pipeline started for: purchase.sent
+[WARNING] 2026-12-02 14:15:50,194 core.events.handlers dispatch: No handlers registered for: purchase.sent
+[INFO] 2026-12-02 14:15:53,201 core.events.handlers dispatch: Handler pipeline started for: purchase.confirmed
+[WARNING] 2026-12-02 14:15:53,201 core.events.handlers dispatch: No handlers registered for: purchase.confirmed
+[INFO] 2026-12-02 14:17:04,286 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-02 14:17:04,286 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-02 14:17:04,287 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-02 14:17:04,287 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-02 14:17:07,592 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-02 14:17:07,592 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-02 14:17:07,592 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-02 14:17:07,593 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-02 14:18:51,838 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-02 14:18:51,838 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-02 14:18:51,838 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-02 14:18:51,838 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-02 14:18:54,964 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-02 14:18:54,964 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-02 14:18:54,964 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-02 14:18:54,964 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-03 11:07:21,593 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-03 11:07:21,594 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-03 11:10:25,660 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-03 11:10:25,660 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-03 11:10:37,853 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-03 11:10:37,853 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-03 11:19:09,248 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-03 11:19:09,248 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-03 11:19:09,251 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-03 11:19:09,252 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-03 12:18:03,618 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-03 12:18:03,618 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-03 14:44:26,847 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-03 14:44:26,847 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-03 14:44:40,818 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-03 14:44:40,818 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-03 15:01:35,961 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-03 15:01:35,961 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-03 15:02:01,150 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-03 15:02:01,151 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-03 15:03:34,436 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-03 15:03:34,436 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-03 15:03:43,813 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-03 15:03:43,813 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-03 15:17:07,812 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-03 15:17:07,812 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-03 15:18:25,061 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-03 15:18:25,061 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-03 15:18:33,630 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-03 15:18:33,630 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-03 15:34:18,050 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-03 15:34:18,051 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-03 15:34:18,051 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-03 15:34:18,051 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-03 15:34:21,207 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-03 15:34:21,207 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-03 15:34:21,207 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-03 15:34:21,207 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-03 15:34:28,657 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-03 15:34:28,657 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-03 16:09:20,909 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-03 16:09:20,910 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-03 16:10:08,424 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-03 16:10:08,424 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-03 16:10:25,689 core.events.handlers dispatch: Handler pipeline started for: purchase.created
+[WARNING] 2026-12-03 16:10:25,689 core.events.handlers dispatch: No handlers registered for: purchase.created
+[INFO] 2026-12-03 16:10:32,923 core.events.handlers dispatch: Handler pipeline started for: purchase.sent
+[WARNING] 2026-12-03 16:10:32,923 core.events.handlers dispatch: No handlers registered for: purchase.sent
+[INFO] 2026-12-03 16:10:35,471 core.events.handlers dispatch: Handler pipeline started for: purchase.confirmed
+[WARNING] 2026-12-03 16:10:35,471 core.events.handlers dispatch: No handlers registered for: purchase.confirmed
+[INFO] 2026-12-03 16:10:52,506 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-03 16:10:52,506 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-03 16:11:01,751 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-03 16:11:01,751 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-03 16:11:14,060 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-03 16:11:14,060 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-03 17:42:34,769 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-03 17:42:34,769 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-03 17:43:31,235 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-03 17:43:31,235 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-03 17:45:02,524 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-03 17:45:02,524 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-03 17:48:10,151 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-03 17:48:10,151 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-03 17:48:23,827 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-03 17:48:23,827 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-03 17:48:31,993 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-03 17:48:31,993 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-03 18:20:08,743 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-03 18:20:08,743 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-03 18:20:24,455 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-03 18:20:24,455 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-03 18:32:09,237 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-03 18:32:09,237 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-03 18:36:26,161 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-03 18:36:26,161 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-03 18:36:45,116 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-03 18:36:45,117 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-03 18:37:53,774 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-03 18:37:53,774 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-03 18:38:01,311 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-03 18:38:01,311 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-04 10:30:32,390 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-04 10:30:32,391 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-04 10:34:18,045 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 10:34:18,045 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 10:35:58,101 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-04 10:35:58,101 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-04 10:36:16,577 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-04 10:36:16,577 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-04 10:36:22,751 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-04 10:36:22,751 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-04 10:37:10,933 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-04 10:37:10,934 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-04 11:12:58,997 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-04 11:12:58,997 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-04 11:16:28,600 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-04 11:16:28,600 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-04 11:22:09,655 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-04 11:22:09,656 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-04 11:24:13,663 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 11:24:13,663 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 11:25:40,072 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-04 11:25:40,072 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-04 11:25:56,038 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-04 11:25:56,038 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-04 11:30:03,362 core.events.handlers dispatch: Handler pipeline started for: purchase.created
+[WARNING] 2026-12-04 11:30:03,362 core.events.handlers dispatch: No handlers registered for: purchase.created
+[INFO] 2026-12-04 11:30:09,236 core.events.handlers dispatch: Handler pipeline started for: purchase.sent
+[WARNING] 2026-12-04 11:30:09,236 core.events.handlers dispatch: No handlers registered for: purchase.sent
+[INFO] 2026-12-04 11:30:11,649 core.events.handlers dispatch: Handler pipeline started for: purchase.confirmed
+[WARNING] 2026-12-04 11:30:11,649 core.events.handlers dispatch: No handlers registered for: purchase.confirmed
+[INFO] 2026-12-04 11:30:20,041 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 11:30:20,041 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 11:40:11,443 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 11:40:11,443 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 11:40:42,907 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 11:40:42,907 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 11:41:59,862 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 11:41:59,863 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 11:43:37,889 core.events.handlers dispatch: Handler pipeline started for: purchase.created
+[WARNING] 2026-12-04 11:43:37,889 core.events.handlers dispatch: No handlers registered for: purchase.created
+[INFO] 2026-12-04 11:43:44,246 core.events.handlers dispatch: Handler pipeline started for: purchase.sent
+[WARNING] 2026-12-04 11:43:44,246 core.events.handlers dispatch: No handlers registered for: purchase.sent
+[INFO] 2026-12-04 11:43:46,327 core.events.handlers dispatch: Handler pipeline started for: purchase.confirmed
+[WARNING] 2026-12-04 11:43:46,327 core.events.handlers dispatch: No handlers registered for: purchase.confirmed
+[INFO] 2026-12-04 11:43:55,927 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 11:43:55,927 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 11:55:05,770 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 11:55:05,770 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 11:55:22,662 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 11:55:22,662 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 11:56:12,209 core.events.handlers dispatch: Handler pipeline started for: purchase.created
+[WARNING] 2026-12-04 11:56:12,210 core.events.handlers dispatch: No handlers registered for: purchase.created
+[INFO] 2026-12-04 11:56:17,931 core.events.handlers dispatch: Handler pipeline started for: purchase.sent
+[WARNING] 2026-12-04 11:56:17,931 core.events.handlers dispatch: No handlers registered for: purchase.sent
+[INFO] 2026-12-04 11:56:19,784 core.events.handlers dispatch: Handler pipeline started for: purchase.confirmed
+[WARNING] 2026-12-04 11:56:19,784 core.events.handlers dispatch: No handlers registered for: purchase.confirmed
+[INFO] 2026-12-04 11:56:31,086 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 11:56:31,086 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 11:57:30,221 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 11:57:30,221 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 11:58:03,453 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 11:58:03,453 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 12:08:39,507 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-04 12:08:39,508 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-04 12:08:50,041 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-04 12:08:50,041 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-04 12:13:14,687 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 12:13:14,687 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 12:17:21,725 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 12:17:21,726 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 12:17:38,900 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 12:17:38,900 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 12:19:02,916 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 12:19:02,917 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 12:19:58,196 core.events.handlers dispatch: Handler pipeline started for: purchase.created
+[WARNING] 2026-12-04 12:19:58,197 core.events.handlers dispatch: No handlers registered for: purchase.created
+[INFO] 2026-12-04 12:20:03,691 core.events.handlers dispatch: Handler pipeline started for: purchase.sent
+[WARNING] 2026-12-04 12:20:03,691 core.events.handlers dispatch: No handlers registered for: purchase.sent
+[INFO] 2026-12-04 12:20:05,972 core.events.handlers dispatch: Handler pipeline started for: purchase.confirmed
+[WARNING] 2026-12-04 12:20:05,972 core.events.handlers dispatch: No handlers registered for: purchase.confirmed
+[INFO] 2026-12-04 12:20:16,635 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 12:20:16,635 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 12:21:18,453 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 12:21:18,454 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 12:22:42,176 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 12:22:42,176 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 13:29:23,737 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-04 13:29:23,737 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-04 13:29:23,740 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-04 13:29:23,740 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-04 13:43:02,559 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-04 13:43:02,559 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-04 13:43:02,559 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-04 13:43:02,560 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-04 13:43:24,623 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-04 13:43:24,623 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-04 13:43:24,623 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-04 13:43:24,623 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-04 13:51:06,068 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-04 13:51:06,068 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-04 13:51:06,072 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-04 13:51:06,072 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-04 13:51:33,709 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-04 13:51:33,710 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-04 13:51:33,710 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-04 13:51:33,710 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-04 13:57:52,029 core.events.handlers dispatch: Handler pipeline started for: purchase.created
+[WARNING] 2026-12-04 13:57:52,029 core.events.handlers dispatch: No handlers registered for: purchase.created
+[INFO] 2026-12-04 14:00:56,881 core.events.handlers dispatch: Handler pipeline started for: purchase.sent
+[WARNING] 2026-12-04 14:00:56,881 core.events.handlers dispatch: No handlers registered for: purchase.sent
+[INFO] 2026-12-04 14:01:07,163 core.events.handlers dispatch: Handler pipeline started for: purchase.confirmed
+[WARNING] 2026-12-04 14:01:07,163 core.events.handlers dispatch: No handlers registered for: purchase.confirmed
+[INFO] 2026-12-04 14:02:04,132 core.events.handlers dispatch: Handler pipeline started for: purchase.created
+[WARNING] 2026-12-04 14:02:04,132 core.events.handlers dispatch: No handlers registered for: purchase.created
+[INFO] 2026-12-04 14:02:15,275 core.events.handlers dispatch: Handler pipeline started for: purchase.sent
+[WARNING] 2026-12-04 14:02:15,275 core.events.handlers dispatch: No handlers registered for: purchase.sent
+[INFO] 2026-12-04 14:02:18,117 core.events.handlers dispatch: Handler pipeline started for: purchase.confirmed
+[WARNING] 2026-12-04 14:02:18,117 core.events.handlers dispatch: No handlers registered for: purchase.confirmed
+[INFO] 2026-12-04 14:16:46,862 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-04 14:16:46,863 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-04 14:35:53,112 core.events.handlers dispatch: Handler pipeline started for: account_move.created
+[WARNING] 2026-12-04 14:35:53,112 core.events.handlers dispatch: No handlers registered for: account_move.created
+[INFO] 2026-12-04 14:36:20,785 core.events.handlers dispatch: Handler pipeline started for: account_move.posted
+[WARNING] 2026-12-04 14:36:20,785 core.events.handlers dispatch: No handlers registered for: account_move.posted
+[INFO] 2026-12-04 14:55:25,678 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-04 14:55:25,678 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-04 14:55:25,682 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-04 14:55:25,682 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-04 14:55:31,332 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-04 14:55:31,332 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-04 14:55:31,333 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-04 14:55:31,333 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-04 14:55:41,875 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-04 14:55:41,875 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-04 14:55:41,875 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-04 14:55:41,876 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-04 14:56:41,971 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-04 14:56:41,971 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-04 14:56:41,975 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-04 14:56:41,975 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-04 14:56:58,926 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-04 14:56:58,926 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-04 14:56:58,930 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-04 14:56:58,930 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-04 14:57:14,364 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-04 14:57:14,364 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-04 14:57:14,364 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-04 14:57:14,364 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-04 14:57:19,775 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-04 14:57:19,775 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-04 14:57:19,775 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-04 14:57:19,775 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-04 14:57:44,386 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-04 14:57:44,386 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-04 16:09:53,840 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-04 16:09:53,840 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-04 16:17:04,846 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-04 16:17:04,846 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-04 16:23:11,678 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-04 16:23:11,678 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-04 16:23:46,524 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-04 16:23:46,524 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-04 18:58:02,594 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-04 18:58:02,597 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-04 18:58:02,604 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-04 18:58:02,604 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-05 09:37:48,338 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-05 09:37:48,339 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-05 09:37:48,341 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-05 09:37:48,341 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-05 09:40:38,066 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-05 09:40:38,067 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-05 09:40:38,067 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-05 09:40:38,067 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-05 09:40:45,969 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-05 09:40:45,969 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-05 09:40:45,969 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-05 09:40:45,970 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-05 11:51:46,632 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-05 11:51:46,633 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-05 12:18:11,943 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-05 12:18:11,943 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-05 12:18:11,944 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-05 12:18:11,944 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-05 12:18:22,904 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-05 12:18:22,904 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-05 12:18:22,904 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-05 12:18:22,904 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-05 12:24:55,321 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-05 12:24:55,322 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-05 12:24:55,322 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-05 12:24:55,322 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-05 12:25:10,179 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-05 12:25:10,179 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-05 12:25:10,179 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-05 12:25:10,179 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-05 12:58:48,928 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-05 12:58:48,928 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-05 12:58:48,931 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-05 12:58:48,931 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-05 14:53:43,069 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-05 14:53:43,069 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-05 14:53:43,070 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-05 14:53:43,070 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-05 14:53:48,129 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-05 14:53:48,130 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-05 14:53:48,130 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-05 14:53:48,130 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-05 15:55:02,883 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-05 15:55:02,883 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-05 15:55:02,885 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-05 15:55:02,885 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-05 15:55:08,461 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-05 15:55:08,461 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-05 15:55:08,461 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-05 15:55:08,462 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-05 15:55:11,595 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-05 15:55:11,595 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-05 15:55:11,595 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-05 15:55:11,595 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-05 15:55:14,332 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-05 15:55:14,332 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-05 15:59:16,757 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-05 15:59:16,758 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-05 16:13:07,636 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-05 16:13:07,637 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-05 16:14:30,638 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-05 16:14:30,638 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-05 16:24:41,647 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-05 16:24:41,647 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-05 16:24:41,650 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-05 16:24:41,650 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-05 16:37:33,265 core.events.handlers dispatch: Handler pipeline started for: payment.refunded
+[WARNING] 2026-12-05 16:37:33,265 core.events.handlers dispatch: No handlers registered for: payment.refunded
+[INFO] 2026-12-05 16:37:45,848 core.events.handlers dispatch: Handler pipeline started for: payment.refunded
+[WARNING] 2026-12-05 16:37:45,848 core.events.handlers dispatch: No handlers registered for: payment.refunded
+[INFO] 2026-12-05 16:52:04,369 core.events.handlers dispatch: Handler pipeline started for: account_move.created
+[WARNING] 2026-12-05 16:52:04,369 core.events.handlers dispatch: No handlers registered for: account_move.created
+[INFO] 2026-12-05 17:33:15,965 core.events.handlers dispatch: Handler pipeline started for: account_move.posted
+[WARNING] 2026-12-05 17:33:15,965 core.events.handlers dispatch: No handlers registered for: account_move.posted
+[INFO] 2026-12-05 17:50:12,341 core.events.handlers dispatch: Handler pipeline started for: purchase.created
+[WARNING] 2026-12-05 17:50:12,341 core.events.handlers dispatch: No handlers registered for: purchase.created
+[INFO] 2026-12-05 18:12:20,513 core.events.handlers dispatch: Handler pipeline started for: purchase.sent
+[WARNING] 2026-12-05 18:12:20,513 core.events.handlers dispatch: No handlers registered for: purchase.sent
+[INFO] 2026-12-05 18:12:28,994 core.events.handlers dispatch: Handler pipeline started for: purchase.confirmed
+[WARNING] 2026-12-05 18:12:28,994 core.events.handlers dispatch: No handlers registered for: purchase.confirmed
+[INFO] 2026-12-05 18:28:45,411 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-05 18:28:45,411 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-05 18:28:45,414 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-05 18:28:45,414 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-05 18:30:24,875 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-05 18:30:24,875 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-05 18:30:24,876 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-05 18:30:24,876 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-05 18:30:28,879 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-05 18:30:28,879 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-05 18:30:28,879 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-05 18:30:28,880 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-06 12:48:42,979 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-06 12:48:42,980 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-06 13:09:03,888 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-06 13:09:03,888 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-07 10:22:24,974 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-07 10:22:24,974 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-07 10:23:27,249 core.events.handlers dispatch: Handler pipeline started for: purchase.created
+[WARNING] 2026-12-07 10:23:27,249 core.events.handlers dispatch: No handlers registered for: purchase.created
+[INFO] 2026-12-07 10:23:55,239 core.events.handlers dispatch: Handler pipeline started for: purchase.sent
+[WARNING] 2026-12-07 10:23:55,239 core.events.handlers dispatch: No handlers registered for: purchase.sent
+[INFO] 2026-12-07 10:23:57,622 core.events.handlers dispatch: Handler pipeline started for: purchase.confirmed
+[WARNING] 2026-12-07 10:23:57,622 core.events.handlers dispatch: No handlers registered for: purchase.confirmed
+[INFO] 2026-12-07 10:43:06,703 core.events.handlers dispatch: Handler pipeline started for: purchase.created
+[WARNING] 2026-12-07 10:43:06,703 core.events.handlers dispatch: No handlers registered for: purchase.created
+[INFO] 2026-12-07 10:43:14,704 core.events.handlers dispatch: Handler pipeline started for: purchase.sent
+[WARNING] 2026-12-07 10:43:14,704 core.events.handlers dispatch: No handlers registered for: purchase.sent
+[INFO] 2026-12-07 10:43:18,926 core.events.handlers dispatch: Handler pipeline started for: purchase.confirmed
+[WARNING] 2026-12-07 10:43:18,926 core.events.handlers dispatch: No handlers registered for: purchase.confirmed
+[INFO] 2026-12-07 10:43:30,123 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-07 10:43:30,123 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-07 10:47:07,619 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-07 10:47:07,620 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-07 10:48:22,240 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-07 10:48:22,241 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-07 10:48:57,149 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-07 10:48:57,149 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-07 10:52:08,231 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-07 10:52:08,232 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-07 10:52:08,235 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-07 10:52:08,235 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-08 14:01:52,507 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-08 14:01:52,509 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-08 14:02:55,217 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 14:02:55,218 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 14:03:00,926 core.events.handlers dispatch: Handler pipeline started for: invoice.cancelled
+[WARNING] 2026-12-08 14:03:00,926 core.events.handlers dispatch: No handlers registered for: invoice.cancelled
+[INFO] 2026-12-08 14:05:20,543 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 14:05:20,543 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 14:05:45,024 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-08 14:05:45,024 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-08 14:55:38,312 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 14:55:38,313 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 14:55:43,168 core.events.handlers dispatch: Handler pipeline started for: account_move.deleted
+[WARNING] 2026-12-08 14:55:43,168 core.events.handlers dispatch: No handlers registered for: account_move.deleted
+[INFO] 2026-12-08 14:57:29,386 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 14:57:29,386 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 14:57:33,944 core.events.handlers dispatch: Handler pipeline started for: invoice.cancelled
+[WARNING] 2026-12-08 14:57:33,945 core.events.handlers dispatch: No handlers registered for: invoice.cancelled
+[INFO] 2026-12-08 14:57:47,801 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 14:57:47,801 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 14:57:51,554 core.events.handlers dispatch: Handler pipeline started for: invoice.cancelled
+[WARNING] 2026-12-08 14:57:51,554 core.events.handlers dispatch: No handlers registered for: invoice.cancelled
+[INFO] 2026-12-08 14:58:34,056 core.events.handlers dispatch: Handler pipeline started for: account_move.created
+[WARNING] 2026-12-08 14:58:34,056 core.events.handlers dispatch: No handlers registered for: account_move.created
+[INFO] 2026-12-08 14:58:39,405 core.events.handlers dispatch: Handler pipeline started for: account_move.cancelled
+[WARNING] 2026-12-08 14:58:39,405 core.events.handlers dispatch: No handlers registered for: account_move.cancelled
+[INFO] 2026-12-08 15:00:32,115 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 15:00:32,115 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 15:00:37,301 core.events.handlers dispatch: Handler pipeline started for: invoice.cancelled
+[WARNING] 2026-12-08 15:00:37,301 core.events.handlers dispatch: No handlers registered for: invoice.cancelled
+[INFO] 2026-12-08 15:06:59,172 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 15:06:59,172 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 15:07:02,763 core.events.handlers dispatch: Handler pipeline started for: invoice.cancelled
+[WARNING] 2026-12-08 15:07:02,763 core.events.handlers dispatch: No handlers registered for: invoice.cancelled
+[INFO] 2026-12-08 15:07:19,114 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 15:07:19,115 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 15:07:28,852 core.events.handlers dispatch: Handler pipeline started for: invoice.cancelled
+[WARNING] 2026-12-08 15:07:28,852 core.events.handlers dispatch: No handlers registered for: invoice.cancelled
+[INFO] 2026-12-08 15:07:46,297 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 15:07:46,297 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 15:07:49,377 core.events.handlers dispatch: Handler pipeline started for: account_move.deleted
+[WARNING] 2026-12-08 15:07:49,377 core.events.handlers dispatch: No handlers registered for: account_move.deleted
+[INFO] 2026-12-08 15:07:55,917 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 15:07:55,917 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 15:07:59,042 core.events.handlers dispatch: Handler pipeline started for: account_move.deleted
+[WARNING] 2026-12-08 15:07:59,042 core.events.handlers dispatch: No handlers registered for: account_move.deleted
+[INFO] 2026-12-08 15:10:04,846 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 15:10:04,847 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 15:10:07,771 core.events.handlers dispatch: Handler pipeline started for: invoice.cancelled
+[WARNING] 2026-12-08 15:10:07,772 core.events.handlers dispatch: No handlers registered for: invoice.cancelled
+[INFO] 2026-12-08 15:16:09,150 core.events.handlers dispatch: Handler pipeline started for: account_move.created
+[WARNING] 2026-12-08 15:16:09,150 core.events.handlers dispatch: No handlers registered for: account_move.created
+[INFO] 2026-12-08 15:16:12,554 core.events.handlers dispatch: Handler pipeline started for: account_move.cancelled
+[WARNING] 2026-12-08 15:16:12,555 core.events.handlers dispatch: No handlers registered for: account_move.cancelled
+[INFO] 2026-12-08 15:16:24,815 core.events.handlers dispatch: Handler pipeline started for: account_move.created
+[WARNING] 2026-12-08 15:16:24,815 core.events.handlers dispatch: No handlers registered for: account_move.created
+[INFO] 2026-12-08 15:16:27,972 core.events.handlers dispatch: Handler pipeline started for: account_move.cancelled
+[WARNING] 2026-12-08 15:16:27,972 core.events.handlers dispatch: No handlers registered for: account_move.cancelled
+[INFO] 2026-12-08 15:20:50,180 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 15:20:50,180 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 15:20:53,703 core.events.handlers dispatch: Handler pipeline started for: invoice.cancelled
+[WARNING] 2026-12-08 15:20:53,703 core.events.handlers dispatch: No handlers registered for: invoice.cancelled
+[INFO] 2026-12-08 15:22:51,404 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 15:22:51,405 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 15:23:46,049 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-08 15:23:46,049 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-08 15:23:51,364 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 15:23:51,365 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 15:23:59,187 core.events.handlers dispatch: Handler pipeline started for: invoice.cancelled
+[WARNING] 2026-12-08 15:23:59,187 core.events.handlers dispatch: No handlers registered for: invoice.cancelled
+[INFO] 2026-12-08 15:28:29,401 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 15:28:29,401 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 15:28:43,222 core.events.handlers dispatch: Handler pipeline started for: invoice.cancelled
+[WARNING] 2026-12-08 15:28:43,222 core.events.handlers dispatch: No handlers registered for: invoice.cancelled
+[INFO] 2026-12-08 15:29:07,657 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 15:29:07,657 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 15:29:11,656 core.events.handlers dispatch: Handler pipeline started for: invoice.cancelled
+[WARNING] 2026-12-08 15:29:11,657 core.events.handlers dispatch: No handlers registered for: invoice.cancelled
+[INFO] 2026-12-08 15:32:43,123 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 15:32:43,123 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 15:32:48,332 core.events.handlers dispatch: Handler pipeline started for: invoice.cancelled
+[WARNING] 2026-12-08 15:32:48,332 core.events.handlers dispatch: No handlers registered for: invoice.cancelled
+[INFO] 2026-12-08 16:12:14,737 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-08 16:12:14,737 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-08 16:12:14,739 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-08 16:12:14,740 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-08 16:12:33,899 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-08 16:12:33,900 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-08 16:12:33,901 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-08 16:12:33,901 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-08 16:12:38,954 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-08 16:12:38,954 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-08 16:12:38,955 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-08 16:12:38,955 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-08 16:12:41,980 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 16:12:41,980 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 16:12:56,467 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-08 16:12:56,467 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-08 16:21:53,196 core.events.handlers dispatch: Handler pipeline started for: purchase.created
+[WARNING] 2026-12-08 16:21:53,196 core.events.handlers dispatch: No handlers registered for: purchase.created
+[INFO] 2026-12-08 16:22:43,909 core.events.handlers dispatch: Handler pipeline started for: purchase.created
+[WARNING] 2026-12-08 16:22:43,909 core.events.handlers dispatch: No handlers registered for: purchase.created
+[INFO] 2026-12-08 16:22:51,617 core.events.handlers dispatch: Handler pipeline started for: purchase.sent
+[WARNING] 2026-12-08 16:22:51,617 core.events.handlers dispatch: No handlers registered for: purchase.sent
+[INFO] 2026-12-08 16:22:56,474 core.events.handlers dispatch: Handler pipeline started for: purchase.confirmed
+[WARNING] 2026-12-08 16:22:56,474 core.events.handlers dispatch: No handlers registered for: purchase.confirmed
+[INFO] 2026-12-08 16:23:13,691 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-08 16:23:13,691 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-08 16:23:23,936 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 16:23:23,936 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 16:24:59,555 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-08 16:24:59,555 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-08 16:39:53,761 core.events.handlers dispatch: Handler pipeline started for: purchase.created
+[WARNING] 2026-12-08 16:39:53,761 core.events.handlers dispatch: No handlers registered for: purchase.created
+[INFO] 2026-12-08 16:40:02,360 core.events.handlers dispatch: Handler pipeline started for: purchase.sent
+[WARNING] 2026-12-08 16:40:02,360 core.events.handlers dispatch: No handlers registered for: purchase.sent
+[INFO] 2026-12-08 16:40:04,652 core.events.handlers dispatch: Handler pipeline started for: purchase.confirmed
+[WARNING] 2026-12-08 16:40:04,652 core.events.handlers dispatch: No handlers registered for: purchase.confirmed
+[INFO] 2026-12-08 16:40:22,787 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-08 16:40:22,787 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-08 16:40:22,791 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-08 16:40:22,791 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-08 16:40:30,358 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-08 16:40:30,358 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-08 16:40:30,359 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-08 16:40:30,359 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-08 16:40:33,376 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-08 16:40:33,376 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-08 16:40:33,377 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-08 16:40:33,377 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-08 16:40:37,479 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 16:40:37,479 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 16:40:46,205 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-08 16:40:46,206 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-08 16:41:29,513 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-08 16:41:29,514 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-08 16:41:44,066 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 16:41:44,066 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 16:42:14,252 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-08 16:42:14,252 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-08 16:42:58,272 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-08 16:42:58,272 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-08 16:43:06,041 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 16:43:06,041 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 16:43:18,903 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-08 16:43:18,903 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-08 16:43:42,971 core.events.handlers dispatch: Handler pipeline started for: invoice.reset
+[WARNING] 2026-12-08 16:43:42,971 core.events.handlers dispatch: No handlers registered for: invoice.reset
+[INFO] 2026-12-08 16:45:09,945 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-08 16:45:09,945 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-08 16:45:09,946 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-08 16:45:09,946 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-08 16:49:31,060 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 16:49:31,060 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 16:49:36,744 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-08 16:49:36,744 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-08 16:50:48,670 core.events.handlers dispatch: Handler pipeline started for: invoice.reset
+[WARNING] 2026-12-08 16:50:48,670 core.events.handlers dispatch: No handlers registered for: invoice.reset
+[INFO] 2026-12-08 17:47:40,900 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 17:47:40,901 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 17:47:48,421 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-08 17:47:48,421 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-08 17:48:09,715 core.events.handlers dispatch: Handler pipeline started for: invoice.reset
+[WARNING] 2026-12-08 17:48:09,715 core.events.handlers dispatch: No handlers registered for: invoice.reset
+[INFO] 2026-12-08 18:07:16,470 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 18:07:16,470 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 18:11:35,362 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-08 18:11:35,362 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-08 18:11:43,531 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 18:11:43,532 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 18:11:53,313 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-08 18:11:53,313 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-08 18:40:10,862 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 18:40:10,862 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 18:40:18,833 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-08 18:40:18,833 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-08 18:40:26,808 core.events.handlers dispatch: Handler pipeline started for: invoice.reset
+[WARNING] 2026-12-08 18:40:26,808 core.events.handlers dispatch: No handlers registered for: invoice.reset
+[INFO] 2026-12-08 18:50:48,550 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-08 18:50:48,550 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-08 18:50:58,719 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-08 18:50:58,719 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-08 18:51:03,098 core.events.handlers dispatch: Handler pipeline started for: invoice.reset
+[WARNING] 2026-12-08 18:51:03,098 core.events.handlers dispatch: No handlers registered for: invoice.reset
+[INFO] 2026-12-08 18:58:34,343 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-08 18:58:34,343 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-09 08:47:06,696 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-09 08:47:06,697 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-09 08:47:21,273 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-09 08:47:21,273 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-09 08:54:46,372 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-09 08:54:46,373 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-09 08:54:46,373 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-09 08:54:46,373 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-09 08:54:49,416 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-09 08:54:49,416 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-09 08:54:49,416 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-09 08:54:49,416 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-09 08:54:53,846 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-09 08:54:53,846 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-09 08:54:56,443 core.events.handlers dispatch: Handler pipeline started for: order.resetToDraft
+[INFO] 2026-12-09 08:54:56,443 core.events.handlers dispatch: Handler started: handle_reset_to_draft
+[INFO] 2026-12-09 08:54:56,443 core.events.handlers dispatch: Handler success: handle_reset_to_draft
+[INFO] 2026-12-09 08:54:56,443 core.events.handlers dispatch: Handler pipeline finished for: order.resetToDraft
+[INFO] 2026-12-09 08:56:17,981 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-09 08:56:17,982 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-09 08:56:17,982 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-09 08:56:17,983 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-09 08:56:20,394 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-09 08:56:20,395 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-09 08:56:20,395 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-09 08:56:20,395 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-09 09:03:29,140 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-09 09:03:29,141 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-09 09:33:01,795 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-09 09:33:01,795 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-09 09:33:01,798 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-09 09:33:01,798 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-09 09:33:10,834 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-09 09:33:10,834 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-09 09:33:10,835 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-09 09:33:10,835 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-09 09:33:51,686 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-09 09:33:51,687 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-09 09:33:51,687 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-09 09:33:51,687 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-09 10:22:45,160 core.events.handlers dispatch: Handler pipeline started for: order.resetToDraft
+[INFO] 2026-12-09 10:22:45,160 core.events.handlers dispatch: Handler started: handle_reset_to_draft
+[INFO] 2026-12-09 10:22:45,160 core.events.handlers dispatch: Handler success: handle_reset_to_draft
+[INFO] 2026-12-09 10:22:45,160 core.events.handlers dispatch: Handler pipeline finished for: order.resetToDraft
+[INFO] 2026-12-09 10:22:54,282 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-09 10:22:54,282 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-09 10:22:54,283 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-09 10:22:54,283 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-09 10:23:15,699 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-09 10:23:15,699 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-09 10:23:15,699 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-09 10:23:15,699 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-09 10:23:35,041 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-09 10:23:35,041 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-09 10:24:23,090 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-09 10:24:23,090 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-09 10:24:23,094 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-09 10:24:23,094 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-09 10:24:53,857 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-09 10:24:53,857 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-09 10:24:53,858 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-09 10:24:53,858 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-09 10:24:56,181 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-09 10:24:56,181 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-09 10:24:56,182 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-09 10:24:56,182 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-09 10:25:03,007 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-09 10:25:03,007 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-09 10:28:15,074 core.events.handlers dispatch: Handler pipeline started for: purchase.created
+[WARNING] 2026-12-09 10:28:15,074 core.events.handlers dispatch: No handlers registered for: purchase.created
+[INFO] 2026-12-09 10:35:07,409 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-09 10:35:07,409 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-09 10:35:07,416 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-09 10:35:07,416 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-09 10:35:14,915 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-09 10:35:14,915 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-09 10:35:14,916 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-09 10:35:14,916 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-09 10:35:18,922 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-09 10:35:18,923 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-09 10:35:18,923 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-09 10:35:18,923 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-09 10:35:22,825 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-09 10:35:22,825 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-09 10:35:37,192 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-09 10:35:37,192 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-09 10:38:35,348 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-09 10:38:35,348 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-09 10:58:19,958 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-09 10:58:19,958 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-09 10:59:26,580 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-09 10:59:26,580 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-09 11:00:06,468 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-09 11:00:06,468 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-09 11:51:43,854 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-09 11:51:43,854 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-09 11:51:43,857 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-09 11:51:43,857 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-09 11:51:50,765 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-09 11:51:50,765 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-09 11:51:50,765 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-09 11:51:50,765 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-09 11:51:54,589 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-09 11:51:54,589 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-09 11:51:54,590 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-09 11:51:54,590 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-09 11:51:56,608 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-09 11:51:56,608 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-09 11:52:30,249 core.events.handlers dispatch: Handler pipeline started for: invoice.posted
+[WARNING] 2026-12-09 11:52:30,249 core.events.handlers dispatch: No handlers registered for: invoice.posted
+[INFO] 2026-12-09 11:52:49,033 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-09 11:52:49,033 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-09 11:54:25,059 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-09 11:54:25,059 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-09 11:54:25,061 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-09 11:54:25,061 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-09 11:54:35,936 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-09 11:54:35,937 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-09 11:54:35,937 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-09 11:54:35,937 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-09 11:54:38,291 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-09 11:54:38,291 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-09 11:54:38,291 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-09 11:54:38,291 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-09 11:54:55,230 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-09 11:54:55,230 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-09 11:56:23,615 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-09 11:56:23,615 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-09 11:56:23,618 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-09 11:56:23,618 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-09 11:56:33,145 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-09 11:56:33,145 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-09 11:56:33,145 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-09 11:56:33,146 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-09 11:56:35,537 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-09 11:56:35,537 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-09 11:56:35,537 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-09 11:56:35,537 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-09 11:56:39,264 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-09 11:56:39,264 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-09 11:58:21,926 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-09 11:58:21,927 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-09 11:59:06,227 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-09 11:59:06,227 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-09 11:59:06,230 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-09 11:59:06,230 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-09 11:59:19,608 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-09 11:59:19,608 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-09 11:59:19,608 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-09 11:59:19,608 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-09 11:59:22,580 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-09 11:59:22,580 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-09 11:59:22,581 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-09 11:59:22,581 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-09 11:59:39,742 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-09 11:59:39,742 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-09 12:20:30,380 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-09 12:20:30,380 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-09 12:20:30,383 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-09 12:20:30,383 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-09 12:20:40,576 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-09 12:20:40,576 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-09 12:20:40,576 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-09 12:20:40,576 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-09 12:20:47,804 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-09 12:20:47,804 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-09 12:20:47,804 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-09 12:20:47,804 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-09 15:19:18,963 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-09 15:19:18,964 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-09 15:25:16,436 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-09 15:25:16,436 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-09 15:26:25,462 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-09 15:26:25,463 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-09 15:26:25,466 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-09 15:26:25,466 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-09 15:27:11,054 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-09 15:27:11,054 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-09 15:27:11,054 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-09 15:27:11,055 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-09 15:27:13,279 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-09 15:27:13,280 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-09 15:27:13,280 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-09 15:27:13,280 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-09 15:27:25,583 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-09 15:27:25,584 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-09 15:27:41,878 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-09 15:27:41,878 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-09 15:27:41,880 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-09 15:27:41,880 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-09 15:27:52,418 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-09 15:27:52,418 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-09 15:27:52,418 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-09 15:27:52,418 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-09 15:27:55,591 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-09 15:27:55,592 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-09 15:27:55,592 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-09 15:27:55,592 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-09 15:28:17,686 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-09 15:28:17,686 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-09 15:36:43,070 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-09 15:36:43,070 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-09 15:36:43,074 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-09 15:36:43,075 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-09 15:36:58,789 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-09 15:36:58,789 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-09 15:36:58,789 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-09 15:36:58,790 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-09 15:37:01,628 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-09 15:37:01,628 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-09 15:37:01,628 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-09 15:37:01,628 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-09 15:38:17,549 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-09 15:38:17,549 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-09 15:38:44,222 core.events.handlers dispatch: Handler pipeline started for: purchase.created
+[WARNING] 2026-12-09 15:38:44,222 core.events.handlers dispatch: No handlers registered for: purchase.created
+[INFO] 2026-12-09 15:39:16,550 core.events.handlers dispatch: Handler pipeline started for: purchase.sent
+[WARNING] 2026-12-09 15:39:16,551 core.events.handlers dispatch: No handlers registered for: purchase.sent
+[INFO] 2026-12-09 15:39:20,145 core.events.handlers dispatch: Handler pipeline started for: purchase.confirmed
+[WARNING] 2026-12-09 15:39:20,145 core.events.handlers dispatch: No handlers registered for: purchase.confirmed
+[INFO] 2026-12-09 15:39:57,222 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-09 15:39:57,222 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-10 09:32:15,952 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-10 09:32:15,953 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-10 09:32:15,956 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-10 09:32:15,956 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-10 09:32:25,912 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-10 09:32:25,912 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-10 09:32:25,912 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-10 09:32:25,912 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-10 10:29:59,265 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-10 10:29:59,267 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-10 10:29:59,271 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-10 10:29:59,271 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-10 10:31:40,276 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-10 10:31:40,276 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-10 10:31:40,280 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-10 10:31:40,280 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-10 10:31:47,694 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-10 10:31:47,694 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-10 10:31:47,694 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-10 10:31:47,694 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-10 10:31:50,407 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-10 10:31:50,407 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-10 10:31:50,407 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-10 10:31:50,407 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-10 10:31:52,310 core.events.handlers dispatch: Handler pipeline started for: invoice.created
+[WARNING] 2026-12-10 10:31:52,310 core.events.handlers dispatch: No handlers registered for: invoice.created
+[INFO] 2026-12-10 10:58:29,051 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-10 10:58:29,051 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-10 11:06:13,252 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-10 11:06:13,252 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-10 11:06:54,458 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-10 11:06:54,459 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-10 11:06:54,460 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-10 11:06:54,460 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-10 11:07:07,002 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-10 11:07:07,002 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-10 11:07:07,002 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-10 11:07:07,003 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-10 11:07:09,992 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-10 11:07:09,993 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-10 11:07:09,993 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-10 11:07:09,993 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-10 11:08:13,501 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-10 11:08:13,501 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-10 11:08:21,745 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-10 11:08:21,746 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-10 11:08:21,750 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-10 11:08:21,750 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-10 11:08:31,698 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-10 11:08:31,698 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-10 11:08:31,699 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-10 11:08:31,699 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-10 11:08:33,678 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-10 11:08:33,678 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-10 11:08:33,678 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-10 11:08:33,678 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-10 11:09:00,104 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-10 11:09:00,104 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-10 11:10:07,054 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-10 11:10:07,054 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-10 11:10:07,057 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-10 11:10:07,057 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-10 11:10:17,223 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-10 11:10:17,224 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-10 11:10:17,224 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-10 11:10:17,224 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-10 11:10:19,303 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-10 11:10:19,303 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-10 11:10:19,303 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-10 11:10:19,303 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-10 11:11:11,466 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-10 11:11:11,466 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-10 11:14:20,576 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-10 11:14:20,576 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-10 11:14:20,579 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-10 11:14:20,579 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-10 11:14:34,879 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-10 11:14:34,879 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-10 11:14:34,879 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-10 11:14:34,879 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-10 11:14:40,094 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-10 11:14:40,094 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-10 11:14:40,094 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-10 11:14:40,094 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-10 11:14:43,552 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-10 11:14:43,552 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-10 11:14:43,554 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-10 11:14:43,554 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-10 11:14:55,893 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-10 11:14:55,893 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-10 11:14:55,893 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-10 11:14:55,893 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-10 11:14:57,913 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-10 11:14:57,913 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-10 11:14:57,913 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-10 11:14:57,913 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-10 11:22:39,554 core.events.handlers dispatch: Handler pipeline started for: picking.confirmed
+[WARNING] 2026-12-10 11:22:39,554 core.events.handlers dispatch: No handlers registered for: picking.confirmed
+[INFO] 2026-12-15 14:50:07,248 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-15 14:50:07,249 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-15 14:50:07,252 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-15 14:50:07,252 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-15 14:50:14,301 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-15 14:50:14,301 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-15 14:50:14,301 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-15 14:50:14,302 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-15 14:50:17,654 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-15 14:50:17,654 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-15 14:50:17,654 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-15 14:50:17,655 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-15 14:50:41,405 core.events.handlers dispatch: Handler pipeline started for: order.created
+[INFO] 2026-12-15 14:50:41,405 core.events.handlers dispatch: Handler started: handle_order_created
+[INFO] 2026-12-15 14:50:41,407 core.events.handlers dispatch: Handler success: handle_order_created
+[INFO] 2026-12-15 14:50:41,407 core.events.handlers dispatch: Handler pipeline finished for: order.created
+[INFO] 2026-12-15 14:50:49,396 core.events.handlers dispatch: Handler pipeline started for: order.sent
+[INFO] 2026-12-15 14:50:49,396 core.events.handlers dispatch: Handler started: handle_order_sent
+[INFO] 2026-12-15 14:50:49,396 core.events.handlers dispatch: Handler success: handle_order_sent
+[INFO] 2026-12-15 14:50:49,396 core.events.handlers dispatch: Handler pipeline finished for: order.sent
+[INFO] 2026-12-15 14:50:52,617 core.events.handlers dispatch: Handler pipeline started for: order.confirmed
+[INFO] 2026-12-15 14:50:52,617 core.events.handlers dispatch: Handler started: handle_order_confirmed
+[INFO] 2026-12-15 14:50:52,617 core.events.handlers dispatch: Handler success: handle_order_confirmed
+[INFO] 2026-12-15 14:50:52,618 core.events.handlers dispatch: Handler pipeline finished for: order.confirmed
+[INFO] 2026-12-16 11:20:56,084 core.events.handlers dispatch: Handler pipeline started for: account_move.created
+[WARNING] 2026-12-16 11:20:56,086 core.events.handlers dispatch: No handlers registered for: account_move.created
+[INFO] 2026-12-16 11:24:49,971 core.events.handlers dispatch: Handler pipeline started for: account_move.posted
+[WARNING] 2026-12-16 11:24:49,971 core.events.handlers dispatch: No handlers registered for: account_move.posted
+[INFO] 2026-12-16 11:26:03,361 core.events.handlers dispatch: Handler pipeline started for: payment.refunded
+[WARNING] 2026-12-16 11:26:03,361 core.events.handlers dispatch: No handlers registered for: payment.refunded
+[INFO] 2026-12-16 11:26:36,957 core.events.handlers dispatch: Handler pipeline started for: payment.refunded
+[WARNING] 2026-12-16 11:26:36,958 core.events.handlers dispatch: No handlers registered for: payment.refunded
+[INFO] 2026-12-16 11:27:42,820 core.events.handlers dispatch: Handler pipeline started for: payment.refunded
+[WARNING] 2026-12-16 11:27:42,820 core.events.handlers dispatch: No handlers registered for: payment.refunded
+[INFO] 2026-12-16 11:27:50,866 core.events.handlers dispatch: Handler pipeline started for: payment.refunded
+[WARNING] 2026-12-16 11:27:50,866 core.events.handlers dispatch: No handlers registered for: payment.refunded
+[INFO] 2026-12-16 11:28:36,868 core.events.handlers dispatch: Handler pipeline started for: payment.refunded
+[WARNING] 2026-12-16 11:28:36,868 core.events.handlers dispatch: No handlers registered for: payment.refunded
+[INFO] 2026-12-16 11:28:38,914 core.events.handlers dispatch: Handler pipeline started for: payment.refunded
+[WARNING] 2026-12-16 11:28:38,915 core.events.handlers dispatch: No handlers registered for: payment.refunded

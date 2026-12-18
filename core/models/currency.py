@@ -41,7 +41,6 @@ class CompanyCurrency(models.Model):
         return f"{self.currency.code} - {self.currency.name}"
 
 
-
 class ExchangeRate(models.Model):
 
     currency = models.ForeignKey("core.Currency", on_delete=models.PROTECT, related_name='rates_from')

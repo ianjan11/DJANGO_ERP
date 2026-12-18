@@ -9,7 +9,8 @@ from accounting.services.account_move_services.shared.account_utils import (
 from accounting.services.account_move_services.shared.invoice.clearing import (
     delivered_qty, invoiced_qty, source_ref)
 from inventory.models import StockPicking, StockMove
-from inventory.services.cost_and_valuation.valuation_and_costing_service import get_cost
+from inventory.services.cost_and_valuation.valuation_and_costing_service import (
+    Direction, assert_lines_match, get_picking_cost)
 from accounting.services.account_resolver import resolve_account, Role
 
 
@@ -36,6 +37,10 @@ def create_valuation_for_picking(picking, user):
     * Units that were already invoiced before they were delivered have already
       been credited to Inventory by the invoice (Dr COGS / Cr Inventory), so they
       are skipped here. Returns None if the whole picking was pre-invoiced.
+
+    Cost is READ from the moves (StockMove.unit_cost, or the FIFO layer's value), recorded when the
+    picking was validated. It is never recomputed here, and product_cost is never consulted, so the
+    entry always equals what left the stock valuation.
     """
     picking = (
         StockPicking.objects.select_for_update()
@@ -64,25 +69,24 @@ def create_valuation_for_picking(picking, user):
 
     partner = picking.partner or getattr(picking.sales_order, "partner", None)
 
-    stock_moves = list(
-        StockMove.objects.filter(picking=picking, status="COMPLETED")
-        .select_related("product", "product__category", "product__company", "sale_line")
-        .prefetch_related("lines")
-        .order_by("id")
-    )
+    # Recorded cost per move. Raises if a move was never valued.
+    costs = get_picking_cost(picking, Direction.OUTGOING)
 
-    # -- pass 1: executed quantities + counterpart per move ---------------------
-    pending = []  # (product, inventory_account, counterpart_account, valued_qty, sale_line)
-    qty_by_product = defaultdict(Decimal)
-    products = {}
+    # -- pass 1: amount + counterpart per move ----------------------------------
+    pending = []  # (product, inventory_account, counterpart_account, amount, sale_line)
     pre_invoiced = {}  # sale_line.pk -> qty invoiced ahead of delivery, still unspent
     is_sales_backed_picking = False
     skipped_any = False
 
-    for stock_move in stock_moves:
+    for cost in costs:
+        stock_move = cost.move
         product = stock_move.product
         if product.product_type != "storable" or product.get_valuation_method() != "automated":
             continue
+        if cost.kind not in ("delivery", "adjustment"):
+            raise ValidationError(
+                f"Stock move {stock_move.pk} is a {cost.kind.replace('_', ' ')}; "
+                "it cannot be valued as a delivery.")
 
         inventory_account = _get_inventory_account(product)
         if not inventory_account:
@@ -104,64 +108,39 @@ def create_valuation_for_picking(picking, user):
                 raise ValidationError(f"Product '{product.name}' has no Inventory Adjustment / Counterpart account.")
             assert_same_company(counterpart_account, company, "Counterpart account")
 
-        execution_lines = list(stock_move.lines.all())
-        if not execution_lines:
-            raise ValidationError(
-                f"Completed stock move {stock_move.pk} for '{product.name}' has no stock move lines.")
+        assert_lines_match(cost)
 
-        for line in execution_lines:
-            if line.product_id != product.pk:
-                raise ValidationError(
-                    f"Stock move line {line.pk} has a different product from its stock move.")
-            qty = Decimal(str(line.quantity_in_storage_uom))
-            if qty <= 0:
-                raise ValidationError(f"Stock move line {line.pk} has a non-positive quantity.")
+        # The full quantity left stock, but units already invoiced were credited to Inventory by the
+        # invoice, so only the rest is posted here (pro rata of the recorded value).
+        valued_qty = cost.quantity
+        if sale_line is not None:
+            if sale_line.pk not in pre_invoiced:
+                pre_invoiced[sale_line.pk] = max(
+                    ZERO,
+                    invoiced_qty(sale_line, ("out_invoice",))
+                    - delivered_qty(sale_line, exclude_picking=picking),
+                )
+            take = min(valued_qty, pre_invoiced[sale_line.pk])
+            if take > ZERO:
+                pre_invoiced[sale_line.pk] -= take
+                valued_qty -= take
+                skipped_any = True
 
-            qty_by_product[product.pk] += qty      # full qty leaves stock -> cost it all
-            products[product.pk] = product
-
-            valued_qty = qty
-            if sale_line is not None:
-                if sale_line.pk not in pre_invoiced:
-                    pre_invoiced[sale_line.pk] = max(
-                        ZERO,
-                        invoiced_qty(sale_line, ("out_invoice",))
-                        - delivered_qty(sale_line, exclude_picking=picking),
-                    )
-                take = min(valued_qty, pre_invoiced[sale_line.pk])
-                if take > ZERO:
-                    pre_invoiced[sale_line.pk] -= take
-                    valued_qty -= take
-                    skipped_any = True
-
-            if valued_qty > ZERO:
-                pending.append((product, inventory_account, counterpart_account, valued_qty, sale_line))
+        if valued_qty > ZERO:
+            amount = cost.value if valued_qty == cost.quantity else _money(cost.value * valued_qty / cost.quantity)
+            pending.append((product, inventory_account, counterpart_account, amount, sale_line))
 
     if not pending:
         if skipped_any:
             return None  # everything was invoiced before delivery; nothing left to post
         raise ValidationError(f"Picking '{picking}' has no stock-tracked quantities to value.")
 
-    # -- cost once per product, for the TOTAL qty leaving in this picking --------
-    cutoff = min(m.created_at for m in stock_moves)
-    move_ids = [m.pk for m in stock_moves]
-    unit_cost_by_product = {}
-    for pid, product in products.items():
-        unit_cost = get_cost(product, qty_by_product[pid], before=cutoff, exclude_move_ids=move_ids)
-        if unit_cost is None:
-            raise ValidationError(f"Product '{product.name}' has no unit cost.")
-        unit_cost = Decimal(str(unit_cost))
-        if unit_cost < 0:
-            raise ValidationError(f"Product '{product.name}' has a negative unit cost.")
-        unit_cost_by_product[pid] = unit_cost
-
-    # -- pass 2: amounts ---------------------------------------------------------
+    # -- pass 2: aggregate --------------------------------------------------------
     inventory_totals = defaultdict(Decimal)
     counterpart_totals = defaultdict(Decimal)   # keyed by (account pk, sale_line pk | None)
     inventory_accounts, counterpart_meta = {}, {}
 
-    for product, inv_acc, cp_acc, qty, sale_line in pending:
-        amount = _money(qty * unit_cost_by_product[product.pk])
+    for product, inv_acc, cp_acc, amount, sale_line in pending:
         if amount == ZERO:
             continue
         key = (cp_acc.pk, sale_line.pk if sale_line else None)

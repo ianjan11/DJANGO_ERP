@@ -21,6 +21,12 @@ Purchase return:  Dr GRNI (netted, reconciled)   Dr GRNI (open)   Cr Inventory
 
 Entries carry origin_type "sales_return" / "purchase_return"; clearing.delivered_qty and
 clearing.received_qty use that to keep returns out of the delivered/received totals.
+
+Cost: the Inventory leg is what the stock actually moved at (StockMove.unit_cost, read through
+get_picking_cost), never product_cost. The GDNI / GRNI legs stay at what the original delivery or
+receipt booked. When the two differ (a standard cost that changed, an average that moved, a PO price
+that was not the stock cost) the gap is posted to the Price Difference account on the side opposite
+Inventory's, so the entry balances and the gap is visible instead of buried.
 """
 from collections import defaultdict
 from decimal import Decimal, ROUND_HALF_UP
@@ -51,7 +57,10 @@ from accounting.services.account_move_services.shared.invoice.clearing import (
 from accounting.services.account_move_services.vendor.purchase_grni_account_move import (
     _get_stock_input_account,
 )
+from accounting.services.account_resolver import resolve_account, Role
 from inventory.models import StockMove, StockPicking
+from inventory.services.cost_and_valuation.valuation_and_costing_service import (
+    Direction, assert_lines_match, get_picking_cost)
 
 ZERO = Decimal("0.00")
 CENT = Decimal("0.01")
@@ -71,6 +80,8 @@ def _as_date(value):
 
 SALES = {
     "label": "sales return",
+    "direction": Direction.INCOMING,   # goods come back in
+    "kind": "customer_return",
     "link_field": "sale_line",
     "origin": "sales_return",
     "pair_origin": "delivery",        # the entry the return cancels
@@ -85,6 +96,8 @@ SALES = {
 
 PURCHASE = {
     "label": "purchase return",
+    "direction": Direction.OUTGOING,   # goods go back out
+    "kind": "supplier_return",
     "link_field": "purchase_line",
     "origin": "purchase_return",
     "pair_origin": "receiving",
@@ -107,11 +120,9 @@ def create_valuation_for_sales_return(picking, user):
 def create_valuation_for_purchase_return(picking, user):
     return _value_return(picking, user, PURCHASE)
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
-
 def _open_pair_entries(cfg, company, link, account):
     side = {"debit__gt": 0} if cfg["pair_is_debit"] else {"credit__gt": 0}
     return list(
@@ -130,9 +141,9 @@ def _open_pair_entries(cfg, company, link, account):
     )
 
 
-def _original_unit_cost(cfg, company, link, account, base_qty, product):
-    """Average cost the original delivery/receipt booked for this order line;
-    falls back to product_cost when nothing was booked."""
+def _original_unit_cost(cfg, company, link, account, base_qty, fallback_unit):
+    """Average cost the original delivery/receipt booked for this order line; falls back to the
+    unit cost the return itself was recorded at when nothing was booked. Never product_cost."""
     col = "debit" if cfg["pair_is_debit"] else "credit"
     total = (
         AccountMoveLine.objects
@@ -148,19 +159,19 @@ def _original_unit_cost(cfg, company, link, account, base_qty, product):
     )
     if total > ZERO and base_qty > ZERO:
         return Decimal(total) / base_qty
-    return Decimal(str(product.product_cost or 0))
+    return Decimal(fallback_unit)
 
 
 # ---------------------------------------------------------------------------
 # Core
 # ---------------------------------------------------------------------------
-
 def _value_return(picking, user, cfg):
     picking = (
-        StockPicking.objects.select_for_update()
+        StockPicking.objects.select_for_update(of=("self",))
         .select_related("company", "company__currency", "partner", "sales_order", "sales_order__partner")
         .get(pk=picking.pk)
     )
+
 
     if picking.account_move_id:
         return picking.account_move
@@ -183,36 +194,30 @@ def _value_return(picking, user, cfg):
         raise ValidationError("No Inventory journal found for this company.")
 
     link_field = cfg["link_field"]
-    stock_moves = list(
-        StockMove.objects.filter(picking=picking, status="COMPLETED")
-        .select_related("product", "product__category", "product__company", link_field)
-        .prefetch_related("lines")
-        .order_by("id")
-    )
+    # Recorded cost per move (StockMove.unit_cost). Raises if a move was never valued.
+    costs = get_picking_cost(picking, cfg["direction"])
 
-    # -- collect returned qty per order line ------------------------------------
-    records = {}  # link pk -> {"link", "product", "qty"}
-    for stock_move in stock_moves:
+    # -- collect returned qty and recorded stock value per order line -----------
+    records = {}  # link pk -> {"link", "product", "qty", "value"}
+    for cost in costs:
+        stock_move = cost.move
         product = stock_move.product
         if product.product_type != "storable" or product.get_valuation_method() != "automated":
             continue
+        if cost.kind != cfg["kind"]:
+            raise ValidationError(
+                f"Stock move {stock_move.pk} is a {cost.kind.replace('_', ' ')}; "
+                f"it cannot be valued as a {cfg['label']}.")
         link = getattr(stock_move, link_field)
         if link is None:
             raise ValidationError(
                 f"Returned stock move {stock_move.pk} for '{product.name}' has no "
                 f"{link_field.replace('_', ' ')}; a {cfg['label']} must reference the original order line."
             )
-        lines = list(stock_move.lines.all())
-        if not lines:
-            raise ValidationError(f"Completed stock move {stock_move.pk} has no stock move lines.")
-        for line in lines:
-            if line.product_id != product.pk:
-                raise ValidationError(f"Stock move line {line.pk} has a different product from its stock move.")
-            qty = Decimal(str(line.quantity_in_storage_uom))
-            if qty <= 0:
-                raise ValidationError(f"Stock move line {line.pk} has a non-positive quantity.")
-            rec = records.setdefault(link.pk, {"link": link, "product": product, "qty": ZERO})
-            rec["qty"] += qty
+        assert_lines_match(cost)
+        rec = records.setdefault(link.pk, {"link": link, "product": product, "qty": ZERO, "value": ZERO})
+        rec["qty"] += cost.quantity
+        rec["value"] += cost.value
 
     if not records:
         raise ValidationError(f"Picking '{picking}' has no stock-tracked quantities to value.")
@@ -222,6 +227,8 @@ def _value_return(picking, user, cfg):
     specs = []                       # lines to create
     inventory_totals = defaultdict(Decimal)
     inventory_accounts = {}
+    price_diff = defaultdict(Decimal)      # price-difference account pk -> signed gap (stock - order entries)
+    price_diff_accounts = {}
     pair_is_debit = cfg["pair_is_debit"]
     partner = picking.partner
     if partner is None and cfg is SALES:
@@ -269,15 +276,30 @@ def _value_return(picking, user, cfg):
 
         open_amount = ZERO
         if open_now > ZERO:
-            unit = _original_unit_cost(cfg, company, link, pair_account, base_qty, product)
+            unit = _original_unit_cost(cfg, company, link, pair_account, base_qty, rec["value"] / r)
             open_amount = _money(open_now * unit)
 
+        # What the order entries clear (the delivery's / receipt's own booking) ...
         total_amount = netted_amount + open_amount
-        if total_amount <= ZERO:
+        # ... versus what the stock actually moved at, recorded when the picking was validated.
+        stock_value = _money(rec["value"])
+        if total_amount <= ZERO and stock_value <= ZERO:
             continue
 
-        inventory_totals[inventory_account.pk] += total_amount
+        inventory_totals[inventory_account.pk] += stock_value
         inventory_accounts[inventory_account.pk] = inventory_account
+
+        gap = stock_value - total_amount
+        if gap != ZERO:
+            pd_account = resolve_account(Role.PRICE_DIFFERENCE, company=company, product=product, required=False)
+            if not pd_account:
+                raise ValidationError(
+                    f"Product '{product.name}' has no Price Difference account, but the {cfg['label']} stock "
+                    f"value ({stock_value}) differs from what the original {cfg['pair_origin']} booked "
+                    f"({total_amount}).")
+            assert_same_company(pd_account, company, "Price difference account")
+            price_diff[pd_account.pk] += gap
+            price_diff_accounts[pd_account.pk] = pd_account
 
         if netted_amount > ZERO:
             specs.append({
@@ -307,6 +329,18 @@ def _value_return(picking, user, cfg):
             "link": None, "open": False, "alloc": None,
         })
 
+    # gap > 0: the stock moved for more than the order entries cleared, so the surplus sits on the
+    # order-entry side (opposite Inventory); gap < 0: on Inventory's side.
+    for acc_id, gap in price_diff.items():
+        if gap == ZERO:
+            continue
+        specs.append({
+            "account": price_diff_accounts[acc_id], "amount": abs(gap),
+            "debit": (not pair_is_debit) if gap > 0 else pair_is_debit,
+            "memo": f"{cfg['label'].capitalize()} price difference: {picking}",
+            "link": None, "open": False, "alloc": None,
+        })
+
     # -- header + lines -----------------------------------------------------------
     move = AccountMove.objects.create(
         move_type="entry",
@@ -321,6 +355,7 @@ def _value_return(picking, user, cfg):
         origin_type=cfg["origin"],
         origin_id=picking.pk,
     )
+
 
     objs = []
     for sp in specs:
@@ -337,12 +372,14 @@ def _value_return(picking, user, cfg):
         }
         if sp["link"] is not None:
             kw.update(source_ref(sp["link"]))
+
         objs.append(AccountMoveLine(**kw))
 
     total_debit = sum((o.debit for o in objs), ZERO)
     total_credit = sum((o.credit for o in objs), ZERO)
     if total_debit != total_credit:
         raise ValidationError(f"Unbalanced return valuation: DR {total_debit} != CR {total_credit}.")
+
 
     for o in objs:
         o.full_clean()
@@ -362,4 +399,5 @@ def _value_return(picking, user, cfg):
 
     picking.account_move = move
     picking.save(update_fields=["account_move"])
+
     return move

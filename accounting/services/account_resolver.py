@@ -2,8 +2,11 @@ from enum import Enum
 
 from django.core.exceptions import ValidationError
 
+from core.views import settings_view
+
 
 class Role(str, Enum):
+    OPENING_BALANCE_EQUITY = "equity"
     RECEIVABLE = "receivable"
     PAYABLE = "payable"
     REVENUE = "revenue"
@@ -32,7 +35,7 @@ SPEC = {
     Role.RECEIVABLE: dict(partner="account_receivable", setting="default_receivable"),
     Role.PAYABLE: dict(partner="account_payable", setting="default_payable"),
     Role.REVENUE: dict(product="revenue_account", setting="default_revenue_account"),
-    Role.EXPENSE: dict(product="expense_account"),
+    Role.EXPENSE: dict(product="expense_account", setting="default_expense_account"),
     Role.INVENTORY: dict(category="get_valuation_account", setting="default_inventory_valuation_account"),
     Role.COGS: dict(product="cogs_account", category="get_cogs_account", setting="default_cogs_account"),
     Role.STOCK_INPUT: dict(category="get_stock_input_account", setting="default_stock_input_account"),
@@ -46,6 +49,7 @@ SPEC = {
     Role.VENDOR_CREDIT_NOTE: dict(setting="default_vendor_credit_note_account"),
     Role.CUSTOMER_PREPAYMENT: dict(setting="default_customer_prepayments"),
     Role.VENDOR_ADVANCE: dict(setting="default_vendor_advances"),
+    Role.OPENING_BALANCE_EQUITY: dict(setting="default_opening_balance_equity"),
 }
 
 SALE_TYPES = ("out_invoice", "out_refund")

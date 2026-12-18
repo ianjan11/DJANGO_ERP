@@ -48,24 +48,44 @@ class UserProfileForm(forms.ModelForm):
             )
 
 
+
 class CompanyMembershipForm(forms.ModelForm):
+
     class Meta:
         model = CompanyMembership
-        fields = ['company']
+        fields = ["company", "roles"]
 
         widgets = {
-            'company': forms.Select(attrs={'class': 'form-select select2-widget'}),
+            "company": forms.HiddenInput(),
+            "roles": forms.CheckboxSelectMultiple(
+                attrs={"class": "form-check-input"}
+            ),
         }
 
-    def __init__(self, *args, user=None, **kwargs):
+    def __init__(self, *args, user=None, company=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.user = user
 
-        if user:
-            # Correct: Query Company instances through the membership relation
-            self.fields['company'].queryset = Company.objects.filter(
-                memberships__user=user,
-                memberships__is_active=True
+        self.user = user
+        self.company = company
+
+        if company:
+            self.fields["company"].queryset = Company.objects.filter(
+                pk=company.pk
             )
+
+            if not self.is_bound:
+                self.initial["company"] = company.pk
         else:
-            self.fields['company'].queryset = Company.objects.none()
+            self.fields["company"].queryset = Company.objects.none()
+
+    def save(self, commit=True):
+        membership = super().save(commit=False)
+
+        if self.company:
+            membership.company = self.company
+
+        if commit:
+            membership.save()
+            self.save_m2m()
+
+        return membership

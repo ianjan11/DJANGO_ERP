@@ -49,7 +49,7 @@ class StockLocationAdmin(admin.ModelAdmin):
 class ProductPriceInline(admin.TabularInline):
     model  = ProductPrice
     extra  = 0
-    fields = ('price', 'product_cost', 'start_date', 'end_date', 'created_at')
+    fields = ('price',  'start_date', 'end_date', 'created_at')
     readonly_fields = ('created_at',)
     ordering = ('-start_date',)
 
@@ -62,7 +62,7 @@ admin.site.register(Uom)
 class ProductAdmin(admin.ModelAdmin):
     list_display  = (
         'name','company' ,'sku', 'category',
-        'default_price', 'product_cost', 'profit_margin',
+        'default_price',
         'max_discount_percent', 'available_stock_display',
     )
     list_filter   = ('category',)
@@ -79,7 +79,7 @@ class ProductAdmin(admin.ModelAdmin):
         }),
         ('Pricing', {
             'fields': (
-                'default_price', 'product_cost', 'profit_margin',
+                'default_price',
                 'max_discount_percent', 'minimum_price_display',
             )
         }),
@@ -116,7 +116,7 @@ class ProductAdmin(admin.ModelAdmin):
 
 @admin.register(ProductPrice)
 class ProductPriceAdmin(admin.ModelAdmin):
-    list_display  = ('product', 'price', 'product_cost', 'start_date', 'end_date')
+    list_display  = ('product', 'price', 'start_date', 'end_date')
     list_filter   = ('product',)
     search_fields = ('product__name',)
     date_hierarchy = 'start_date'
@@ -133,8 +133,6 @@ class StockQuantAdmin(admin.ModelAdmin):
     list_filter   = ('location__warehouse', 'location')
     search_fields = ('product__name', 'location__name')
     raw_id_fields = ('product', 'location')
-
-
 
 
 @admin.register(StockMoveLine)

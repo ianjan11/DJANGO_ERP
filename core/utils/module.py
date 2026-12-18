@@ -5,8 +5,9 @@ MODULE_BASE = {
     "accounting": "accounting/base.html",
     "purchases":  "purchases/base.html",
     "settings":   "core/settings/base.html",
-    "inventory": "core/inventory/base.html",
+    "inventory": "inventory/base.html",
 }
+
 
 DEFAULT_MODULE = "settings"
 

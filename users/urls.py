@@ -44,6 +44,7 @@ urlpatterns = [
         SelectCompanyView.as_view(),
         name="select-company",
     ),
+
     path(
         "user/create-company/",
         views.create_first_company,
@@ -54,6 +55,12 @@ urlpatterns = [
         "user/select-company/set/",
         select_company,
         name="select-company-set",
+    ),
+
+    path(
+        "user/register-company/",
+        views.register_first_company_view,
+        name="register-first-company",
     ),
 
 

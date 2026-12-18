@@ -46,6 +46,9 @@ NAVIGATION = {
                         "items": [
                             {"label": "Physical Inventory", "icon": "clipboard-check",
                              "url": "inventory:physical_inventory"},
+                            {"label": "Opening Inventory", "icon": "clipboard-plus",
+                             "url": "inventory:opening_stock"},
+
                         ],
                     },
                 ],
@@ -174,6 +177,8 @@ NAVIGATION = {
 {"label": "Journals",   "icon": "journals",          "url": "accounting:journals_list",  "module": "accounting"},
 {"label": "Currencies", "icon": "currency-exchange", "url": "accounting:currency_view",  "module": "accounting"},
 {"label": "Tax",        "icon": "percent",           "url": "accounting:taxes_list",     "module": "accounting"},
+{"label": "Default Accounts",   "icon": "building-gear", "url": "accounting:default_accounts",  "module": "accounting"},
+{"label": "Default Journals",   "icon": "journal-check", "url": "accounting:default_journals",  "module": "accounting"},
                         ],
                     },
                 ],

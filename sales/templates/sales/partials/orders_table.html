@@ -8,7 +8,7 @@
     {# ── Header: title + count | search · filter · New ── #}
     <form data-toolbar id="order-filters" class="doc-form"
           hx-get="{% url 'sales:sales_orders_list' %}"
-          hx-trigger="input changed delay:500ms from:.toolbar-search, change from:.toolbar-select, filters:changed"
+          hx-trigger="input changed delay:500ms from:.toolbar-search, change from:.toolbar-select, filters:changed,change from:.date-select-input"
           hx-target="#sales-display"
           hx-replace-url="true">
 
@@ -16,6 +16,9 @@
         <h5 class="doc-toolbar__title">Sales Orders </h5>
 
         <div class="doc-toolbar__actions">
+
+            <span class="doc-toolbar__sep"></span>
+
           <div class="doc-search">
             <i class="bi bi-search doc-search__icon"></i>
             <input type="text" class="doc-search__input toolbar-search"
@@ -40,7 +43,7 @@
                 </div>
                 <div class="doc-filter__group">
                   <label class="doc-filter__label" for="f-order-status">Status</label>
-                  <select id="f-order-status" name="order_status">
+                  <select id="f-order-status" name="order_status" class="toolbar-select">
                     <option value="">All orders</option>
                     <option value="DRAFT"     {% if request.GET.order_status == "DRAFT" %}selected{% endif %}>Draft</option>
                     <option value="SENT"      {% if request.GET.order_status == "SENT" %}selected{% endif %}>Sent</option>
@@ -51,7 +54,9 @@
                 </div>
               </div>
               <div class="doc-filter__foot">
-                <button type="button" class="doc-filter__reset">Clear all</button>
+                <button type="button" class="doc-filter__reset toolbar-clear-btn">
+                  <i class="ti ti-x"></i> Clear filters
+                </button>
               </div>
             </div>
           </details>
@@ -90,17 +95,17 @@
               <span class="td-amount">{{ order.currency.symbol }} {{ order.total_amount|floatformat:2|intcomma }}</span>
             </td>
             <td class="col-center">
-              {% if order.status == "DRAFT" %}
-                <span class="badge badge--draft"><i class="bi bi-pencil-square"></i> Draft</span>
-              {% elif order.status == "POSTED" %}
-                <span class="badge badge--pending"><i class="bi bi-send-fill"></i> Posted</span>
-              {% elif order.status == "CONFIRMED" %}
-                <span class="badge badge--paid"><i class="bi bi-check-circle-fill"></i> Confirmed</span>
-              {% elif order.status == "CANCELLED" %}
-                <span class="badge badge--cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
-              {% else %}
-                <span class="badge">{{ order.status }}</span>
-              {% endif %}
+                {% if order.status == "DRAFT" %}
+          <span class="badge badge--draft"><i class="bi bi-pencil-square"></i> Quotation</span>
+        {% elif order.status == "SENT" %}
+          <span class="badge badge--posted"><i class="bi bi-send-fill"></i> Quotation Sent</span>
+        {% elif order.status == "CONFIRMED" %}
+          <span class="badge badge--completed"><i class="bi bi-check-circle-fill"></i> Confirmed</span>
+        {% elif order.status == "CANCELLED" %}
+          <span class="badge badge--cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
+        {% else %}
+          <span class="badge">{{ order.status }}</span>
+        {% endif %}
             </td>
           </tr>
           {% empty %}

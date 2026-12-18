@@ -29,12 +29,18 @@
           </h5>
 
 
-             <div class="doc-toolbar__actions">
 
-            {# DELETE SELECTED #}
+
+
+
+
+          <div class="doc-toolbar__actions">
+
+
+   {# DELETE SELECTED #}
             <button
               type="button"
-              class="btn btn-secondary btn-sm"
+              class="btn btn-secondary btn-sm js-loading-button"
               hx-post="{% url 'accounting:taxes_delete' %}?module={{ module }}"
               hx-include="[name='tax_ids']:checked"
               hx-confirm="Are you sure you want to delete the selected taxes?"
@@ -43,11 +49,10 @@
               <i class="ti ti-trash"></i>
               Delete
             </button>
-             </div>
-
-          <div class="doc-toolbar__actions">
-
             {# SEARCH #}
+
+                          <span class="doc-toolbar__sep"></span>
+
             <div class="doc-search">
 
               <i class="bi bi-search doc-search__icon"></i>
@@ -75,7 +80,7 @@
             {# NEW TAX #}
             <button
               type="button"
-              class="btn btn-primary btn-sm"
+              class="btn btn-primary btn-sm js-loading-button"
               hx-get="{% url 'accounting:get_empty_tax_form' %}?module={{ module }}"
               hx-disable-elt="this"
               hx-target="closest .module-display"

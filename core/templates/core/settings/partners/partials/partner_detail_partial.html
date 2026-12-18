@@ -1,23 +1,14 @@
 {% load humanize %}
 
 <div class="main-wrapper">
-  <div class="detail-card">
+  <div class="detail-card doc">
 
     {# ── Card title ── #}
     <div class="table-toolbar">
       <h5 class="table-toolbar-title">
         {% if form.instance.pk %}{{ form.instance.name }}{% else %}Add New Partner{% endif %}
       </h5>
-        <div>
-        <a href="{{ back_url }}"
-           class="btn btn-link btn-sm"
-           hx-get="{{ back_url }}?module={{ module }}"
-           hx-target="closest .module-display"
-           hx-swap="innerHTML"
-           hx-push-url="true">
-          <i class="bi bi-arrow-left"></i> {{ back_label }}
-        </a>
-      </div>
+
 
     </div>
 
@@ -31,23 +22,14 @@
       {% csrf_token %}
 
       {# ══════════ HEADER ══════════ #}
-      <div class="detail-header">
-
-
-        <div class="detail-cols">
+      <div class="doc-cols">
 
           {# Column 1 — General Details #}
           <div class="detail-col">
-            <div class="chart-card-header" style="border-bottom:none; padding:0 0 var(--spacing-8);">
-              <span class="chart-eyebrow">General Details</span>
-            </div>
+            <h6 class="detail-section-title">General Details</h6>
                 <div class="form-group">
-                <div class="form-check form-switch">
-                  <label class="form-label mb-0" for="{{ form.is_active.id_for_label }}">
-                    Active
-                  </label>
-                                      {{ form.is_active }}
-                </div>
+                <label class="form-label mb-0" for="{{ form.is_active.id_for_label }}">Active</label>
+                <div class="form-check form-switch m-0">{{ form.is_active }}</div>
                 {% for error in form.is_active.errors %}
                   <div class="invalid-feedback d-block">{{ error }}</div>
                 {% endfor %}
@@ -56,7 +38,7 @@
 
 
             <div class="form-group form-group--primary">
-              <label for="{{ form.name.id_for_label }}" class="form-label mb-0">Name <span style="color:#b91c1c">*</span></label>
+              <label for="{{ form.name.id_for_label }}" class="form-label mb-0">Name <span class="form-required" aria-hidden="true">*</span></label>
               {{ form.name }}
               {% if form.name.help_text %}
                 <small class="text-muted d-block mt-1">{{ form.name.help_text|safe }}</small>
@@ -117,9 +99,7 @@
 
           {# Column 2 — Location & Address #}
           <div class="detail-col">
-            <div class="chart-card-header" style="border-bottom:none; padding:0 0 var(--spacing-8);">
-              <span class="chart-eyebrow">Location &amp; Address</span>
-            </div>
+            <h6 class="detail-section-title">Location &amp; Address</h6>
 
 
 
@@ -158,7 +138,6 @@
           </div>
 
         </div>
-      </div>
 
       {# ══════════ TABS ══════════ #}
       <div class="tabs" data-tabs>
@@ -246,18 +225,21 @@
       {# ── Actions ── #}
       <div class="detail-card-footer">
         <button type="button"
-                class="btn btn-secondary"
+                class="btn btn-secondary js-loading-button"
                 hx-get="{{ back_url }}?module={{ module }}"
                 hx-target="closest .module-display"
                 hx-swap="innerHTML"
                 hx-push-url="true">
-          <i class="bi bi-arrow-left me-1"></i> Cancel
+          <i class="bi bi-arrow-left"></i> {% if partner.instance.pk %}Return{% else %}Cancel{% endif %}
         </button>
 
-        <button type="submit" class="btn btn-primary">
-          <i class="bi bi-check-circle me-1"></i>
+        {% if permissions.can_edit_partner %}
+          <button type="submit" class="btn btn-primary js-loading-button">
+          <i class="bi bi-check-circle"></i>
           {% if form.instance.pk %}Save Changes{% else %}Create Partner{% endif %}
         </button>
+          {% endif %}
+
       </div>
 
     </form>

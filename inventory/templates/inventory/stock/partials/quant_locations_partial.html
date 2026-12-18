@@ -1,0 +1,125 @@
+{% load humanize %}
+
+<div class="main-wrapper">
+
+
+
+  <div class="doc-card">
+
+
+    {# ── Stock by location ── #}
+    <div class="doc-toolbar">
+
+      <h5 class="doc-toolbar__title">
+        Stock by Location
+
+        <span class="badge badge--count">
+          {{ stock_quants|length }}
+          location{{ stock_quants|length|pluralize }}
+        </span>
+      </h5>
+
+              {% include "core/bread_crumbs.html" %}
+
+
+    </div>
+
+    <div class="doc-scroll">
+
+      <table class="doc-table">
+
+        <thead>
+          <tr>
+            <th style="width:220px">
+              <i class="bi bi-geo-alt"></i> Location
+            </th>
+
+            <th style="width:160px">
+              <i class="bi bi-building"></i> Warehouse
+            </th>
+
+            <th style="width:120px" class="col-right">
+              <i class="bi bi-box-seam"></i> On Hand
+            </th>
+
+            <th style="width:120px" class="col-right">
+              <i class="bi bi-lock"></i> Reserved
+            </th>
+
+            <th style="width:120px" class="col-right">
+              <i class="bi bi-check-circle"></i> Available
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          {% for quant in stock_quants %}
+          <tr>
+
+            <td class="td-primary">
+              {{ quant.location.name }}
+            </td>
+
+            <td>
+              {{ quant.location.warehouse.name|default:"—" }}
+            </td>
+
+            {# On Hand = quantity + reserved quantity #}
+            <td class="col-right">
+              <span class="td-mono">
+                {{ quant.quantity|add:quant.reserved_quantity|floatformat:2 }}
+              </span>
+            </td>
+
+            <td class="col-right">
+
+              {% if quant.reserved_quantity > quant.quantity %}
+                <i class="bi bi-exclamation-triangle-fill"
+                   style="color: #dd0e0e; font-size: 12px; margin-right: 4px;"
+                   title="Integrity violation: reserved quantity exceeds on hand. Pending deliveries cannot be fulfilled from this location.">
+                </i>
+              {% endif %}
+
+              <span class="td-mono" style="color: var(--color-slate);">
+                {{ quant.reserved_quantity|floatformat:2 }}
+              </span>
+
+            </td>
+
+            <td class="col-right">
+              <span class="td-mono">
+                {{ quant.quantity|floatformat:2 }}
+              </span>
+            </td>
+
+          </tr>
+
+          {% empty %}
+          <tr>
+            <td colspan="5" class="doc-table__empty">
+
+              <div class="doc-table__empty-icon">
+                <i class="bi bi-geo-alt"></i>
+              </div>
+
+              <div class="doc-table__empty-title">
+                No stock locations
+              </div>
+
+              <div class="doc-table__empty-desc">
+                This product has no stock records across any location.
+              </div>
+
+            </td>
+          </tr>
+          {% endfor %}
+
+        </tbody>
+      </table>
+
+    </div>
+
+  </div>
+
+</div>

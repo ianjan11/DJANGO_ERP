@@ -1,0 +1,11 @@
+{% if errors %}
+<div class="dx-errors">
+  <span class="dx-group__label">Errors</span>
+  <ul class="dx-errors__list">
+    {% for e in errors|slice:":50" %}
+      <li>{% if e.row %}<strong>Row {{ e.row }}</strong>{% endif %}{% if e.field %} · {{ e.field }}{% endif %} — {{ e.message }}</li>
+    {% endfor %}
+  </ul>
+  {% if errors|length > 50 %}<p class="dx-hint">Showing the first 50 errors.</p>{% endif %}
+</div>
+{% endif %}

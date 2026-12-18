@@ -23,6 +23,9 @@
 
         <div class="doc-toolbar__actions">
 
+            <span class="doc-toolbar__sep"></span>
+
+
           {# Search #}
           <div class="doc-search">
             <i class="bi bi-search doc-search__icon"></i>
@@ -41,9 +44,10 @@
             </button>
           </div>
 
+
           {# New Member #}
           <button type="button"
-                  class="btn btn-primary btn-sm"
+                  class="btn btn-primary btn-sm js-loading-button"
                   hx-get="{% url 'core:get_tenant_form' %}"
                   hx-target="#settings-display"
                   hx-push-url="true"

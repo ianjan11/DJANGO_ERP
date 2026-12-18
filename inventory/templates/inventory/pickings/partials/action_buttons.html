@@ -54,7 +54,7 @@
     {% endif %}
 
     {# A return only makes sense for a completed picking #}
-    {% if picking.status == "COMPLETED" %}
+    {% if flags.locked %}
         <button
             type="button"
             class="btn btn-secondary"

@@ -7,21 +7,24 @@ from django.utils import timezone
 from accounting.models import AccountMove, Journal
 from accounting.services import PeriodValidator
 from accounting.services.account_move_services.shared.account_utils import (
-    assert_same_company, round2, make_move_line,
+    round2, make_move_line,
 )
+from accounting.services.account_resolver import resolve_account, Role
 
 
 def inventory_adjustment_service(product, user, previous_quantity, current_quantity, location,
-                                 *, stock_move=None, picking=None, company=None, unit_cost=None):
+                                 *, stock_move=None, picking=None, company=None, value=None, unit_cost=None):
     """
     Post the shrinkage/gain journal entry for a stock quantity adjustment.
 
       loss : DR adjustment expense / CR inventory valuation
       gain : DR inventory valuation / CR adjustment gain
 
-    `user` is a User (not a request). `unit_cost` should be the product cost captured
-    BEFORE the stock picking was validated, so that validation (which may recompute
-    average cost) cannot change the value booked here. Falls back to product.product_cost.
+    `user` is a User (not a request). `value` is the ABSOLUTE value, company currency, that the
+    adjustment move was valued at: read it with get_move_cost(move).value AFTER the picking was
+    validated. That is the only correct figure under FIFO (the layers actually consumed) and it
+    already reflects average / standard cost. `unit_cost` is the old per-unit fallback; with
+    neither, product.product_cost is used and a missing cost raises.
 
     Returns the posted AccountMove, or None when there is nothing to book.
     Call inside the same transaction as the stock change.
@@ -31,8 +34,7 @@ def inventory_adjustment_service(product, user, previous_quantity, current_quant
     if company is None:
         raise ValidationError("Company could not be determined for this adjustment.")
 
-    settings_map = company.get_settings_dict()
-
+    journals_map = company.get_journals_dict()
 
     date = timezone.localdate()
     PeriodValidator.validate_period(company, date)
@@ -46,36 +48,24 @@ def inventory_adjustment_service(product, user, previous_quantity, current_quant
     if quantity_difference == 0:
         return None
 
-    cost = unit_cost if unit_cost is not None else product.product_cost
-    value_difference = round2(quantity_difference * cost)
+    if value is not None:
+        value_difference = round2(value) if quantity_difference > 0 else -round2(value)
+    else:
+        cost = unit_cost if unit_cost is not None else product.product_cost
+        if cost is None:
+            raise ValidationError(f"Product '{product.name}' has no cost; set a cost before adjusting it.")
+        value_difference = round2(quantity_difference * cost)
     if value_difference == 0:
         return None     # stock changed, but there is no value to book
 
-    if not product.category:
-        raise ValidationError(
-            f"Product '{product.name}' has no category assigned; cannot determine valuation account.")
-    inventory_account = product.category.get_valuation_account()
-    if not inventory_account:
-        raise ValidationError(
-            f"No inventory valuation account configured for category '{product.category.name}'.")
-
-    assert_same_company(inventory_account, company, "property_valuation_account")
-
+    # Same resolver as receipts and deliveries, so every stock posting lands on the same accounts.
+    inventory_account = resolve_account(Role.INVENTORY, company=company, product=product)
 
     gain = value_difference > 0
-    if gain:
-        offset_account =settings_map.get("default_inventory_adjustment_gain")
-        offset_field, offset_label = 'default_inventory_adjustment_gain', 'gain'
-    else:
-        offset_account = settings_map.get("default_inventory_adjustment_expense")
-        offset_field, offset_label = 'default_inventory_adjustment_expense', 'expense'
-    if not offset_account:
-        raise ValidationError(
-            f"No default inventory adjustment {offset_label} account configured for "
-            f"company '{company.name}'.")
-    assert_same_company(offset_account, company, offset_field)
+    offset_account = resolve_account(Role.ADJUSTMENT_GAIN if gain else Role.ADJUSTMENT_EXPENSE, company=company)
 
-    journal = Journal.objects.filter(company=company, type="INVENTORY", currency=company.currency).first()
+    journal =  journals_map.get("default_inventory_journal")
+
     if not journal:
         raise ValidationError("No inventory journal configured for this company.")
 

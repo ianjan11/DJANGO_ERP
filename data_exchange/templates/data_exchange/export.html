@@ -1,0 +1,142 @@
+<div class="modal fade dx-modal" id="ExportModal" tabindex="-1"
+     aria-labelledby="ExportModalTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+
+      {# ── Header ── #}
+      <div class="dx-modal__header">
+        <div class="dx-modal__icon"><i class="bi bi-box-arrow-up"></i></div>
+
+        <div class="dx-modal__heading">
+          <h5 class="dx-modal__title" id="ExportModalTitle">Export {{ label }}</h5>
+          <p class="dx-modal__subtitle">Start from a template, then adjust the columns if you need to.</p>
+        </div>
+
+        <button type="button" class="dx-modal__close" data-bs-dismiss="modal" aria-label="Close">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+
+
+      <form id="ExportForm"
+            method="post"
+            hx-post="{{ export_url }}"
+            hx-include="[data-select-row]:checked"
+            hx-target="#ExportError"
+            hx-swap="innerHTML"
+            hx-disable-elt="#RunExportButton">
+
+        {% csrf_token %}
+
+        {# Template data for JS: {templates:{id:{fields,format}}, initial:id} #}
+        {{ template_data|json_script:"ExportTemplateData" }}
+
+        <div class="dx-modal__body">
+
+          {# ── Template select ── #}
+          <div>
+            <label class="dx-group__label" for="ExportTemplate">Template</label>
+            <select id="ExportTemplate" class="dx-select">
+              <option value="">Custom selection</option>
+
+              <optgroup label="System templates">
+                {% for t in system_templates %}
+                  <option value="{{ t.id }}" {% if t.id == initial %}selected{% endif %}>{{ t.label }}</option>
+                {% endfor %}
+              </optgroup>
+
+              {% if user_templates %}
+                <optgroup label="My templates">
+                  {% for t in user_templates %}
+                    <option value="{{ t.id }}" {% if t.id == initial %}selected{% endif %}>{{ t.label }}</option>
+                  {% endfor %}
+                </optgroup>
+              {% endif %}
+            </select>
+          </div>
+
+          {# ── Field picker ── #}
+          <div class="dx-picker">
+
+            <section class="dx-panel">
+              <header class="dx-panel__head">
+                <h6 class="dx-panel__title">Available fields</h6>
+              </header>
+
+              <div class="dx-panel__list" id="AvailableExportFields">
+                {% for field in fields %}
+                  <div class="dx-field">
+                    <span class="dx-field__name">{{ field.label }}</span>
+                    <button type="button"
+                            class="dx-field__btn add-export-field"
+                            data-field="{{ field.name }}"
+                            data-label="{{ field.label }}">
+                      <i class="bi bi-plus"></i> Add
+                    </button>
+                  </div>
+                {% endfor %}
+              </div>
+            </section>
+
+            <section class="dx-panel">
+              <header class="dx-panel__head">
+                <h6 class="dx-panel__title">Selected fields</h6>
+                <span class="dx-badge-count" id="ExportSelectedCount">0</span>
+              </header>
+
+              <div class="dx-panel__list" id="SelectedExportFields">
+                <p class="dx-empty" id="NoExportFields">No fields selected yet.</p>
+              </div>
+            </section>
+
+          </div>
+
+          {# ── Format + save as template ── #}
+          <div class="dx-row">
+
+            <div>
+              <span class="dx-group__label" id="ExportFormatLabel">File type</span>
+
+              <div class="dx-seg" role="radiogroup" aria-labelledby="ExportFormatLabel">
+                <input class="dx-seg__input" type="radio" name="format" value="xlsx" id="ExportXlsx" checked>
+                <label class="dx-seg__label" for="ExportXlsx">
+                  <span class="dx-seg__dot"></span> Excel (.xlsx)
+                </label>
+
+                <input class="dx-seg__input" type="radio" name="format" value="csv" id="ExportCsv">
+                <label class="dx-seg__label" for="ExportCsv">
+                  <span class="dx-seg__dot"></span> CSV (.csv)
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="dx-group__label" for="ExportSaveAs">Save selection as template</label>
+              <input type="text" class="dx-input" id="ExportSaveAs" name="save_as"
+                     maxlength="100" placeholder="Optional, e.g. Monthly pricing" autocomplete="off">
+              <p class="dx-hint">Saved templates appear under “My templates” next time.</p>
+            </div>
+
+          </div>
+
+          <div id="ExportError" aria-live="polite"></div>
+
+        </div>
+
+        <div class="dx-modal__footer">
+
+          <div class="dx-modal__footer-actions">
+            <button type="button" class="dx-btn dx-btn--secondary" data-bs-dismiss="modal">Cancel</button>
+
+            <button type="submit" class="dx-btn dx-btn--primary" id="RunExportButton">
+              <span class="dx-spinner" aria-hidden="true"></span>
+              <i class="bi bi-download"></i>
+              Export data
+            </button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</div>

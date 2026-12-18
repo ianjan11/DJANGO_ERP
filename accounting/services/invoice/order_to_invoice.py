@@ -3,7 +3,6 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.http import Http404
 from django.urls import reverse
-
 from accounting.events.accounting_events import create_event
 from accounting.events.types import AccountingEventType
 from accounting.services.invoice.to_invoice_service import to_invoice

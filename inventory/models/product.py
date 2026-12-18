@@ -69,6 +69,9 @@ class ProductsCategory(models.Model):
     class Meta:
         unique_together = ('name', 'parent')  # Prevent duplicate names under same parent
         verbose_name_plural = "Product Categories"
+        permissions = [
+            ("can_manage_category_valuation", "Can configure category costing and valuation rules"),
+        ]
 
     def __str__(self):
         return self.complete_name
@@ -145,7 +148,6 @@ class ProductsCategory(models.Model):
         self.complete_name = self.get_full_name()
         super().save(*args, **kwargs)
 
-
 class Product(models.Model):
 
     PURCHASE_METHOD = (
@@ -174,8 +176,8 @@ class Product(models.Model):
     )
 
     VALUATION_METHODS = (
-        ('manual', 'Manual'),
-        ('automated', 'Automated'),
+        ('manual', 'Manual (record cost, no accounting entries)'),
+        ('automated', 'Automated (record cost and post accounting entries)'),
     )
 
     class Tracking(models.TextChoices):
@@ -185,7 +187,7 @@ class Product(models.Model):
 
     # basic information
     name = models.CharField(max_length=100)
-    sku = models.CharField(max_length=100, unique=True)
+    sku = models.CharField(max_length=100)
     # Identifies *what the item is* for scanning (EAN13/UPC...). Different from `sku`,
     # which is your own internal reference and isn't necessarily what's printed on the item.
     barcode = models.CharField(max_length=64, null=True, blank=True)
@@ -207,8 +209,11 @@ class Product(models.Model):
 
     # Pricing
     default_price = models.DecimalField(decimal_places=2, max_digits=12)
-    product_cost = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)  # optional
-    profit_margin = models.DecimalField(max_digits=5, default=0, decimal_places=2, null=True, blank=True)
+    # Written ONLY by the valuation service (receipts, manual revaluation, costing-method switch).
+    # editable=False keeps it out of every ModelForm and admin form; the service writes it with
+    # save(update_fields=[...]). Under FIFO it is informational: the cost of the oldest layer with
+    # stock left. 4 decimals so a weighted average is not rounded away (matches ProductCosting).
+    product_cost = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True, editable=False)
     max_discount_percent = models.DecimalField(decimal_places=2, max_digits=5, default=0)
 
     # Accounting
@@ -236,11 +241,32 @@ class Product(models.Model):
     sales_taxes = models.ManyToManyField('accounting.Tax', blank=True, related_name='products_sales')
     purchase_taxes = models.ManyToManyField('accounting.Tax', blank=True, related_name='products_purchase')
 
+    weight = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)  # per storage UoM
+    volume = models.DecimalField(max_digits=14, decimal_places=4, null=True, blank=True)
+
     class Meta:
+
         constraints = [
-            models.UniqueConstraint(Lower('name'), name='unique_product_name_ci'),
-            models.UniqueConstraint(fields=['barcode', 'company'], condition=Q(barcode__isnull=False),
-                                    name='product_barcode_company_uniq'),
+            models.UniqueConstraint(fields=["company", "sku"], name="product_sku_company_uniq"),
+            models.UniqueConstraint(Lower("name"), "company", name="unique_product_name_company_ci"),
+            models.UniqueConstraint(fields=["barcode", "company"], condition=Q(barcode__isnull=False),
+                                    name="product_barcode_company_uniq"),
+        ]
+
+        permissions = [
+            ("can_change_product_cost", "Can manually revalue product cost"),
+            ("can_change_costing_method", "Can switch product costing method"),
+            ("can_view_product_cost", "Can view product unit cost and valuation"),
+
+
+            # data exchange: field-level
+            ("export_pricing", "Can export product prices and discounts"),
+            ("export_costing", "Can export product costing and valuation"),
+            ("export_taxes", "Can export product sales and purchase taxes"),
+            ("import_pricing", "Can import product prices and discounts"),
+            ("import_costing", "Can import product costing method"),
+            ("import_taxes", "Can import product sales and purchase taxes"),
+
         ]
 
     # -- stockability -------------------------------------------------------- #
@@ -262,6 +288,28 @@ class Product(models.Model):
             raise ValidationError(f'A {self.get_product_type_display()} product cannot be lot/serial tracked.')
         if self.is_stockable and not self.uom_id:
             raise ValidationError('A storable or consumable product needs a storage Unit of Measure.')
+        self._check_costing_method_change()
+
+    def has_open_moves(self):
+        from inventory.models import StockMove
+        return StockMove.objects.filter(product=self, status__in=StockMove.OPEN_STATUSES).exists()
+
+    def _check_costing_method_change(self):
+        """Changing the costing method of a product that holds stock (or has open moves) needs a
+        conversion of its cost (opening layer, or average of the layers). That is done by
+        change_costing_method(), which sets _costing_switch_via_service. A product with no stock
+        and no open moves has nothing to convert, so a plain edit is fine."""
+        if self._state.adding or not self.pk:
+            return
+        old = Product.objects.filter(pk=self.pk).values_list('costing_method', flat=True).first()
+        if old is None or old == self.costing_method:
+            return
+        if getattr(self, '_costing_switch_via_service', False):
+            return
+        if self.available_stock() != 0 or self.has_open_moves():
+            raise ValidationError(
+                'This product has stock or open moves, so its costing method cannot be edited '
+                'directly. Use the costing method change action, which converts the cost.')
 
     def clean(self):
         super().clean()
@@ -270,13 +318,6 @@ class Product(models.Model):
     def save(self, *args, **kwargs):
         if not self.uom_po_id:
             self.uom_po_id = self.uom_id
-
-        if self.default_price and self.default_price > 0:
-            # Margin % = ((Price - Cost) / Price) * 100
-            self.profit_margin = ((self.default_price - self.product_cost) / self.default_price) * 100
-        else:
-            self.profit_margin = 0.00
-
         self._validate()
         super().save(*args, **kwargs)
 
@@ -309,19 +350,48 @@ class Product(models.Model):
         return self.available_stock() - self.reserved_stock()
 
     # -- pricing ---------------------------------------------------------------- #
+    @property
+    def profit_margin(self):
+        """Margin on the CURRENT selling price, in percent: (price - cost) / price * 100.
+        One meaning everywhere (margin on price, not markup on cost). Derived, never stored, so it
+        cannot drift when either the price or the cost changes. None when there is nothing to compare."""
+        price = self.get_current_price()
+        if self.product_cost is None or not price:
+            return None
+        return ((price - self.product_cost) / price * 100).quantize(Decimal('0.01'))
+
     def minimum_price(self):
-        if self.product_cost and self.profit_margin:
-            return self.product_cost * (Decimal('1') + self.profit_margin / Decimal('100'))
-        return None
+        """Lowest price a salesperson may quote: the current price less the maximum discount,
+        and never below cost."""
+        floor = self.get_current_price() * (Decimal('1') - self.max_discount_percent / Decimal('100'))
+        if self.product_cost is not None:
+            floor = max(floor, self.product_cost)
+        return floor.quantize(Decimal('0.01'))
 
     def get_current_price(self):
-        today = timezone.now()
-        price_obj = (self.prices.filter(start_date__lte=today, end_date__gte=today)
+        """The price in force today: the most recently started ProductPrice whose window contains
+        today (a NULL end_date is open-ended), else default_price. If windows overlap, the latest
+        start wins."""
+        today = timezone.localdate()          # the columns are DateFields: compare dates, not datetimes
+        price_obj = (self.prices
+                     .filter(start_date__lte=today)
+                     .filter(Q(end_date__isnull=True) | Q(end_date__gte=today))
                      .order_by('-start_date').first())
         return price_obj.price if price_obj else self.default_price
 
+    @property
+    def current_price(self):
+        """The price in force today, readable by field name like default_price, so helpers that take a
+        price_field (core.services.pricing_service.authoritative_price) can ask for it."""
+        return self.get_current_price()
+
     def get_valuation_method(self):
         return self.inventory_valuation
+
+    @property
+    def posts_accounting(self):
+        """'manual' valuation records cost but skips journal entries; _post_valuation checks this."""
+        return self.inventory_valuation == 'automated'
 
     def get_costing_method(self):
         return self.costing_method
@@ -329,11 +399,9 @@ class Product(models.Model):
     def __str__(self):
         return self.name
 
-
 class ProductPrice(models.Model):
     product = models.ForeignKey('inventory.Product', on_delete=models.CASCADE, related_name='prices')
     price = models.DecimalField(decimal_places=2, max_digits=12)
-    product_cost = models.DecimalField(decimal_places=2, max_digits=12)
     start_date = models.DateField()
     end_date = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -355,7 +423,6 @@ class ProductPrice(models.Model):
 
     def __str__(self):
         return f'{self.product.name} - {self.price} from {self.start_date}'
-
 
 class ProductPackaging(models.Model):
     """A convenience/scanning layer on top of Product + UoM (Odoo: product.packaging).
@@ -397,7 +464,6 @@ class ProductPackaging(models.Model):
         """What scanning this barcode should populate on an order/move line:
         the product, the quantity this package represents, and the UoM it's in."""
         return {'product': self.product, 'qty': self.qty, 'uom': self.product.uom}
-
 
 def resolve_barcode(code, company=None):
     from inventory.models import StockLot, StockLocation

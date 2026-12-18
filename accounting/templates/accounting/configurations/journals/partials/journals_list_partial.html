@@ -24,11 +24,11 @@
             Journals
           </h5>
 
-                      <div class="doc-toolbar__actions">
 
-                          {# Delete Selected #}
+          <div class="doc-toolbar__actions">
+                                {# Delete Selected #}
             <button type="button"
-                    class="btn btn-danger btn-sm"
+                    class="btn btn-secondary btn-sm js-loading-button"
                     hx-post="{% url 'accounting:journals_delete' %}?module={{ module }}"
                     hx-include="[name='journal_ids']:checked"
                     hx-confirm="Are you sure you want to delete the selected journals?"
@@ -37,9 +37,9 @@
 
               <i class="ti ti-trash me-1"></i> Delete
             </button>
-                      </div>
 
-          <div class="doc-toolbar__actions">
+                        <span class="doc-toolbar__sep"></span>
+
 
             {# Search #}
             <div class="doc-search">
@@ -61,7 +61,7 @@
 
             {# New Journal #}
             <button type="button"
-                    class="btn btn-primary btn-sm"
+                    class="btn btn-primary btn-sm js-loading-button"
                     hx-get="{% url 'accounting:get_empty_journal_form' %}?module={{ module }}"
                     hx-disable-elt="this"
                     hx-target="closest .module-display"

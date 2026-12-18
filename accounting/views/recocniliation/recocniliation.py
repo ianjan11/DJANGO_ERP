@@ -1,15 +1,27 @@
+
+from datetime import datetime
+
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
-from accounting.services.reconciliation_service.get_open_reconciliation_lines import get_open_reconciliation_lines
-from datetime import datetime
 from django.utils import timezone
+
+from accounting.services.reconciliation_service.get_open_reconciliation_lines import (
+    get_open_reconciliation_lines,
+)
 from accounting.utils.get_fiscal_year import get_fiscal_year_start
+from accounting.utils.permissions import require_accounting_permission
+
 from core.utils import htmx_error
 
 
 @login_required
 def reconciliation_page_view(request):
-    user = request.user
+
+    require_accounting_permission(
+        request,
+        "accounting.can_reconcile_entries",
+    )
+
     company = request.company
     today = timezone.now().date()
 
@@ -60,6 +72,7 @@ def reconciliation_page_view(request):
 
     for account in reconciliation_lines.values():
         account["partner_count"] = len(account["partners"])
+
         account["line_count"] = sum(
             len(partner["lines"])
             for partner in account["partners"].values()
@@ -78,4 +91,8 @@ def reconciliation_page_view(request):
         else "accounting/reconciliation/reconciliation_page.html"
     )
 
-    return render(request, template, context)
+    return render(
+        request,
+        template,
+        context,
+    )

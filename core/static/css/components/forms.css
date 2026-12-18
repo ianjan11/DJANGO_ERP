@@ -17,18 +17,21 @@
    ═══════════════════════════════════════════ */
 :root {
   /* layout */
-  --form-label-width:  clamp(96px, 32%, 180px);   /* grows/shrinks with its container */
-  --form-gap:          var(--spacing-16);          /* space between label and field   */
+  --form-label-width:  clamp(88px, 30%, 150px);   /* grows/shrinks with its container */
+  --form-gap:          var(--spacing-12);          /* space between label and field   */
   --form-control-max:  none;                       /* e.g. 400px to cap field width   */
 
   /* field look (no borders — a soft fill carries the affordance) */
-  --form-control-height: 32px;
-  --form-control-px:     var(--spacing-12);
+  --form-control-height: 30px;
+  --form-control-px:     10px;
+  --form-font-size:      13px;
+  --form-label-size:     12px;
+  --form-help-size:      11px;
   --form-control-radius: 6px;
   --form-control-bg:        var(--color-paper-white);
   --form-control-bg-hover:  #eceef3;
   --form-control-bg-focus:  var(--surface-card);
-  --form-control-ring:      0 0 0 2px rgba(17, 26, 74, 0.14);
+  --form-control-color-active: var(--color-deep-indigo);   /* hover + focus = text colour only */
   --form-control-invalid:   #dc2626;
 }
 
@@ -63,6 +66,7 @@
   column-gap: var(--form-gap);
   row-gap: 0;
   min-width: 0;
+  overflow: visible;
 }
 
 /* ── Label ── */
@@ -70,7 +74,10 @@
   flex: 0 0 var(--form-label-width);
   max-width: var(--form-label-width);
   margin-bottom: 0;
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--form-label-size);
+  line-height: 1.3;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0;
   color: var(--color-slate);
 }
 
@@ -81,7 +88,8 @@
   margin-left: calc(var(--form-label-width) + var(--form-gap));
 }
 
-.form-group > .invalid-feedback { color: #9b2626; }
+.form-group > small { font-size: var(--form-help-size); line-height: 1.4; color: var(--color-fog); margin-top: 2px; }
+.form-group > .invalid-feedback { color: #9b2626; font-size: var(--form-help-size); line-height: 1.4; margin-top: 2px; }
 
 
 /* ── Native inputs ── */
@@ -92,6 +100,10 @@
   max-width: var(--form-control-max);
   height: var(--form-control-height);
   padding: 0 var(--form-control-px);
+  font-family: inherit;
+  font-size: var(--form-font-size);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-deep-ink);
   border: none;
   border-radius: var(--form-control-radius);
   background-color: var(--form-control-bg);
@@ -99,26 +111,24 @@
   outline: none;
   appearance: auto;
   cursor: pointer;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
+  transition: color 0.15s ease;
 }
 
 .form-group textarea.form-control {
   height: auto;
   min-height: calc(var(--form-control-height) * 2.5);
-  padding-top: var(--spacing-8);
-  padding-bottom: var(--spacing-8);
+  padding-top: 6px;
+  padding-bottom: 6px;
+  line-height: 1.4;
 }
 
 .form-group .form-control:hover,
-.form-group .form-select:hover {
-  background-color: var(--form-control-bg-hover);
-}
-
+.form-group .form-select:hover,
 .form-group .form-control:focus,
 .form-group .form-select:focus {
-  background-color: var(--form-control-bg-focus);
-  box-shadow: var(--form-control-ring);
+  color: var(--form-control-color-active);
   outline: none;
+  box-shadow: none;
 }
 
 .form-group .form-control[readonly],
@@ -141,6 +151,7 @@
 /* ── Layout modifier: label above field ──
    Use .form-group--stacked anywhere; it is also applied
    automatically on narrow screens (see bottom of file).    */
+/* ── Layout modifier: label above field ── */
 .form-group--stacked {
   --form-label-width: 100%;
   --form-gap: 0px;
@@ -176,14 +187,17 @@
   transition: background-color 0.15s ease, box-shadow 0.15s ease !important;
 }
 
-.form-group .select2-container--default .select2-selection--single:hover,
-.form-group .select2-container--odoo-line .select2-selection--single:hover {
-  background: var(--form-control-bg-hover) !important;
+.form-group .select2-container--default .select2-selection--single:hover .select2-selection__rendered,
+.form-group .select2-container--odoo-line .select2-selection--single:hover .select2-selection__rendered {
+  color: var(--form-control-color-active) !important;
 }
 
 .form-group .select2-container--default .select2-selection--single .select2-selection__rendered,
 .form-group .select2-container--odoo-line .select2-selection--single .select2-selection__rendered {
   line-height: normal !important;
+  font-size: var(--form-font-size) !important;
+  font-weight: var(--font-weight-regular) !important;
+  color: var(--color-deep-ink) !important;
   padding-left: 0 !important;
   padding-right: 20px !important;
   margin: 0 !important;
@@ -213,14 +227,13 @@
   cursor: pointer !important;
 }
 
-.form-group .select2-container--default.select2-container--focus .select2-selection--single,
-.form-group .select2-container--odoo-line.select2-container--focus .select2-selection--single,
-.form-group .select2-container--default.select2-container--open .select2-selection--single,
-.form-group .select2-container--odoo-line.select2-container--open .select2-selection--single {
-  background: var(--form-control-bg-focus) !important;
-  box-shadow: var(--form-control-ring) !important;
-  outline: none !important;
+.form-group .select2-container--default.select2-container--focus .select2-selection__rendered,
+.form-group .select2-container--odoo-line.select2-container--focus .select2-selection__rendered,
+.form-group .select2-container--default.select2-container--open .select2-selection__rendered,
+.form-group .select2-container--odoo-line.select2-container--open .select2-selection__rendered {
+  color: var(--form-control-color-active) !important;
 }
+.form-group .select2-container .select2-selection--single { outline: none !important; }
 
 /* Global cursor on all select2 triggers */
 .select2-container .select2-selection--single,
@@ -251,14 +264,14 @@
   border-radius: 6px !important;
   padding: 5px 10px !important;
   outline: none !important;
-  font-size: var(--text-body-sm) !important;
+  font-size: var(--form-font-size) !important;
   background: #fff !important;
   color: #495057 !important;
 }
 
 .select2-search--dropdown .select2-search__field:focus {
-  border-color: #86b7fe !important;
-  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.1) !important;
+  color: var(--color-deep-indigo) !important;
+  outline: none !important;
 }
 
 .select2-results__options {
@@ -266,8 +279,8 @@
 }
 
 .select2-results__option {
-  padding: 7px 14px !important;
-  font-size: var(--text-body-sm) !important;
+  padding: 5px 10px !important;
+  font-size: var(--form-font-size) !important;
   color: #495057 !important;
   border-radius: 4px !important;
   margin: 0 4px !important;
@@ -296,13 +309,27 @@ input.is-invalid,
 
 .form-group .form-control.is-invalid:focus,
 .form-group .form-select.is-invalid:focus {
-  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.2);
+  color: var(--form-control-invalid);
+  box-shadow: inset 0 0 0 1px var(--form-control-invalid);
+}
+
+
+
+.form-group--stacked > .form-control,
+.form-group--stacked > .form-select,
+.form-group--stacked > .select2-container,
+.form-group--stacked > .tax-dropdown-wrapper {
+  flex: 1 1 100%;
+  max-width: 100%;
 }
 
 
 /* ═══════════════════════════════════════════
    RESPONSIVE — label moves above the field
    ═══════════════════════════════════════════ */
+
+/* A 100% basis makes the field wrap onto its own line under the label.
+   Shared by the small-screen rule and the .form-group--stacked modifier. */
 @media (max-width: 768px) {
   .form-group {
     --form-label-width: 100%;
@@ -310,10 +337,18 @@ input.is-invalid,
     row-gap: var(--spacing-4);
   }
 
+  .form-group > .form-control,
+  .form-group > .form-select,
+  .form-group > .select2-container,
+  .form-group > .tax-dropdown-wrapper {
+    flex: 1 1 100%;
+    max-width: 100%;
+  }
+
   .form-group > small,
   .form-group > .invalid-feedback { margin-left: 0; }
 
-   .form-header {
+  .form-header {
     flex-direction: column;
     min-height: 0;
   }
@@ -324,3 +359,174 @@ input.is-invalid,
 }
 
 
+.detail-col, .tabs-grid > div { container-type: inline-size; }
+
+@container (max-width: 420px) {
+  .form-group { --form-label-width: 100%; --form-gap: 0px; row-gap: var(--spacing-4); }
+  .form-group > .form-control,
+  .form-group > .form-select,
+  .form-group > .select2-container,
+  .form-group > .tax-dropdown-wrapper { flex: 1 1 100%; max-width: 100%; }
+  .form-group > small,
+  .form-group > .invalid-feedback { margin-left: 0; }
+}
+
+
+/* ═══════════════════════════════════════════
+   FORM SUB-INFO — contact line under a field
+   (partner: email · phone · …)
+
+   Markup (sits inside .form-group, after the field):
+     <div class="form-sub" id="partner-sub">
+       <a class="form-sub__item" href="mailto:x@y.com"><i class="bi bi-envelope"></i>x@y.com</a>
+       <a class="form-sub__item" href="tel:+255…"><i class="bi bi-telephone"></i>+255 …</a>
+       <span class="form-sub__item"><i class="bi bi-geo-alt"></i>Mbeya</span>
+     </div>
+
+   Empty .form-sub collapses, so it is safe to leave in the markup.
+   ═══════════════════════════════════════════ */
+.form-group > .form-sub {
+  flex: 0 0 100%;
+  margin-left: calc(var(--form-label-width) + var(--form-gap));   /* lines up under the field */
+  margin-top: var(--spacing-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--spacing-16);
+  min-width: 0;
+  font-size: calc(var(--form-font-size) - 1px);                  /* 12px: readable, but below the value */
+  line-height: 1.4;
+  color: var(--color-slate);
+}
+.form-group > .form-sub:empty { display: none; }
+
+.form-sub__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  color: inherit;
+  text-decoration: none;
+  transition: color .12s ease;
+}
+.form-sub__item i { flex: 0 0 auto; font-size: 12px; color: var(--color-fog); transition: color .12s ease; }
+
+/* long emails / addresses truncate instead of wrapping the row */
+.form-sub__item > span,
+.form-sub__item:not(:has(span)) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+a.form-sub__item:hover,
+a.form-sub__item:focus-visible { color: var(--color-deep-indigo); outline: none; }
+a.form-sub__item:hover i,
+a.form-sub__item:focus-visible i { color: var(--color-deep-indigo); }
+
+.form-sub__item[hidden] { display: none; }
+
+/* locked records: one step larger, same as the rest of the locked card */
+.detail-card--locked .form-group > .form-sub { font-size: 13px; }
+
+/* label above field (stacked / narrow): sub-info starts at the left edge */
+.form-group--stacked > .form-sub { margin-left: 0; }
+
+@media (max-width: 768px) {
+  .form-group > .form-sub { margin-left: 0; }
+}
+@container (max-width: 420px) {
+  .form-group > .form-sub { margin-left: 0; }
+}
+
+
+/* ═══════════════════════════════════════════
+   FORM VALUE — read-only info row (not an input)
+   Confirmation time, sales representative, created on, …
+
+   Markup:
+     <div class="form-group">
+       <label class="form-label mb-0">Sales Representative</label>
+       <div class="form-value">{{ order.created_by }}</div>
+     </div>
+
+   Modifiers:  .form-value--muted   secondary / de-emphasised
+               .form-value--mono    reference numbers, ids
+   Inside:     .form-value__sub     small second line (e.g. role, time ago)
+               .form-value__avatar  initials circle before a person's name
+   ═══════════════════════════════════════════ */
+.form-group > .form-value {
+  flex: 1 1 0;                                   /* fills what the label leaves, like .form-control */
+  min-width: 0;
+  min-height: var(--form-control-height);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-8);
+  padding: 0 var(--form-control-px);             /* text lines up with input text */
+  font-size: var(--form-font-size);
+  font-weight: var(--font-weight-regular);
+  line-height: 1.4;
+  color: var(--color-deep-ink);
+  overflow-wrap: anywhere;
+}
+
+/* nothing to show */
+.form-value:empty::before { content: "—"; color: var(--color-fog); }
+
+.form-value--muted { color: var(--color-slate); }
+.form-value--mono  { font-family: var(--font-suisseintlmono); font-size: calc(var(--form-font-size) - 1px); font-weight: var(--font-weight-medium); }
+
+/* value + small second line */
+.form-value:has(.form-value__sub) { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; padding-top: 3px; padding-bottom: 3px; }
+.form-value__sub { font-size: calc(var(--form-font-size) - 2px); color: var(--color-slate); line-height: 1.35; }
+
+/* person: initials circle + name */
+.form-value__avatar {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #e8ebf7;
+  color: var(--color-deep-indigo);
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+}
+
+/* locked records: inputs lose their left padding, so values do too */
+.detail-card--locked .form-group > .form-value { padding-left: 0; }
+
+/* stacked / narrow: value drops under the label */
+.form-group--stacked > .form-value { flex: 1 1 100%; padding-left: 0; }
+@media (max-width: 768px) {
+  .form-group > .form-value { flex: 1 1 100%; padding-left: 0; }
+}
+@container (max-width: 420px) {
+  .form-group > .form-value { flex: 1 1 100%; padding-left: 0; }
+}
+
+
+/* required-field marker next to a label */
+.form-required { margin-left: 2px; color: var(--form-control-invalid); font-weight: var(--font-weight-semibold); }
+
+
+/* ═══════════════════════════════════════════
+   FORM CHECKS — a group of checkboxes (roles, permissions …)
+   Markup:  <div class="form-group"><label class="form-label mb-0">Roles</label>
+              <div class="form-checks"><div class="form-check">…</div> …</div></div>
+   ═══════════════════════════════════════════ */
+.form-group > .form-checks {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px var(--form-control-px);
+  font-size: var(--form-font-size);
+  color: var(--color-deep-ink);
+}
+.form-checks .form-check { margin: 0; }
+.detail-card--locked .form-group > .form-checks { padding-left: 0; }
+.form-group--stacked > .form-checks { flex: 1 1 100%; padding-left: 0; }
+@media (max-width: 768px) { .form-group > .form-checks { flex: 1 1 100%; padding-left: 0; } }
+@container (max-width: 420px) { .form-group > .form-checks { flex: 1 1 100%; padding-left: 0; } }

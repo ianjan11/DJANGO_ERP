@@ -3,11 +3,10 @@
 {% load humanize %}
 
 <div class="detail-header-group">
-
     {% if flags.can_register_payment %}
         <button
             type="button"
-            class="btn btn-secondary open-payment-modal"
+            class="btn btn-secondary open-payment-modal "
             data-bs-toggle="modal"
             data-bs-target="#paymentModal"
             data-partner-id="{{ invoice.partner.id }}"
@@ -38,26 +37,12 @@
     {% if flags.can_issue_credit_note %}
         <button
             type="button"
-            class="btn btn-primary"
+            class="btn btn-primary open-credit-modal"
             data-bs-toggle="modal"
             data-bs-target="#CreditNoteModal">
             <i class="bi bi-receipt"></i> Credit
         </button>
     {% endif %}
-
-
-    {% if flags.can_reset_to_draft %}
-        <button
-            type="button"
-            class="btn btn-secondary js-loading-button"
-            hx-post="{% url 'accounting:reset_invoice' invoice.id %}"
-            hx-target="#accounting-display"
-            hx-confirm="Reset this Invoice? Once confirmed all stock and accounting entries will be reversed."
-            hx-swap="innerHTML">
-            <i class="bi bi-arrow-counterclockwise"></i> Reset
-        </button>
-    {% endif %}
-
 
     {% if flags.can_cancel %}
         <button
@@ -71,6 +56,25 @@
         </button>
     {% endif %}
 
+
+    {% if flags.can_delete %}
+        <button
+            type="button"
+            class="btn btn-secondary js-loading-button"
+            hx-post="{% url 'accounting:delete_invoice' invoice.id %}"
+            hx-target="#accounting-display"
+            hx-confirm="Delete this Invoice?"
+            hx-swap="innerHTML">
+            <i class="bi bi-x-trash"></i> Delete
+        </button>
+    {% endif %}
+
+
+
+
+
 </div>
 
-<div class="detail-header-group"></div>
+<div class="detail-header-group">
+
+</div>

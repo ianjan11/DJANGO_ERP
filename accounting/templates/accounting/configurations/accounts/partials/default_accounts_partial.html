@@ -1,0 +1,290 @@
+{% load humanize %}
+{% load querystring %}
+
+<div class="main-wrapper">
+
+  <div class="doc-card">
+
+    {# ── HEADER: TITLE + SEARCH · ACTIONS ── #}
+   <form
+    data-toolbar
+    id="default-account-filters"
+    class="doc-form"
+    hx-get="{% url 'accounting:default_accounts' %}?module={{ module }}"
+    hx-trigger="input changed delay:500ms from:.toolbar-search, change from:.toolbar-select, filters:changed"
+    hx-target="closest .module-display"
+    hx-replace-url="true"
+>
+
+      <div class="doc-toolbar">
+
+        <h5 class="doc-toolbar__title">
+          Default Accounts
+        </h5>
+
+        <div class="doc-toolbar__actions">
+
+          <span class="doc-toolbar__sep"></span>
+
+          {# SEARCH #}
+            <div class="doc-search">
+
+            <i class="bi bi-search doc-search__icon"></i>
+
+            <input
+              type="text"
+              class="doc-search__input toolbar-search"
+              name="search_account"
+              placeholder="Search accounts…"
+              value="{{ request.GET.search_account }}"
+              autocomplete="off"
+            >
+
+            <button
+              type="button"
+              class="toolbar-search-clear"
+              aria-label="Clear search"
+            >
+              <i class="ti ti-x"></i>
+            </button>
+
+          </div>
+
+
+        </div>
+      </div>
+    </form>
+
+
+    {# ── TABLE ── #}
+    <div class="doc-scroll">
+
+      <table class="doc-table">
+
+        <thead>
+          <tr>
+
+            <th><i class="bi bi-key"></i> Setting Key</th>
+
+            <th><i class="bi bi-hash"></i> Code</th>
+
+            <th><i class="bi bi-journal-text"></i> Default Account</th>
+
+            <th class="col-actions"></th>
+
+          </tr>
+        </thead>
+
+        <tbody id="table-body">
+
+          {% for setting in company_accounts %}
+
+          <tr>
+
+            {# SETTING KEY #}
+            <td class="td-primary">
+              {{ setting.get_key_display|default:setting.key }}
+            </td>
+
+            {# ACCOUNT CODE #}
+            <td class="td-mono">
+              {{ setting.account.code|default:"—" }}
+            </td>
+
+            {# ACCOUNT SELECT + SAVE #}
+            <td colspan="2">
+              <form
+                method="post"
+                action="{% url 'accounting:edit_default_account' %}?module={{ module }}"
+                hx-post="{% url 'accounting:edit_default_account' %}?module={{ module }}"
+                hx-swap="none"
+                class="d-flex align-items-center justify-content-between gap-2 m-0"
+              >
+                {% csrf_token %}
+                <input type="hidden" name="key_id" value="{{ setting.id }}">
+
+                <select
+                  name="{{ form.account.html_name }}"
+                  class="{{ form.account.field.widget.attrs.class|default:'form-select form-select-sm select2-widget' }}"
+                  aria-label="Default account for {{ setting.get_key_display|default:setting.key }}"
+                >
+                  {% for account in form.account.field.queryset %}
+                    <option
+                      value="{{ account.pk }}"
+                      {% if setting.account_id == account.pk %}selected{% endif %}
+                    >
+                      {{ account }}
+                    </option>
+                  {% endfor %}
+                </select>
+
+                <button
+                  type="submit"
+                  class="btn btn-primary btn-sm js-loading-button flex-shrink-0"
+                  hx-disable-elt="this"
+                >
+                  <i class="bi bi-check-lg"></i>
+                  Save
+                </button>
+              </form>
+            </td>
+
+          </tr>
+
+          {% empty %}
+
+          <tr>
+            <td colspan="4" class="doc-table__empty">
+
+              <div class="doc-table__empty-icon">
+                <i class="bi bi-bank"></i>
+              </div>
+
+              <div class="doc-table__empty-title">
+                No default accounts configured
+              </div>
+
+              <div class="doc-table__empty-desc">
+                There are no account settings matching your current filter criteria.
+              </div>
+
+            </td>
+          </tr>
+
+          {% endfor %}
+
+        </tbody>
+      </table>
+
+    </div>
+
+
+    {# ── FOOTER: COUNT + PAGINATION ── #}
+    <div class="doc-footer">
+
+      <small class="doc-footer__count">
+
+        {% if company_accounts.paginator.count %}
+
+          Showing {{ company_accounts.start_index }}–{{ company_accounts.end_index }}
+          of {{ company_accounts.paginator.count }}
+          setting{{ company_accounts.paginator.count|pluralize }}
+
+        {% else %}
+
+          0 settings
+
+        {% endif %}
+
+      </small>
+
+
+      {% if company_accounts.paginator.num_pages > 1 %}
+
+      <div class="doc-pager">
+
+        {# FIRST + PREVIOUS #}
+        {% if company_accounts.has_previous %}
+
+          <a
+            class="doc-pager__btn doc-pager__btn--arrow"
+            hx-get="?{% replace_query page=1 module=module %}"
+            hx-target="closest .module-display"
+            hx-swap="innerHTML"
+            hx-push-url="true"
+          >
+            <i class="bi bi-chevron-double-left"></i>
+          </a>
+
+          <a
+            class="doc-pager__btn doc-pager__btn--arrow"
+            hx-get="?{% replace_query page=company_accounts.previous_page_number module=module %}"
+            hx-target="closest .module-display"
+            hx-swap="innerHTML"
+            hx-push-url="true"
+          >
+            <i class="bi bi-chevron-left"></i>
+          </a>
+
+        {% else %}
+
+          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+            <i class="bi bi-chevron-double-left"></i>
+          </span>
+
+          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+            <i class="bi bi-chevron-left"></i>
+          </span>
+
+        {% endif %}
+
+
+        {# PAGE NUMBERS #}
+        {% for num in company_accounts.paginator.page_range %}
+
+          {% if company_accounts.number == num %}
+
+            <span class="doc-pager__btn is-active">
+              {{ num }}
+            </span>
+
+          {% elif num > company_accounts.number|add:'-3' and num < company_accounts.number|add:'3' %}
+
+            <a
+              class="doc-pager__btn"
+              hx-get="?{% replace_query page=num module=module %}"
+              hx-target="closest .module-display"
+              hx-swap="innerHTML"
+              hx-push-url="true"
+            >
+              {{ num }}
+            </a>
+
+          {% endif %}
+
+        {% endfor %}
+
+
+        {# NEXT + LAST #}
+        {% if company_accounts.has_next %}
+
+          <a
+            class="doc-pager__btn doc-pager__btn--arrow"
+            hx-get="?{% replace_query page=company_accounts.next_page_number module=module %}"
+            hx-target="closest .module-display"
+            hx-swap="innerHTML"
+            hx-push-url="true"
+          >
+            <i class="bi bi-chevron-right"></i>
+          </a>
+
+          <a
+            class="doc-pager__btn doc-pager__btn--arrow"
+            hx-get="?{% replace_query page=company_accounts.paginator.num_pages module=module %}"
+            hx-target="closest .module-display"
+            hx-swap="innerHTML"
+            hx-push-url="true"
+          >
+            <i class="bi bi-chevron-double-right"></i>
+          </a>
+
+        {% else %}
+
+          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+            <i class="bi bi-chevron-right"></i>
+          </span>
+
+          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+            <i class="bi bi-chevron-double-right"></i>
+          </span>
+
+        {% endif %}
+
+      </div>
+
+      {% endif %}
+
+    </div>
+
+  </div>
+</div>

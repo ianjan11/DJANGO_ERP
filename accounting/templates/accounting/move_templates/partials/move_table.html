@@ -10,7 +10,7 @@
           id="invoice-filters"
           class="doc-form"
           hx-get="{% if invoice_type == 'out_invoice' %}{% url 'accounting:customer_invoices' %}{% elif invoice_type == 'out_refund' %}{% url 'accounting:customers_credit_notes' %}{% elif invoice_type == 'in_refund' %}{% url 'accounting:vendors_credit_notes' %}{% else %}{% url 'accounting:vendor_invoices' %}{% endif %}"
-          hx-trigger="input changed delay:500ms from:.toolbar-search, change from:.toolbar-select, filters:changed"
+          hx-trigger="input changed delay:500ms from:.toolbar-search, change from:.toolbar-select, filters:changed, change from:.date-select-input"
           hx-target="#accounting-display"
           hx-replace-url="true">
 
@@ -35,6 +35,9 @@
         </h5>
 
         <div class="doc-toolbar__actions">
+
+            <span class="doc-toolbar__sep"></span>
+
 
           {# Search #}
           <div class="doc-search">
@@ -108,17 +111,18 @@
               </div>
 
               <div class="doc-filter__foot">
-                <button type="button" class="doc-filter__reset">
-                  Clear all
+                <button type="button" class="doc-filter__reset toolbar-clear-btn">
+                  <i class="ti ti-x"></i> Clear filters
                 </button>
               </div>
+
 
             </div>
           </details>
 
           {# New invoice #}
           <button type="button"
-                  class="btn btn-primary btn-sm"
+                  class="btn btn-primary btn-sm js-loading-button"
                   hx-get="{% url 'accounting:invoice_create' %}"
                   hx-target="#accounting-display"
                   hx-include="#invoice_type"

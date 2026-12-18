@@ -1,18 +1,76 @@
- <input type="hidden" id="invoice-id-input" name="invoice_id" value="{{ invoice.id }}">
- <input type="hidden" id="state" name="state" value="{{ invoice.state }}">
 
     <!-- Column 1: Customer + Payment Term -->
-    <div class="detail-col">
+   <div class="detail-col">
+  <div class="form-group">
+  <label for="{{ header_form.partner.id_for_label }}" class="form-label mb-0">Partner</label>
+  {{ header_form.partner }}
+
+  {% for error in header_form.partner.errors %}
+    <div class="invalid-feedback d-block">{{ error }}</div>
+  {% endfor %}
+
+      <div class="form-sub" id="partner-sub" aria-live="polite">
+    {% if invoice.partner %}
+      {% if invoice.partner.email %}
+        <div class="form-sub__item">
+          <i class="bi bi-envelope" aria-hidden="true"></i>{{ invoice.partner.email }}
+        </div>
+      {% endif %}
+      {% if invoice.partner.phone %}
+        <div class="form-sub__item">
+          <i class="bi bi-telephone" aria-hidden="true"></i>{{ invoice.partner.phone }}
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+
         <div class="form-group">
-            <label for="{{ header_form.partner.id_for_label }}" class="form-label mb-0">Partner</label>
-            {{ header_form.partner }}
-               {% for error in header_form.partner.errors %}
+            <label for="{{ header_form.fulfillment_location.id_for_label }}" class="form-label mb-0">Source Location</label>
+            {{ header_form.fulfillment_location }}
+               {% for error in header_form.fulfillment.errors %}
                 <div class="invalid-feedback d-block">
                     {{ error }}
                 </div>
             {% endfor %}
-
         </div>
+
+     {% if invoice.name  %}
+    <div class="form-group">
+    <label class="form-label mb-0">Destination Location</label>
+              <div class="form-value">
+    {{ invoice.partner.address }}
+              </div>
+  </div>
+
+    {% if invoice.partner.tax_id %}
+    <div class="form-group">
+    <label class="form-label mb-0">Tax Id </label>
+              <div class="form-value">
+    {{ invoice.partner.tax_id }}
+              </div>
+  </div>
+    {% endif %}
+    {% endif %}
+
+
+    </div>
+
+
+    <!-- Column 2: Date + Source Location + Currency -->
+    <div class="detail-col">
+        <div class="form-group">
+            <label for="{{ header_form.issue_date.id_for_label }}" class="form-label mb-0">Issue Date</label>
+            {{ header_form.issue_date }}
+               {% for error in header_form.issue_date.errors %}
+                <div class="invalid-feedback d-block">
+                    {{ error }}
+                </div>
+            {% endfor %}
+        </div>
+
+
         <div class="form-group">
             <label for="{{ header_form.payment_term.id_for_label }}" class="form-label mb-0">Payment Term</label>
             {{ header_form.payment_term }}
@@ -22,28 +80,7 @@
                 </div>
             {% endfor %}
         </div>
-    </div>
 
-    <!-- Column 2: Date + Source Location + Currency -->
-    <div class="detail-col">
-        <div class="form-group">
-            <label for="{{ header_form.issue_date.id_for_label }}" class="form-label mb-0">Date</label>
-            {{ header_form.issue_date }}
-               {% for error in header_form.issue_date.errors %}
-                <div class="invalid-feedback d-block">
-                    {{ error }}
-                </div>
-            {% endfor %}
-        </div>
-        <div class="form-group">
-            <label for="{{ header_form.fulfillment_location.id_for_label }}" class="form-label mb-0">Location</label>
-            {{ header_form.fulfillment_location }}
-               {% for error in header_form.fulfillment.errors %}
-                <div class="invalid-feedback d-block">
-                    {{ error }}
-                </div>
-            {% endfor %}
-        </div>
         <div class="form-group">
             <label for="{{ header_form.currency.id_for_label }}" class="form-label mb-0">Currency</label>
             {{ header_form.currency }}
@@ -53,5 +90,22 @@
                 </div>
             {% endfor %}
         </div>
+
+        {% if invoice.name %}
+    <div class="form-group">
+      <label class="form-label mb-0">Post Time</label>
+      <div class="form-value">{{ invoice.posted_at|date:"d M Y, H:i" }}</div>
+    </div>
+
+  {% if invoice.created_by %}
+    <div class="form-group">
+      <label class="form-label mb-0">Posted By</label>
+      <div class="form-value">
+        {{ invoice.created_by.get_full_name|default:invoice.created_by }}
+      </div>
+    </div>
+  {% endif %}
+        {% endif %}
+
     </div>
 

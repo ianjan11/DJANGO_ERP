@@ -110,6 +110,33 @@ class PurchaseOrder(models.Model):
 
     class Meta:
         ordering = ["-issue_date", "-pk"]
+
+        permissions = [
+
+            ("can_view_all_purchase_orders", "Can view all purchase orders"),
+            # Purchase order lifecycle
+            ("can_send_purchase_order", "Can send purchase orders to suppliers"),
+            ("can_confirm_purchase_order", "Can confirm purchase orders"),
+            ("can_approve_purchase_order", "Can approve purchase orders requiring approval"),
+            ("can_cancel_purchase_order", "Can cancel purchase orders"),
+            ("can_lock_purchase_order", "Can lock completed purchase orders"),
+
+            # Commercial controls
+            ("can_change_purchase_vendor", "Can change the supplier on purchase orders"),
+            ("can_change_purchase_price", "Can change purchase order prices"),
+            ("can_apply_purchase_discount", "Can apply purchase discounts"),
+            ("can_change_purchase_date", "Can change purchase order dates"),
+            ("can_assign_purchase_buyer", "Can assign buyers to purchase orders"),
+
+            # Financial visibility
+            ("can_view_purchase_cost", "Can view purchase costs"),
+            ("can_view_purchase_payment", "Can view purchase payment information"),
+            ("can_view_purchase_invoice", "Can view purchase invoicing information"),
+
+            # Reporting
+            ("can_view_purchase_profit", "Can view purchase order profit"),
+        ]
+
         constraints = [
             models.UniqueConstraint(
                 fields=["company", "reference"],
@@ -117,6 +144,7 @@ class PurchaseOrder(models.Model):
                 name="uniq_purchase_order_reference_per_company",
             ),
         ]
+
         indexes = [
             models.Index(fields=["company", "status"]),
             models.Index(fields=["company", "issue_date"]),

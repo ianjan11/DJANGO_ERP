@@ -2,6 +2,7 @@ from django.contrib.contenttypes.fields import GenericRelation
 from django.db import models
 
 class Company(models.Model):
+
     code = models.CharField(max_length=20, unique=True)
 
     name = models.CharField(max_length=200)
@@ -50,6 +51,10 @@ class Company(models.Model):
     def get_settings_dict(self):
         settings = self.account_settings.select_related('account').all()
         return {s.key: s.account for s in settings}
+
+    def get_journals_dict(self):
+        journal_settings = self.journal_settings.select_related('journal').all()
+        return {s.key: s.journal for s in journal_settings}
 
     @classmethod
     def create_company(cls, *, code, name, currency, country=None, **extra):

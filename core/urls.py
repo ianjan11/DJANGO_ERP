@@ -25,6 +25,7 @@ urlpatterns = [
     path('partner/create/', views.create_partner_view, name='partner_create'),
     path('accounting/partner/<int:partner_id>/', views.partners_details_view, name='partner_detail'),
     path('accounting/partner/<int:partner_id>/edit', views.edit_partner_view, name='partner_edit'),
+    path("health/", views.health_check, name="health_check"),
 
 ]
 

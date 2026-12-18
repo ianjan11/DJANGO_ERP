@@ -98,6 +98,27 @@ class SalesOrder(models.Model):
 
     class Meta:
         ordering = ['-issue_date', '-pk']
+
+        permissions = [
+            # Sales order lifecycle
+            ("can_confirm_sale", "Can confirm quotations into sales orders"),
+            ("can_cancel_sale", "Can cancel confirmed sales orders"),
+            ("can_lock_sale", "Can lock completed sales orders"),
+            ("can_view_all_sales_orders", "Can view all sales orders"),
+
+            # Pricing and discounts
+            ("can_apply_discount", "Can apply manual sales discounts"),
+            ("can_override_price", "Can override locked unit prices on sales"),
+
+            # Financial visibility
+            ("can_view_sale_cost", "Can view product costs on sales orders"),
+            ("can_view_sale_profit", "Can view sales order profit"),
+
+            # Delivery and invoicing visibility
+            ("can_view_sale_delivery", "Can view sales delivery information"),
+            ("can_view_sale_invoice", "Can view sales invoicing information"),
+        ]
+
         constraints = [
             models.UniqueConstraint(
                 fields=['company', 'order_number'],
@@ -105,6 +126,7 @@ class SalesOrder(models.Model):
                 name='uniq_sales_order_number_per_company',
             ),
         ]
+
         indexes = [
             models.Index(fields=['company', 'status']),
             models.Index(fields=['company', 'issue_date']),
@@ -169,7 +191,7 @@ class SalesOrder(models.Model):
         if self.delivery_status in ('DELIVERED', 'CANCELLED'):
             return  # terminal states
 
-        all_statuses = set(self.deliveries.values_list('status', flat=True))
+        all_statuses = set(self.pickings.values_list('status', flat=True))
         if not all_statuses:
             return  # no deliveries at all yet
 
@@ -177,9 +199,9 @@ class SalesOrder(models.Model):
 
         if not active_statuses:
             new_status = 'CANCELLED'  # every delivery on this order was cancelled
-        elif active_statuses == {'PENDING'}:
+        elif active_statuses in {'WAITING', "READY"}:
             return  # nothing to report yet
-        elif 'PENDING' in active_statuses and 'COMPLETED' in active_statuses:
+        elif 'WAITING' in active_statuses and 'CONFIRMED' in active_statuses:
             new_status = 'PARTIALLY_DELIVERED'
         else:
             new_status = 'DELIVERED'  # only COMPLETED left among active deliveries
@@ -200,8 +222,8 @@ class SalesOrder(models.Model):
 
     def _compute_invoice_status(self):
         line_states = [
-            "invoiced" if l.invoiced_quantity >= l.quantity
-            else "to_invoice" if l.invoiced_quantity > 0
+            "invoiced" if l.qty_invoiced >= l.quantity
+            else "to_invoice" if l.qty_invoiced > 0
             else "no"
             for l in self.lines.all()
         ]

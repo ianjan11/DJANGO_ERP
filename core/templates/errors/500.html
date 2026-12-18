@@ -1,0 +1,10 @@
+
+{% extends "errors/base.html" %}
+
+{% block title %}500 - Server Error{% endblock %}
+{% block error_code %}500{% endblock %}
+{% block error_code_class %}error-code-danger{% endblock %}
+{% block heading %}Internal Server Error{% endblock %}
+{% block message %}
+Something went wrong on our server. Please try again later.
+{% endblock %}

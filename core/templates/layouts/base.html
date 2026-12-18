@@ -26,18 +26,28 @@
     <link rel="stylesheet" href="{% static 'css/tabs.css' %}">
     <link rel="stylesheet" href="{% static 'css/modal.css' %}?v=1">
     <link rel="stylesheet" href="{% static 'css/components/forms.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'css/components/tax_toggle.css' %}?v=1">
     <link rel="stylesheet" href="{% static 'css/components/buttons.css' %}?v=1">
     <link rel="stylesheet" href="{% static 'css/components/cards.css' %}?v=1">
-    <link rel="stylesheet" href="{% static 'css/components/table.css' %}?v=1">
     <link rel="stylesheet" href="{% static 'css/components/toolbar.css' %}?v=1">
     <link rel="stylesheet" href="{% static 'css/components/confirmation.css' %}?v=1">
     <link rel="stylesheet" href="{% static 'css/components/badges.css' %}?v=1">
     <link rel="stylesheet" href="{% static 'css/components/htmx.css' %}?v=1">
-    <link rel="stylesheet" href="{% static 'css/components/inventory_dashboard.css' %}?v=1">
     <link rel="stylesheet" href="{% static 'css/company_select.css' %}?v=1">
     <link rel="stylesheet" href="{% static 'css/login.css' %}?v=1">
     <link rel="stylesheet" href="{% static 'css/warehouse.css' %}?v=1">
     <link rel="stylesheet" href="{% static 'css/doc_table.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'css/reports.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'css/errors.css' %}">
+    <link rel="stylesheet" href="{% static 'css/register.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'data_exchange/css/export.css' %}?v=1">
+    <link rel="stylesheet" href="{% static 'data_exchange/css/import.css' %}?v=1">
+
+
+
+
+
+
 
 
 
@@ -77,7 +87,9 @@
 </div>
 
     <!-- Notifications -->
-   <div id="notification-container" class="mb-3 " ></div>
+   <div id="notification-container" class="mb-3 " >
+
+   </div>
 
 
 
@@ -100,8 +112,13 @@
          <script src="{% static 'js/general/UI/user_pill.js' %}"></script>
          <script src="{% static 'js/general/UI/navbar.js' %}"></script>
          <script src="{% static 'js/general/chart_core.js' %}"></script>
+         <script src="{% static 'js/general/chart_kit.js' %}"></script>
          <script src="{% static 'js/general/UI/button_loader.js' %}"></script>
          <script src="{% static 'js/general/doc_table.js' %}"></script>
+         <script src="{% static 'data_exchange/js/export.js' %}"></script>
+         <script src="{% static 'data_exchange/js/import_mapping.js' %}"></script>
+
+
 
 
 
@@ -141,6 +158,7 @@
          <script src="{% static 'js/general/select2.js' %}?v={{ now|date:'U' }}"></script>
 
     {% endblock %}
+
 
 </body>
 </html>

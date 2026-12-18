@@ -2,865 +2,311 @@
 {% load humanize %}
 
 <div class="main-wrapper">
-  <div class="invoice-card">
+  <div class="doc-card">
 
-    {# ── Report header ── #}
-    <div class="table-toolbar">
+    {# ── Toolbar ── #}
 
-      <h5 class="table-toolbar-title">
-        {{ tittle }}
-        <span class="badge badge--count">
-          As of {{ as_of|date:"d M Y" }}
-        </span>
-      </h5>
+<form data-toolbar
+      id="report-filters"
+      class="doc-form"
+      hx-get="{{ report_url }}"
+      hx-trigger="input changed delay:500ms from:.toolbar-search,
+                  change from:.date-select-input,
+                  filters:changed"
+      hx-target="#accounting-display"
+      hx-replace-url="true">
 
-      <form
-  data-toolbar
-  class="toolbar"
-  id="report-filters"
-  hx-get="{{ report_url }}"
-  hx-trigger="change from:[data-toolbar], keyup changed delay:500ms from:.toolbar-search"
-  hx-target="#accounting-display"
-  hx-replace-url="true"
->
+  <div class="doc-toolbar">
 
+    <h5 class="doc-toolbar__title">
+       {{ title|default:"Aging Report" }}
+        <span class="badge badge--count">As of {{ as_of|date:"d M Y" }}</span>
+    </h5>
 
+    <div class="doc-toolbar__actions">
 
-  <div class="toolbar-search-wrap">
+      <!-- Search -->
+      <div class="doc-search">
+        <i class="bi bi-search doc-search__icon"></i>
 
-    <i class="ti ti-search toolbar-search-icon"></i>
+        <input type="text"
+               class="doc-search__input toolbar-search"
+               name="search_partner"
+               placeholder="Search partners..."
+               value="{{ request.GET.search_partner|default:'' }}"
+               autocomplete="off">
 
-    <input
-      type="text"
-      class="toolbar-search"
-      name="search_partner"
-      placeholder="Search partners..."
-      value="{{ request.GET.search_partner }}"
-    >
+        <button type="button"
+                class="toolbar-search-clear"
+                aria-label="Clear search">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
 
-     <button
-      type="button"
-      class="toolbar-search-clear"
-      aria-label="Clear search"
-    >
-      <i class="ti ti-x"></i>
-    </button>
+      <!-- Filters -->
+      <details class="doc-filter">
 
-  </div>
+        <summary class="doc-filter__btn"
+                 aria-label="Filters"
+                 title="Filters">
+          <i class="bi bi-funnel"></i>
+          <span class="doc-filter__count" hidden></span>
+        </summary>
 
+        <div class="doc-filter__panel">
 
-          {# ── Date filter ── #}
-        <div class="date-select-wrap">
-          <i class="bi bi-calendar3 date-select-icon"></i>
+          <div class="doc-filter__head">
+            Filters
+          </div>
 
-          <input
-            type="date"
-            class="date-select-input"
-            name="as_of"
-            value="{{ as_of|date:'Y-m-d' }}"
-          >
+          <div class="doc-filter__body">
+
+            <div class="doc-filter__group">
+              <label class="doc-filter__label" for="f-as-of">
+                As of Date
+              </label>
+
+              <div class="date-select-wrap">
+                <i class="bi bi-calendar3 date-select-icon"></i>
+
+                <input type="date"
+                       id="f-as-of"
+                       class="date-select-input"
+                       name="as_of"
+                       value="{{ as_of|date:'Y-m-d' }}">
+              </div>
+            </div>
+
+          </div>
+
+          <div class="doc-filter__foot">
+            <button type="button"
+                    class="doc-filter__reset toolbar-clear-btn">
+              <i class="bi bi-x-lg"></i>
+              Clear filters
+            </button>
+          </div>
+
         </div>
+      </details>
 
-
-  <button
-    type="button"
-    class="toolbar-clear-btn"
-  >
-    <i
-      class="ti ti-x toolbar-clear-icon"
-      aria-hidden="true"
-    ></i>
-    Clear
-  </button>
-
+    </div>
+  </div>
 </form>
 
-    </div>
-
-
     {# ── Summary cards ── #}
-    <div class="inv-summary-row">
-
-      <div class="inv-summary-card">
-        <span class="inv-summary-label">Current</span>
-
-        <span class="inv-summary-value td-mono">
-          {{ totals.current|floatformat:0|intcomma }}
-        </span>
-
-        <span class="inv-summary-sub">
-          Not yet due
-        </span>
+    <div class="rpt-summary-row">
+      <div class="rpt-summary">
+        <span class="rpt-summary__label">Current</span>
+        <span class="rpt-summary__value td-mono">{{ totals.current|floatformat:0|intcomma }}</span>
+        <span class="rpt-summary__sub">Not yet due</span>
       </div>
-
-
-      <div class="inv-summary-card">
-        <span class="inv-summary-label">1 – 30 days</span>
-
-        <span
-          class="inv-summary-value td-mono"
-          {% if totals.b_1_30 > 0 %}
-            style="color:#854f0b"
-          {% endif %}
-        >
+      <div class="rpt-summary">
+        <span class="rpt-summary__label">1 – 30 days</span>
+        <span class="rpt-summary__value td-mono {% if totals.b_1_30 > 0 %}rpt-text--warning{% endif %}">
           {{ totals.b_1_30|floatformat:2|intcomma }}
         </span>
-
-        <span class="inv-summary-sub">
-          Slightly overdue
-        </span>
+        <span class="rpt-summary__sub">Slightly overdue</span>
       </div>
-
-
-      <div class="inv-summary-card">
-        <span class="inv-summary-label">31 – 60 days</span>
-
-        <span
-          class="inv-summary-value td-mono"
-          {% if totals.b_31_60 > 0 %}
-            style="color:#854f0b"
-          {% endif %}
-        >
+      <div class="rpt-summary">
+        <span class="rpt-summary__label">31 – 60 days</span>
+        <span class="rpt-summary__value td-mono {% if totals.b_31_60 > 0 %}rpt-text--warning{% endif %}">
           {{ totals.b_31_60|floatformat:2|intcomma }}
         </span>
-
-        <span class="inv-summary-sub">
-          Overdue
-        </span>
+        <span class="rpt-summary__sub">Overdue</span>
       </div>
-
-
-      <div class="inv-summary-card">
-        <span class="inv-summary-label">61 – 90 days</span>
-
-        <span
-          class="inv-summary-value td-mono"
-          {% if totals.b_61_90 > 0 %}
-            style="color:#9b2626"
-          {% endif %}
-        >
+      <div class="rpt-summary">
+        <span class="rpt-summary__label">61 – 90 days</span>
+        <span class="rpt-summary__value td-mono {% if totals.b_61_90 > 0 %}rpt-text--danger{% endif %}">
           {{ totals.b_61_90|floatformat:2|intcomma }}
         </span>
-
-        <span class="inv-summary-sub">
-          Seriously overdue
-        </span>
+        <span class="rpt-summary__sub">Seriously overdue</span>
       </div>
-
-
-      <div class="inv-summary-card">
-        <span class="inv-summary-label">91+ days</span>
-
-        <span
-          class="inv-summary-value td-mono"
-          {% if totals.b_91_plus > 0 %}
-            style="color:#9b2626"
-          {% endif %}
-        >
+      <div class="rpt-summary">
+        <span class="rpt-summary__label">91+ days</span>
+        <span class="rpt-summary__value td-mono {% if totals.b_91_plus > 0 %}rpt-text--danger{% endif %}">
           {{ totals.b_91_plus|floatformat:2|intcomma }}
         </span>
-
-        <span class="inv-summary-sub">
-          Critical
-        </span>
+        <span class="rpt-summary__sub">Critical</span>
       </div>
-
-
-      <div class="inv-summary-card">
-        <span class="inv-summary-label">
-          Total Outstanding
-        </span>
-
-        <span class="inv-summary-value td-amount">
-          {{ totals.total|floatformat:2|intcomma }}
-        </span>
-
-        <span class="inv-summary-sub">
-          All buckets
-        </span>
+      <div class="rpt-summary">
+        <span class="rpt-summary__label">Total Outstanding</span>
+        <span class="rpt-summary__value td-amount">{{ totals.total|floatformat:2|intcomma }}</span>
+        <span class="rpt-summary__sub">All buckets</span>
       </div>
-
     </div>
-
 
     {# ── Main table ── #}
     {% if partners %}
-
-      <div class="inv-table-wrap">
-
-        <table class="inv-table">
-
-          <thead>
-            <tr>
-              <th style="width:220px">Partner</th>
-              <th style="width:120px" class="col-right">Current</th>
-              <th style="width:110px" class="col-right">1–30</th>
-              <th style="width:110px" class="col-right">31–60</th>
-              <th style="width:110px" class="col-right">61–90</th>
-              <th style="width:110px" class="col-right">91+</th>
-              <th style="width:130px" class="col-right">Total</th>
-            </tr>
-          </thead>
-
-
-          <tbody>
-
-            {% for row in partners %}
-
-              {# ── Partner summary row ── #}
-              <tr
-                class="partner-row"
-                style="cursor:pointer;"
-                onclick="toggleAgingDetail({{ row.partner_id }})"
-              >
-
-                <td>
-
-                  <div
-                    style="
-                      display:flex;
-                      align-items:center;
-                      gap:var(--spacing-8);
-                    "
-                  >
-
-                    <i
-                      class="bi bi-chevron-right"
-                      id="chevron-{{ row.partner_id }}"
-                      style="
-                        font-size:10px;
-                        color:var(--color-fog);
-                        transition:transform 0.15s ease;
-                      "
-                    ></i>
-
-                    <span class="td-primary">
-                      {{ row.partner_name }}
-                    </span>
-
-                  </div>
-
-                </td>
-
-
-                <td class="col-right">
-
-                  {% if row.current == 0 %}
-
-                    <span class="td-muted">—</span>
-
-                  {% else %}
-
-                    <span class="td-mono">
-                      {{ row.current|floatformat:0|intcomma }}
-                    </span>
-
-                  {% endif %}
-
-                </td>
-
-
-                <td class="col-right">
-
-                  {% if row.b_1_30 == 0 %}
-
-                    <span class="td-muted">—</span>
-
-                  {% else %}
-
-                    <span
-                      class="td-mono"
-                      style="color:#854f0b;"
-                    >
-                      {{ row.b_1_30|floatformat:0|intcomma }}
-                    </span>
-
-                  {% endif %}
-
-                </td>
-
-
-                <td class="col-right">
-
-                  {% if row.b_31_60 == 0 %}
-
-                    <span class="td-muted">—</span>
-
-                  {% else %}
-
-                    <span
-                      class="td-mono"
-                      style="color:#854f0b;"
-                    >
-                      {{ row.b_31_60|floatformat:0|intcomma }}
-                    </span>
-
-                  {% endif %}
-
-                </td>
-
-
-                <td class="col-right">
-
-                  {% if row.b_61_90 == 0 %}
-
-                    <span class="td-muted">—</span>
-
-                  {% else %}
-
-                    <span
-                      class="td-mono"
-                      style="color:#9b2626;"
-                    >
-                      {{ row.b_61_90|floatformat:0|intcomma }}
-                    </span>
-
-                  {% endif %}
-
-                </td>
-
-
-                <td class="col-right">
-
-                  {% if row.b_91_plus == 0 %}
-
-                    <span class="td-muted">—</span>
-
-                  {% else %}
-
-                    <span
-                      class="td-mono"
-                      style="
-                        color:#9b2626;
-                        font-weight:var(--font-weight-semibold);
-                      "
-                    >
-                      {{ row.b_91_plus|floatformat:0|intcomma }}
-                    </span>
-
-                  {% endif %}
-
-                </td>
-
-
-                <td class="col-right">
-
-                  <span class="td-amount">
-                    {{ row.total|floatformat:0|intcomma }}
-                  </span>
-
-                </td>
-
-              </tr>
-
-
-              {# ── Invoice detail rows ── #}
-              <tr
-                id="detail-{{ row.partner_id }}"
-                style="display:none;"
-              >
-
-                <td
-                  colspan="7"
-                  style="
-                    padding:0;
-                    background:var(--color-paper-white);
-                    border-bottom:1px solid var(--color-mist);
-                  "
-                >
-
-                  <table
-                    style="
-                      width:100%;
-                      border-collapse:collapse;
-                    "
-                  >
-
-                    <tbody>
-
-                      {% for inv in row.invoices %}
-
-                        <tr
-                          style="
-                            border-bottom:1px solid var(--color-mist);
-                          "
-                        >
-
-                          <td
-                            style="
-                              width:220px;
-                              padding:
-                                var(--spacing-8)
-                                var(--spacing-16)
-                                var(--spacing-8)
-                                44px;
-                            "
-                          >
-
-                            <span
-                              class="td-mono"
-                              style="font-size:var(--text-caption);"
-                            >
-                              {{ inv.name }}
-                            </span>
-
-                          </td>
-
-
-                          <td
-                            style="
-                              width:140px;
-                              padding:
-                                var(--spacing-8)
-                                var(--spacing-12);
-                              color:var(--color-slate);
-                              font-size:var(--text-caption);
-                            "
-                          >
-
-                            Due:
-                            {{ inv.due_date|date:"d M Y" }}
-
-                          </td>
-
-
-                          <td
-                            style="
-                              width:100px;
-                              padding:
-                                var(--spacing-8)
-                                var(--spacing-12);
-                            "
-                          >
-
-                            {% if inv.days_overdue == 0 %}
-
-                              <span
-                                class="badge badge--paid"
-                                style="font-size:11px;"
-                              >
-                                <span class="badge-dot"></span>
-                                Current
-                              </span>
-
-                            {% elif inv.days_overdue <= 30 %}
-
-                              <span
-                                class="badge badge--overdue"
-                                style="font-size:11px;"
-                              >
-                                <span class="badge-dot"></span>
-                                {{ inv.days_overdue }}d
-                              </span>
-
-                            {% elif inv.days_overdue <= 60 %}
-
-                              <span
-                                class="badge badge--overdue"
-                                style="font-size:11px;"
-                              >
-                                <span class="badge-dot"></span>
-                                {{ inv.days_overdue }}d
-                              </span>
-
-                            {% else %}
-
-                              <span
-                                class="badge badge--cancelled"
-                                style="font-size:11px;"
-                              >
-                                <span class="badge-dot"></span>
-                                {{ inv.days_overdue }}d
-                              </span>
-
-                            {% endif %}
-
-                          </td>
-
-
-                          {# Empty spacer columns #}
-                          <td colspan="3"></td>
-
-
-                          <td
-                            style="
-                              padding:
-                                var(--spacing-8)
-                                var(--spacing-16);
-                              text-align:right;
-                            "
-                          >
-
-                            <span
-                              class="td-amount"
-                              style="font-size:var(--text-caption);"
-                            >
-                              {{ inv.currency }}
-                              {{ inv.residual|floatformat:0|intcomma }}
-                            </span>
-
-                          </td>
-
-                        </tr>
-
-                      {% endfor %}
-
-                    </tbody>
-
-                  </table>
-
-                </td>
-
-              </tr>
-
-            {% endfor %}
-
-          </tbody>
-
-
-          {# ── Totals footer ── #}
-          <tfoot>
-
-            <tr
-              style="
-                border-top:2px solid var(--color-mist);
-                background:var(--color-paper-white);
-              "
-            >
-
-              <td
-                style="
-                  padding:
-                    var(--spacing-12)
-                    var(--spacing-16);
-                  font-weight:var(--font-weight-semibold);
-                  color:var(--color-deep-indigo);
-                "
-              >
-                Total
-              </td>
-
-
-              <td
-                class="col-right"
-                style="
-                  padding:
-                    var(--spacing-12)
-                    var(--spacing-16);
-                "
-              >
-                <span class="td-amount">
-                  {{ totals.current|floatformat:0|intcomma }}
-                </span>
-              </td>
-
-
-              <td
-                class="col-right"
-                style="
-                  padding:
-                    var(--spacing-12)
-                    var(--spacing-16);
-                "
-              >
-                <span class="td-amount">
-                  {{ totals.b_1_30|floatformat:0|intcomma }}
-                </span>
-              </td>
-
-
-              <td
-                class="col-right"
-                style="
-                  padding:
-                    var(--spacing-12)
-                    var(--spacing-16);
-                "
-              >
-                <span class="td-amount">
-                  {{ totals.b_31_60|floatformat:0|intcomma }}
-                </span>
-              </td>
-
-
-              <td
-                class="col-right"
-                style="
-                  padding:
-                    var(--spacing-12)
-                    var(--spacing-16);
-                "
-              >
-                <span class="td-amount">
-                  {{ totals.b_61_90|floatformat:0|intcomma }}
-                </span>
-              </td>
-
-
-              <td
-                class="col-right"
-                style="
-                  padding:
-                    var(--spacing-12)
-                    var(--spacing-16);
-                "
-              >
-                <span class="td-amount">
-                  {{ totals.b_91_plus|floatformat:0|intcomma }}
-                </span>
-              </td>
-
-
-              <td
-                class="col-right"
-                style="
-                  padding:
-                    var(--spacing-12)
-                    var(--spacing-16);
-                "
-              >
-
-                <span
-                  class="td-amount"
-                  style="font-size:var(--text-body);"
-                >
-                  {{ totals.total|floatformat:0|intcomma }}
-                </span>
-
-              </td>
-
-            </tr>
-
-          </tfoot>
-
-        </table>
-
-
-        {# ── Table footer / pagination ── #}
-        <div
-          style="
-            display:flex;
-            align-items:center;
-            justify-content:space-between;
-            gap:var(--spacing-16);
-          "
-        >
-
-          <small class="table-footer-count">
-
-            Showing
-            {{ partners.start_index }}–{{ partners.end_index }}
-            of
-            {{ partners.paginator.count }}
-            partner{{ partners.paginator.count|pluralize }}
-
-          </small>
-
-
-          {% if partners.paginator.num_pages > 1 %}
-
-            <div class="table-pagination">
-
-              {# ── First ── #}
-              {% if partners.has_previous %}
-
-                <a
-                  class="page-btn page-btn--arrow"
-                  href="?page=1"
-                  hx-get="{{ report_url }}?page=1"
-                  hx-include="#report-filters"
-                  hx-target="#accounting-display"
-                  hx-swap="innerHTML"
-                  hx-push-url="true"
-                  aria-label="First page"
-                >
-                  <i class="bi bi-chevron-double-left"></i>
-                </a>
-
-              {% else %}
-
-                <span
-                  class="page-btn page-btn--arrow"
-                  aria-disabled="true"
-                >
-                  <i class="bi bi-chevron-double-left"></i>
-                </span>
-
-              {% endif %}
-
-
-              {# ── Previous ── #}
-              {% if partners.has_previous %}
-
-                <a
-                  class="page-btn page-btn--arrow"
-                  href="?page={{ partners.previous_page_number }}"
-                  hx-get="{{ report_url }}?page={{ partners.previous_page_number }}"
-                  hx-include="#report-filters"
-                  hx-target="#accounting-display"
-                  hx-swap="innerHTML"
-                  hx-push-url="true"
-                  aria-label="Previous page"
-                >
-                  <i class="bi bi-chevron-left"></i>
-                </a>
-
-              {% else %}
-
-                <span
-                  class="page-btn page-btn--arrow"
-                  aria-disabled="true"
-                >
-                  <i class="bi bi-chevron-left"></i>
-                </span>
-
-              {% endif %}
-
-
-              {# ── Page numbers ── #}
-              {% for num in partners.paginator.page_range %}
-
-                {% if partners.number == num %}
-
-                  <span
-                    class="page-btn active"
-                    aria-current="page"
-                  >
-                    {{ num }}
-                  </span>
-
-                {% elif num > partners.number|add:'-3' and num < partners.number|add:'3' %}
-
-                  <a
-                    class="page-btn"
-                    href="?page={{ num }}"
-                    hx-get="{{ report_url }}?page={{ num }}"
-                    hx-include="#report-filters"
-                    hx-target="#accounting-display"
-                    hx-swap="innerHTML"
-                    hx-push-url="true"
-                  >
-                    {{ num }}
-                  </a>
-
-                {% endif %}
-
-              {% endfor %}
-
-
-              {# ── Next ── #}
-              {% if partners.has_next %}
-
-                <a
-                  class="page-btn page-btn--arrow"
-                  href="?page={{ partners.next_page_number }}"
-                  hx-get="{{ report_url }}?page={{ partners.next_page_number }}"
-                  hx-include="#report-filters"
-                  hx-target="#accounting-display"
-                  hx-swap="innerHTML"
-                  hx-push-url="true"
-                  aria-label="Next page"
-                >
-                  <i class="bi bi-chevron-right"></i>
-                </a>
-
-              {% else %}
-
-                <span
-                  class="page-btn page-btn--arrow"
-                  aria-disabled="true"
-                >
-                  <i class="bi bi-chevron-right"></i>
-                </span>
-
-              {% endif %}
-
-
-              {# ── Last ── #}
-              {% if partners.has_next %}
-
-                <a
-                  class="page-btn page-btn--arrow"
-                  href="?page={{ partners.paginator.num_pages }}"
-                  hx-get="{{ report_url }}?page={{ partners.paginator.num_pages }}"
-                  hx-include="#report-filters"
-                  hx-target="#accounting-display"
-                  hx-swap="innerHTML"
-                  hx-push-url="true"
-                  aria-label="Last page"
-                >
-                  <i class="bi bi-chevron-double-right"></i>
-                </a>
-
-              {% else %}
-
-                <span
-                  class="page-btn page-btn--arrow"
-                  aria-disabled="true"
-                >
-                  <i class="bi bi-chevron-double-right"></i>
-                </span>
-
-              {% endif %}
-
-            </div>
-
+    <div class="doc-scroll">
+      <table class="doc-table rpt-table">
+        <thead>
+          <tr>
+            <th class="rpt-w-220">Partner</th>
+            <th class="col-right rpt-w-120">Current</th>
+            <th class="col-right rpt-w-110">1–30</th>
+            <th class="col-right rpt-w-110">31–60</th>
+            <th class="col-right rpt-w-110">61–90</th>
+            <th class="col-right rpt-w-110">91+</th>
+            <th class="col-right rpt-w-130">Total</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for row in partners %}
+
+          {# Partner summary row #}
+          <tr class="rpt-expand-row" id="ag-row-{{ row.partner_id }}"
+              onclick="toggleRptDetail('ag', '{{ row.partner_id }}')">
+            <td>
+              <div class="rpt-expand-label">
+                <i class="bi bi-chevron-right rpt-chevron"></i>
+                <span class="td-primary">{{ row.partner_name }}</span>
+              </div>
+            </td>
+            <td class="col-right">
+              {% if row.current == 0 %}<span class="td-muted">—</span>
+              {% else %}<span class="td-mono">{{ row.current|floatformat:0|intcomma }}</span>{% endif %}
+            </td>
+            <td class="col-right">
+              {% if row.b_1_30 == 0 %}<span class="td-muted">—</span>
+              {% else %}<span class="td-mono rpt-bucket--warn">{{ row.b_1_30|floatformat:0|intcomma }}</span>{% endif %}
+            </td>
+            <td class="col-right">
+              {% if row.b_31_60 == 0 %}<span class="td-muted">—</span>
+              {% else %}<span class="td-mono rpt-bucket--warn">{{ row.b_31_60|floatformat:0|intcomma }}</span>{% endif %}
+            </td>
+            <td class="col-right">
+              {% if row.b_61_90 == 0 %}<span class="td-muted">—</span>
+              {% else %}<span class="td-mono rpt-bucket--danger">{{ row.b_61_90|floatformat:0|intcomma }}</span>{% endif %}
+            </td>
+            <td class="col-right">
+              {% if row.b_91_plus == 0 %}<span class="td-muted">—</span>
+              {% else %}<span class="td-mono rpt-bucket--critical">{{ row.b_91_plus|floatformat:0|intcomma }}</span>{% endif %}
+            </td>
+            <td class="col-right">
+              <span class="td-amount">{{ row.total|floatformat:0|intcomma }}</span>
+            </td>
+          </tr>
+
+          {# Invoice detail rows #}
+          <tr class="rpt-detail-row" id="ag-detail-{{ row.partner_id }}">
+            <td colspan="7" class="rpt-detail-cell">
+              <table class="rpt-detail-table">
+                <tbody>
+                  {% for inv in row.invoices %}
+                  <tr>
+                    <td><span class="td-mono">{{ inv.name }}</span></td>
+                    <td class="td-muted">Due: {{ inv.due_date|date:"d M Y" }}</td>
+                    <td>
+                      {% if inv.days_overdue == 0 %}
+                        <span class="badge badge--paid rpt-badge-sm"><span class="badge-dot"></span> Current</span>
+                      {% elif inv.days_overdue <= 60 %}
+                        <span class="badge badge--overdue rpt-badge-sm"><span class="badge-dot"></span> {{ inv.days_overdue }}d</span>
+                      {% else %}
+                        <span class="badge badge--cancelled rpt-badge-sm"><span class="badge-dot"></span> {{ inv.days_overdue }}d</span>
+                      {% endif %}
+                    </td>
+                    <td colspan="3"></td>
+                    <td class="col-right">
+                      <span class="td-amount">{{ inv.currency }} {{ inv.residual|floatformat:0|intcomma }}</span>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+
+        <tfoot>
+          <tr class="rpt-total-row rpt-total-row--grand">
+            <td class="rpt-total-label">Total</td>
+            <td class="col-right"><span class="td-amount">{{ totals.current|floatformat:0|intcomma }}</span></td>
+            <td class="col-right"><span class="td-amount">{{ totals.b_1_30|floatformat:0|intcomma }}</span></td>
+            <td class="col-right"><span class="td-amount">{{ totals.b_31_60|floatformat:0|intcomma }}</span></td>
+            <td class="col-right"><span class="td-amount">{{ totals.b_61_90|floatformat:0|intcomma }}</span></td>
+            <td class="col-right"><span class="td-amount">{{ totals.b_91_plus|floatformat:0|intcomma }}</span></td>
+            <td class="col-right"><span class="td-amount td-amount--lg">{{ totals.total|floatformat:0|intcomma }}</span></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+      {# ── Footer / pagination ── #}
+      <div class="doc-footer">
+        <small class="doc-footer__count">
+          Showing {{ partners.start_index }}–{{ partners.end_index }}
+          of {{ partners.paginator.count }}
+          partner{{ partners.paginator.count|pluralize }}
+        </small>
+
+        {% if partners.paginator.num_pages > 1 %}
+        <div class="doc-pager">
+
+          {% if partners.has_previous %}
+            <a class="doc-pager__btn doc-pager__btn--arrow" href="?page=1"
+               hx-get="{{ report_url }}?page=1" hx-include="#report-filters"
+               hx-target="#accounting-display" hx-swap="innerHTML" hx-push-url="true"
+               aria-label="First page"><i class="bi bi-chevron-double-left"></i></a>
+            <a class="doc-pager__btn doc-pager__btn--arrow" href="?page={{ partners.previous_page_number }}"
+               hx-get="{{ report_url }}?page={{ partners.previous_page_number }}" hx-include="#report-filters"
+               hx-target="#accounting-display" hx-swap="innerHTML" hx-push-url="true"
+               aria-label="Previous page"><i class="bi bi-chevron-left"></i></a>
+          {% else %}
+            <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true"><i class="bi bi-chevron-double-left"></i></span>
+            <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true"><i class="bi bi-chevron-left"></i></span>
+          {% endif %}
+
+          {% for num in partners.paginator.page_range %}
+            {% if partners.number == num %}
+              <span class="doc-pager__btn is-active" aria-current="page">{{ num }}</span>
+            {% elif num > partners.number|add:'-3' and num < partners.number|add:'3' %}
+              <a class="doc-pager__btn" href="?page={{ num }}"
+                 hx-get="{{ report_url }}?page={{ num }}" hx-include="#report-filters"
+                 hx-target="#accounting-display" hx-swap="innerHTML" hx-push-url="true">{{ num }}</a>
+            {% endif %}
+          {% endfor %}
+
+          {% if partners.has_next %}
+            <a class="doc-pager__btn doc-pager__btn--arrow" href="?page={{ partners.next_page_number }}"
+               hx-get="{{ report_url }}?page={{ partners.next_page_number }}" hx-include="#report-filters"
+               hx-target="#accounting-display" hx-swap="innerHTML" hx-push-url="true"
+               aria-label="Next page"><i class="bi bi-chevron-right"></i></a>
+            <a class="doc-pager__btn doc-pager__btn--arrow" href="?page={{ partners.paginator.num_pages }}"
+               hx-get="{{ report_url }}?page={{ partners.paginator.num_pages }}" hx-include="#report-filters"
+               hx-target="#accounting-display" hx-swap="innerHTML" hx-push-url="true"
+               aria-label="Last page"><i class="bi bi-chevron-double-right"></i></a>
+          {% else %}
+            <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true"><i class="bi bi-chevron-right"></i></span>
+            <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true"><i class="bi bi-chevron-double-right"></i></span>
           {% endif %}
 
         </div>
-
+        {% endif %}
       </div>
-
 
     {% else %}
-
-      <div style="padding:var(--spacing-64) var(--spacing-24);">
-
-        <div class="table-empty">
-
-          <div class="table-empty-icon">
-            <i class="bi bi-check-circle"></i>
-          </div>
-
-          <div class="table-empty-title">
-            All clear
-          </div>
-
-          <div class="table-empty-desc">
-            No outstanding invoices as of
-            {{ as_of|date:"d M Y" }}.
-          </div>
-
-        </div>
-
+    <div class="rpt-empty">
+      <div class="doc-table__empty">
+        <div class="doc-table__empty-icon"><i class="bi bi-check-circle"></i></div>
+        <div class="doc-table__empty-title">All clear</div>
+        <div class="doc-table__empty-desc">No outstanding invoices as of {{ as_of|date:"d M Y" }}.</div>
       </div>
-
+    </div>
     {% endif %}
 
   </div>
 </div>
 
-
 <script>
-function toggleAgingDetail(partnerId) {
-
-  const detail =
-    document.getElementById('detail-' + partnerId);
-
-  const chevron =
-    document.getElementById('chevron-' + partnerId);
-
-  if (!detail || !chevron) {
-    return;
-  }
-
-  const isOpen =
-    detail.style.display !== 'none';
-
-  detail.style.display =
-    isOpen ? 'none' : 'table-row';
-
-  chevron.style.transform =
-    isOpen ? '' : 'rotate(90deg)';
-}
+  window.toggleRptDetail = window.toggleRptDetail || function (prefix, id) {
+    const row = document.getElementById(prefix + '-row-' + id);
+    const detail = document.getElementById(prefix + '-detail-' + id);
+    if (!row || !detail) return;
+    const open = !detail.classList.contains('is-open');
+    row.classList.toggle('is-open', open);
+    detail.classList.toggle('is-open', open);
+  };
 </script>

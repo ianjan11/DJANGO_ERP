@@ -149,7 +149,7 @@ class StockMoveForm(forms.ModelForm):
                 "data-placeholder": "Select Product...",
             }),
             "quantity": forms.NumberInput(attrs={
-                "class": "form-control text-end fw-bold",
+                "class": "form-control  fw-bold",
                 "step": "1",
                 "min": "1",
                 "placeholder": "1",

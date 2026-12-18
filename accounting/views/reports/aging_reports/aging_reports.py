@@ -1,3 +1,4 @@
+
 from datetime import date
 
 from django.contrib.auth.decorators import login_required
@@ -6,6 +7,7 @@ from django.urls import reverse
 
 from accounting.services.aging_service import get_aging_report
 from accounting.utils import _parse_date
+from accounting.utils.permissions import require_accounting_permission
 
 
 def build_context(as_of, data, report_type):
@@ -31,15 +33,14 @@ def build_context(as_of, data, report_type):
 
 
 def render_aging_report(request, *, partner_type, report_type):
-    """
-    Shared AR/AP aging report handler.
 
-    Filtering, partner_id handling, search and pagination
-    are delegated to get_aging_report().
-    """
+    require_accounting_permission(
+        request,
+        "accounting.view_accountmove",
+    )
 
     as_of = (
-         _parse_date(request.GET.get("as_of"))
+        _parse_date(request.GET.get("as_of"))
         or date.today()
     )
 
@@ -62,11 +63,16 @@ def render_aging_report(request, *, partner_type, report_type):
         else "accounting/reports/aging_report.html"
     )
 
-    return render(request, template, context)
+    return render(
+        request,
+        template,
+        context,
+    )
 
 
 @login_required
 def ap_aging_report(request):
+
     return render_aging_report(
         request,
         partner_type="supplier",
@@ -76,6 +82,7 @@ def ap_aging_report(request):
 
 @login_required
 def ar_aging_report(request):
+
     return render_aging_report(
         request,
         partner_type="customer",

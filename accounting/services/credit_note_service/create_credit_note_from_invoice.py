@@ -45,9 +45,9 @@ def create_credit_from_invoice(invoice, lines_data, user, journal=None, reason="
         fulfillment_location=invoice.fulfillment_location,
         payment_term=invoice.payment_term,
         move_type=credit_type,
-        reversal_of=invoice,
         reversal_reason=reason,
-        origin_reference=invoice.name or "",
+        origin_type="account_move",
+        origin_id=invoice.id,
         currency_rate = invoice.currency_rate,
     )
 

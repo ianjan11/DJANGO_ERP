@@ -13,7 +13,7 @@
       </h5>
 
       <button type="button"
-              class="btn btn-primary d-inline-flex align-items-center gap-2 shadow-sm"
+              class="btn btn-primary d-inline-flex align-items-center gap-2 shadow-sm js-loading-button"
               hx-get="{% url 'inventory:warehouse_create_form' %}?module={{ module }}"
               hx-target="closest .module-display"
               hx-push-url="true">

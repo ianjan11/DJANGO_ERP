@@ -8,17 +8,13 @@
     hx-trigger="save-row, change[rowReady(event, false)], keyup[rowReady(event, true)] changed delay:600ms"
     >
 
-    <td style="display:none">
+  <td class="col-hidden">
     {{ form.id }}
-    <input
-        type="hidden"
-        name="{{ form.prefix }}-taxes_touched"
-        value="0"
-        class="taxes-touched"
-    >
-</td>
+    <input type="hidden" name="{{ form.prefix }}-taxes_touched" value="0" class="taxes-touched">
+  </td>
 
-  <td class="td-editable">
+
+  <td>
     {{ form.product }}
     {% if form.product.errors %}
       <div class="invalid-feedback d-block">{{ form.product.errors.0 }}</div>
@@ -28,28 +24,22 @@
     {% endif %}
   </td>
 
-  <td class="td-editable">
+  <td>
     {{ form.description }}
     {% if form.description.errors %}
       <div class="invalid-feedback d-block">{{ form.description.errors.0 }}</div>
     {% endif %}
   </td>
 
-  <td class="td-editable">
-    <input
-      type="number"
-      name="{{ form.quantity.html_name }}"
-      value="{{ form.quantity.value|default:'' }}"
-      class="td-input {% if form.quantity.errors %}is-invalid{% endif %}"
-      step="1"
-    >
+  <td class="col-right">
+   {{ form.quantity }}
     {% if form.quantity.errors %}
       <div class="invalid-feedback d-block mt-1">{{ form.quantity.errors.0 }}</div>
     {% endif %}
   </td>
     
       
-      <td class="td-editable">
+      <td>
     {{ form.product_uom }}
     {% if form.product_uom.errors %}
       <div class="invalid-feedback d-block">{{ form.product_uom.errors.0 }}</div>
@@ -57,27 +47,25 @@
 
   </td>
 
-  <td class="td-editable">
+  <td class="col-right">
     {{ form.price_unit }}
     {% if form.price_unit.errors %}
       <div class="invalid-feedback d-block mt-1">{{ form.price_unit.errors.0 }}</div>
     {% endif %}
   </td>
 
-  <td class="td-editable">
+  <td class="col-right">
     {{ form.discount_percent }}
     {% if form.discount_percent.errors %}
       <div class="invalid-feedback d-block">{{ form.discount_percent.errors.0 }}</div>
     {% endif %}
   </td>
-    
 
-  <td class="td-editable">
+
+      <td class="col-taxes">
     <div class="tax-dropdown-wrapper">
-
-      <input type="checkbox" class="tax-toggle item-taxes" id="tax-toggle-{{ forloop.counter }}">
-
-      <label class="tax-dropdown-trigger" for="tax-toggle-{{ forloop.counter }}">
+      <input type="checkbox" class="tax-toggle item-taxes" id="tax-toggle-{{ form.prefix }}">
+      <label class="tax-dropdown-trigger" for="tax-toggle-{{ form.prefix }}">
         <span class="tax-selected-label">
           {% with selected=form.taxes.value %}
             {% if selected %}
@@ -105,28 +93,30 @@
     onchange="updateTaxLabel(this); this.closest('[data-row-type]').querySelector('.taxes-touched').value = '1'; ">
             {{ label }}
           </label>
-          
+
         {% endfor %}
       </div>
 
     </div>
   </td>
-  
 
-  <td class="td-editable col-left">
+
+    {# 8 · amount #}
+  <td class="col-right">
     {% if form.instance.pk %}
-      <span class="td-amount">    {{order.currency.symbol}}
-{{ form.instance.subtotal|floatformat:2 }}</span>
+      <span class="line-total">{{ form.instance.subtotal|floatformat:2 }}</span>
     {% else %}
-      <span class="td-muted">0.00</span>
+      <span class="cell-empty">0.00</span>
     {% endif %}
   </td>
 
 
-   <td class="col-left">
+
+
+  <td class="col-del">
     <button
       type="button"
-      class="page-btn text-danger"
+      class="doc-row-del"
       hx-post="{% url 'sales:sales_order_update' %}"
       hx-include="#order-row-{{ form.prefix }}"
       hx-vals='{"row_prefix": "{{ form.prefix }}", "{{ form.prefix }}-DELETE": "on"}'
@@ -136,6 +126,7 @@
     >
       <i class="bi bi-trash"></i>
     </button>
+
   </td>
 
 

@@ -1,18 +1,27 @@
 from .base import *
 from dotenv import load_dotenv
 
-# Load local environment variables from .env
 load_dotenv(BASE_DIR / ".env")
 
 DEBUG = True
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "0.0.0.0"]
+ALLOWED_HOSTS = [
+    "localhost",
+    "127.0.0.1",
+    "0.0.0.0",
+    "web",
+    "django_erp_web",
+    "*",  # Optional: quick test in dev only to confirm DisallowedHost
+]
 
 INTERNAL_IPS = [
     "127.0.0.1",
     "localhost",
 ]
 
-# Ensure debug toolbar middleware is active locally
-if "debug_toolbar" in INSTALLED_APPS and "debug_toolbar.middleware.DebugToolbarMiddleware" not in MIDDLEWARE:
-    MIDDLEWARE.insert(0, "debug_toolbar.middleware.DebugToolbarMiddleware")
+if DEBUG:
+    INSTALLED_APPS += ["debug_toolbar"]
+    if "debug_toolbar.middleware.DebugToolbarMiddleware" not in MIDDLEWARE:
+        # Place after GZip/WhiteNoise/Security and before or alongside session/common middleware
+        insert_at = MIDDLEWARE.index("django.contrib.sessions.middleware.SessionMiddleware")
+        MIDDLEWARE.insert(insert_at, "debug_toolbar.middleware.DebugToolbarMiddleware")

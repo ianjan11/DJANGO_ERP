@@ -1,0 +1,88 @@
+
+<tr class="opening-stock-row">
+
+  {# Hidden fields #}
+  {% for hidden in form.hidden_fields %}
+    {{ hidden }}
+  {% endfor %}
+
+  <td class="col-center text-muted">
+    <span class="opening-row-number">{{ form_idx }}</span>
+  </td>
+
+  {# Product #}
+  <td>
+    {{ form.product }}
+
+    {% if form.product.errors %}
+      <div class="text-danger small">
+        {{ form.product.errors }}
+      </div>
+    {% endif %}
+  </td>
+
+  {# Location #}
+  <td>
+    {{ form.location }}
+
+    {% if form.location.errors %}
+      <div class="text-danger small">
+        {{ form.location.errors }}
+      </div>
+    {% endif %}
+  </td>
+
+  {# Lot #}
+  <td>
+    {{ form.lot }}
+
+    {% if form.lot.errors %}
+      <div class="text-danger small">
+        {{ form.lot.errors }}
+      </div>
+    {% endif %}
+  </td>
+
+  {# Quantity #}
+  <td class="col-right">
+    {{ form.counted_quantity }}
+
+    {% if form.counted_quantity.errors %}
+      <div class="text-danger small">
+        {{ form.counted_quantity.errors }}
+      </div>
+    {% endif %}
+  </td>
+
+  {# Cost #}
+  <td class="col-right">
+    {{ form.opening_cost }}
+
+    {% if form.opening_cost.errors %}
+      <div class="text-danger small">
+        {{ form.opening_cost.errors }}
+      </div>
+    {% endif %}
+  </td>
+
+  {# Total #}
+  <td class="col-right">
+    <span class="opening-line-total td-amount">
+      0.00
+    </span>
+  </td>
+
+  {# Delete #}
+  <td class="col-center">
+
+    {{ form.DELETE.as_hidden }}
+
+    <button type="button"
+        class="btn btn-sm btn-outline-danger"
+        onclick="removeOpeningStockRow(this)">
+    <i class="bi bi-trash"></i>
+</button>
+
+  </td>
+
+</tr>

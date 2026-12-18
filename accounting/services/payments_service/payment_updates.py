@@ -7,8 +7,6 @@ from accounting.services import create_payload, reverse_move
 
 @transaction.atomic
 def cancel_posted_payment_service(payment, user):
-    if payment.state != 'posted':
-        raise ValidationError("The payment is not posted.")
 
     if payment.payment_state in ('partial', 'paid'):
         raise ValidationError(

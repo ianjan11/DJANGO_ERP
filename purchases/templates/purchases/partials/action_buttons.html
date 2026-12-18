@@ -94,11 +94,12 @@
 
 {# ── Navigation ── #}
 <div class="detail-header-group">
-
+    {% if not flags.editable %}
     <a
         href="{% url 'inventory:get_pickings' %}?picking_origin={{ purchase.reference|urlencode }}"
         class="btn btn-secondary">
         <i class="bi bi-box-seam"></i> Receipts
     </a>
+    {% endif %}
 
 </div>

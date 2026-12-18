@@ -28,6 +28,20 @@
         </button>
     {% endif %}
 
+
+    {% if flags.can_mark_done %}
+        <button
+            type="button"
+            class="btn btn-primary js-loading-button"
+            hx-post="{% url 'sales:sales_to_invoice' order_id=order.id %}"
+            hx-target="#sales-display"
+            hx-swap="outerHTML"
+            hx-confirm="Create an invoice from this sales order?"
+            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+            <i class="bi bi-receipt"></i> Convert to Invoice
+        </button>
+    {% endif %}
+
     {% if flags.can_reset_to_draft %}
         <button
             type="button"
@@ -64,24 +78,15 @@
         </button>
     {% endif %}
 
-    {% if flags.can_mark_done %}
-        <button
-            type="button"
-            class="btn btn-primary js-loading-button"
-            hx-post="{% url 'sales:sales_to_invoice' order_id=order.id %}"
-            hx-target="#sales-display"
-            hx-swap="outerHTML"
-            hx-confirm="Create an invoice from this sales order?"
-            hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-            <i class="bi bi-receipt"></i> Convert to Invoice
-        </button>
-    {% endif %}
+
 
 </div>
 
 <div class="detail-header-group">
+        {% if flags.locked %}
     <a href="{% url 'inventory:get_pickings' %}?picking_origin={{ order.order_number }}"
        class="btn btn-secondary">
         <i class="bi bi-box-seam"></i> Deliveries
     </a>
+    {% endif %}
 </div>

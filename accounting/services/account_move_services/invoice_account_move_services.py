@@ -1,11 +1,8 @@
 from collections import defaultdict
 from decimal import Decimal
-
 from django.core.exceptions import ValidationError
 from django.db import transaction
-
 from accounting.models import AccountMove, AccountMoveLine, PartialReconcile
-
 from accounting.services.Period_validators import PeriodValidator
 from accounting.services.account_move_services.customer.customer_context import (
     get_customer_context,
@@ -14,6 +11,7 @@ from accounting.services.account_move_services.customer.customer_lines import (
     build_customer_lines,
 )
 from accounting.services.account_move_services.shared.invoice.clearing import apply_clearing, ClearingState
+from accounting.services.account_move_services.shared.reversal_guard import _assert_prior_lines_reversed
 from accounting.services.account_move_services.vendor.vendor_context import (
     get_vendor_context,
 )
@@ -94,10 +92,11 @@ def build_invoice_account_move(invoice, user) -> AccountMove:
             "Credit notes must be built with build_account_move_credit_notes()."
         )
 
-    if invoice.lines.exclude(line_type=AccountMoveLine.LineType.PRODUCT).exists():
-        raise ValidationError(
-            "Accounting lines were already generated for this invoice."
-        )
+    if invoice.reversal_of_id:
+        if not invoice.lines.exists():
+            raise ValidationError("A reversal must carry its accounting lines.")
+    else:
+        _assert_prior_lines_reversed(invoice)  # replaces the old "already generated" error
 
     invoice_type = invoice.move_type
     partner = invoice.partner
@@ -231,6 +230,8 @@ def build_invoice_account_move(invoice, user) -> AccountMove:
                 f"Unsupported invoice type: {invoice_type}"
             )
 
+
+
         # --------------------------------------------------------
         # Calculate item accounting + tax totals
         # --------------------------------------------------------
@@ -244,8 +245,11 @@ def build_invoice_account_move(invoice, user) -> AccountMove:
         )
 
 
+
         # Collect structured allocations (preserves side, source, and stock links)
         line_allocations.extend(item_totals["allocations"])
+
+
 
         # --------------------------------------------------------
         # Accumulate tax totals (grouped by Tax GL Account)
@@ -393,6 +397,7 @@ def build_invoice_account_move(invoice, user) -> AccountMove:
 
 
     check_balance(lines)
+
 
     # ============================================================
     # 15. CREATE MOVE LINES

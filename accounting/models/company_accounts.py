@@ -32,6 +32,8 @@ class CompanyAccountSetting(models.Model):
         ('default_stock_input_account', 'Default Stock Input / GRNI Account'),
         ('default_stock_output_account', 'Default Stock Output Account'),
         ('default_expense_account', 'Default Expense Account'),
+        ('default_opening_balance_equity',   'Default Opening Balance Equity Account'),
+
     ]
 
     company = models.ForeignKey('core.Company', on_delete=models.CASCADE, related_name='account_settings')
@@ -47,6 +49,7 @@ class CompanyJournalSetting(models.Model):
         ('default_return_journal', 'Default Return Journal'),
         ('default_cash_refund_journal', 'Default Cash Refund Journal'),
         ('default_store_credit_journal', 'Default Store Credit Journal'),
+        ('default_inventory_journal', 'Default Inventory Journal'),
     ]
 
     company = models.ForeignKey('core.Company', on_delete=models.CASCADE, related_name='journal_settings')

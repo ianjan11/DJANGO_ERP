@@ -1,7 +1,7 @@
 import json
 from django.contrib import messages
 from django.http import HttpResponse
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 import json
 from django.contrib import messages
 from django.http import HttpResponse
@@ -91,4 +91,45 @@ def htmx_success(
         return redirect(redirect_url)
 
     return HttpResponse(status=200)
+
+
+
+def htmx_permission_denied(
+    request,
+    message="You do not have permission to perform this action.",
+    redirect_url=None,
+):
+    """
+    Handle company permission denial.
+    """
+
+    if request.headers.get("HX-Request"):
+
+        payload = {
+            "showNotification": {
+                "message": message,
+                "level": "error",
+            }
+        }
+
+        return HttpResponse(
+            status=403,
+            headers={
+                "HX-Trigger": json.dumps(payload),
+            },
+        )
+
+    messages.error(request, message)
+
+    if redirect_url:
+        return redirect(redirect_url)
+
+    return render(
+        request,
+        "errors/403.html",
+        status=403,
+    )
+
+
+
 

@@ -5,13 +5,17 @@
 
 <div id="invoice-document" data-swap-on-error>
         {% include 'accounting/move_templates/partials/move_form.html' %}
+
+    {% include 'accounting/move_templates/partials/credit_note_modal.html'%}
+
+           <!-- PAYMENT MODAL -->
+{% include "accounting/payments_templates/partials/payment_modal.html" %}
+
 </div>
 
 
-       <!-- PAYMENT MODAL -->
-{% include "accounting/payments_templates/partials/payment_modal.html" %}
 
-{% include 'accounting/move_templates/partials/credit_note_modal.html'%}
+
 
 
 

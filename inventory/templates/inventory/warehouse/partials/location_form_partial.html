@@ -1,7 +1,7 @@
 {% load humanize %}
 
 <div class="main-wrapper">
-  <div class="detail-card">
+  <div class="detail-card doc">
 
     {# ── Card title ── #}
     <div class="table-toolbar">
@@ -22,15 +22,12 @@
       {% csrf_token %}
 
       {# ══════════ HEADER ══════════ #}
-      <div class="detail-header">
-
-
-        <div class="detail-cols">
+      <div class="doc-cols">
 
           {# Column 1 — identity #}
           <div class="detail-col">
             <div class="form-group form-group--primary">
-              <label for="{{ form.name.id_for_label }}" class="form-label mb-0">Location Name <span style="color:#b91c1c">*</span></label>
+              <label for="{{ form.name.id_for_label }}" class="form-label mb-0">Location Name <span class="form-required" aria-hidden="true">*</span></label>
               {{ form.name }}
               {% if form.name.help_text %}
                 <small class="text-muted d-block mt-1">{{ form.name.help_text }}</small>
@@ -41,7 +38,7 @@
             </div>
 
             <div class="form-group">
-              <label for="{{ form.usage.id_for_label }}" class="form-label mb-0">Location Type / Usage <span style="color:#b91c1c">*</span></label>
+              <label for="{{ form.usage.id_for_label }}" class="form-label mb-0">Location Type / Usage <span class="form-required" aria-hidden="true">*</span></label>
               {{ form.usage }}
               {% if form.usage.help_text %}
                 <small class="text-muted d-block mt-1">{{ form.usage.help_text }}</small>
@@ -75,22 +72,15 @@
             </div>
 
             <div class="form-group">
-                              <div class="form-check form-switch">
-
-              <label for="{{ form.active.id_for_label }}" class="form-label mx-2">Active</label>
-              {{ form.active }}
-              {% if form.active.help_text %}
-                <small class="text-muted d-block mt-1">{{ form.active.help_text }}</small>
-              {% endif %}
-              {% for error in form.active.errors %}
+                              <label class="form-label mb-0" for="{{ form.active.id_for_label }}">Active</label>
+                              <div class="form-check form-switch m-0">{{ form.active }}</div>
+                              {% for error in form.active.errors %}
                 <div class="invalid-feedback d-block">{{ error }}</div>
               {% endfor %}
-                              </div>
             </div>
           </div>
 
         </div>
-      </div>
 
       {# ══════════ TABS ══════════ #}
       <div class="tabs" data-tabs>
@@ -174,12 +164,8 @@
             <div>
               {% if form.scrap_location %}
               <div class="form-group">
-                <div class="form-check">
-                  {{ form.scrap_location }}
-                  <label class="form-check-label" for="{{ form.scrap_location.id_for_label }}">
-                    Is a Scrap Location?
-                  </label>
-                </div>
+                <label class="form-label mb-0" for="{{ form.scrap_location.id_for_label }}">Is a Scrap Location?</label>
+                <div class="form-check m-0">{{ form.scrap_location }}</div>
                 <small class="text-muted d-block mt-1">Used to allocate damaged or written-off stock.</small>
                 {% for error in form.scrap_location.errors %}
                   <div class="invalid-feedback d-block">{{ error }}</div>
@@ -189,12 +175,8 @@
 
               {% if form.return_location %}
               <div class="form-group">
-                <div class="form-check">
-                  {{ form.return_location }}
-                  <label class="form-check-label" for="{{ form.return_location.id_for_label }}">
-                    Is a Return Location?
-                  </label>
-                </div>
+                <label class="form-label mb-0" for="{{ form.return_location.id_for_label }}">Is a Return Location?</label>
+                <div class="form-check m-0">{{ form.return_location }}</div>
                 <small class="text-muted d-block mt-1">Default destination for customer returns.</small>
                 {% for error in form.return_location.errors %}
                   <div class="invalid-feedback d-block">{{ error }}</div>
@@ -206,12 +188,8 @@
             <div>
               {% if form.replenish_location %}
               <div class="form-group">
-                <div class="form-check">
-                  {{ form.replenish_location }}
-                  <label class="form-check-label" for="{{ form.replenish_location.id_for_label }}">
-                    Replenish Location
-                  </label>
-                </div>
+                <label class="form-label mb-0" for="{{ form.replenish_location.id_for_label }}">Replenish Location</label>
+                <div class="form-check m-0">{{ form.replenish_location }}</div>
                 <small class="text-muted d-block mt-1">Triggers automated reordering rules.</small>
                 {% for error in form.replenish_location.errors %}
                   <div class="invalid-feedback d-block">{{ error }}</div>
@@ -245,21 +223,19 @@
               <div>
                 <div class="form-group">
                   <label class="form-label mb-0">Complete Path</label>
-                  <div><code>{{ form.instance.complete_name }}</code></div>
+                  <div class="form-value form-value--mono">{{ form.instance.complete_name }}</div>
                 </div>
 
                 <div class="form-group">
                   <label class="form-label mb-0">Linked Warehouse</label>
-                  <div><strong>{{ form.instance.warehouse.name|default:"Shared / Virtual (None)" }}</strong></div>
+                  <div class="form-value">{{ form.instance.warehouse.name|default:"Shared / Virtual (None)" }}</div>
                 </div>
               </div>
             {% else %}
-              <div style="grid-column: 1 / -1;">
-                <p class="text-muted mb-0">
-                  <i class="bi bi-info-circle me-1"></i>
+              <div class="tabs-note">
+                  <i class="bi bi-info-circle"></i>
                   The full path name and warehouse assignment will be generated automatically upon saving based on the chosen parent.
-                </p>
-              </div>
+                </div>
             {% endif %}
           </div>
         </div>
@@ -278,16 +254,16 @@
       {# ── Actions ── #}
       <div class="detail-card-footer">
         <button type="button"
-                class="btn btn-secondary"
+                class="btn btn-secondary js-loading-button"
                 hx-get="{% url 'inventory:locations_list' %}?module={{ module }}"
                 hx-target="closest .module-display"
                 hx-swap="innerHTML"
                 hx-push-url="true">
-          <i class="bi bi-arrow-left me-1"></i> Cancel
+          <i class="bi bi-arrow-left"></i> Cancel
         </button>
 
-        <button type="submit" class="btn btn-primary">
-          <i class="bi bi-check-circle me-1"></i>
+        <button type="submit" class="btn btn-primary js-loading-button">
+          <i class="bi bi-check-circle"></i>
           {% if form.instance.pk %}Save Changes{% else %}Create Location{% endif %}
         </button>
       </div>

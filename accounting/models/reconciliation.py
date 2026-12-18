@@ -51,3 +51,9 @@ class PartialReconcile(models.Model):
     def __str__(self):
         return f"Reconcile {self.debit_line_id} ↔ {self.credit_line_id} : {self.amount}"
 
+    class Meta:
+        permissions = [
+            ("can_reconcile_entries", "Can reconcile accounting entries"),
+            ("can_unreconcile_entries", "Can undo accounting reconciliations"),
+        ]
+

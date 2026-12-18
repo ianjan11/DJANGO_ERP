@@ -178,7 +178,7 @@ def get_totals(
     from inflating subtotals.
     """
 
-    PRIMARY_SOURCES = ("revenue", "expense", "grni", "inventory")
+    PRIMARY_SOURCES = ("revenue", "expense", "grni", "grni_open", "inventory")
 
     # Helper function to ensure consistent filtering rules across currencies
     def is_primary_allocation(alloc):

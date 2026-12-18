@@ -5,15 +5,49 @@
     {% for error in header_form.partner.errors %}
       <div class="invalid-feedback d-block">{{ error }}</div>
     {% endfor %}
+
+      <div class="form-sub" id="partner-sub" aria-live="polite">
+    {% if purchase.partner %}
+      {% if purchase.partner.email %}
+        <div class="form-sub__item">
+          <i class="bi bi-envelope" aria-hidden="true"></i>{{ purchase.partner.email }}
+        </div>
+      {% endif %}
+      {% if purchase.partner.phone %}
+        <div class="form-sub__item">
+          <i class="bi bi-telephone" aria-hidden="true"></i>{{ purchase.partner.phone }}
+        </div>
+      {% endif %}
+    {% endif %}
+  </div>
   </div>
 
-  <div class="form-group">
-    <label for="{{ header_form.payment_term.id_for_label }}" class="form-label mb-0">Payment Term</label>
-    {{ header_form.payment_term }}
-    {% for error in header_form.payment_term.errors %}
+    <div class="form-group">
+    <label for="{{ header_form.fulfillment_location.id_for_label }}" class="form-label mb-0"> Destination Location</label>
+    {{ header_form.fulfillment_location }}
+    {% for error in header_form.fulfillment.errors %}
       <div class="invalid-feedback d-block">{{ error }}</div>
     {% endfor %}
   </div>
+
+  {% if purchase.reference  %}
+    <div class="form-group">
+    <label class="form-label mb-0">Source Location</label>
+              <div class="form-value">
+    {{ purchase.partner.address }}
+              </div>
+  </div>
+
+    {% if purchase.partner.tax_id %}
+    <div class="form-group">
+    <label class="form-label mb-0">Tax Id </label>
+              <div class="form-value">
+    {{ purchase.partner.tax_id }}
+              </div>
+  </div>
+    {% endif %}
+    {% endif %}
+
 </div>
 
 
@@ -34,12 +68,36 @@
     {% endfor %}
   </div>
 
-  <div class="form-group">
-    <label for="{{ header_form.fulfillment_location.id_for_label }}" class="form-label mb-0">Source Location</label>
-    {{ header_form.fulfillment_location }}
-    {% for error in header_form.fulfillment.errors %}
+    <div class="form-group">
+    <label for="{{ header_form.payment_term.id_for_label }}" class="form-label mb-0">Payment Term</label>
+    {{ header_form.payment_term }}
+    {% for error in header_form.payment_term.errors %}
       <div class="invalid-feedback d-block">{{ error }}</div>
     {% endfor %}
   </div>
+
+
+    {% if purchase.reference %}
+
+  {% if purchase.confirmed_at %}
+    <div class="form-group">
+      <label class="form-label mb-0">Confirmation Time</label>
+      <div class="form-value">{{ purchase.confirmed_at|date:"d M Y, H:i" }}</div>
+    </div>
+  {% endif %}
+
+  {% if purchase.created_by %}
+    <div class="form-group">
+      <label class="form-label mb-0">Created By</label>
+      <div class="form-value">
+        {{ purchase.created_by.get_full_name|default:purchase.created_by }}
+      </div>
+    </div>
+  {% endif %}
+
+{% endif %}
+
+
+
 
 </div>

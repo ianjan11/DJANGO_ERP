@@ -71,19 +71,27 @@ class InvoiceStateService:
             []
         )
 
+
     def _is_invoice(self, move):
-        """True only for invoice/bill/credit-note move types."""
+        """True only for invoice, bill, and credit-note move types."""
         return move.move_type in self.INVOICE_TYPES
 
     # =========================================================
     # EDITABILITY
     # =========================================================
 
+    def is_source_locked(self, move):
+        """Source-linked invoices cannot have their commercial lines edited."""
+        return bool(
+            move.origin_id or move.origin_reference
+        )
+
     def is_editable(self, move):
-        """Only draft invoices are editable."""
+        """Only direct, draft invoices and bills are editable."""
         return (
-            move.state == self.DRAFT
-            and self._is_invoice(move)
+                move.state == self.DRAFT
+                and self._is_invoice(move)
+                and not self.is_source_locked(move)
         )
 
     # =========================================================
@@ -91,10 +99,12 @@ class InvoiceStateService:
     # =========================================================
 
     def can_delete(self, move):
-        """Only draft invoices may be deleted."""
+        """Only editable, unlocked draft invoices may be deleted."""
         return (
-            move.state == self.DRAFT
-            and self._is_invoice(move)
+                move.state == self.DRAFT
+                and self._is_invoice(move)
+                and not self.is_source_locked(move)
+                and self.is_editable(move)
         )
 
     # =========================================================
@@ -404,6 +414,7 @@ class InvoiceStateService:
         return {
             "editable": self.is_editable(move),
 
+
             "can_delete": self.can_delete(move),
 
             "can_post": (
@@ -434,4 +445,6 @@ class InvoiceStateService:
                     self.CANCELLED,
                 )
             ),
+
+
         }

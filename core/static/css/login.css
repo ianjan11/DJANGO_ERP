@@ -1,4 +1,4 @@
-  .ls-page {
+.ls-page {
     min-height: 100vh;
     display: flex;
     align-items: center;
@@ -95,17 +95,24 @@
     outline: none;
     appearance: none;
     -webkit-appearance: none;
-    transition: border-color .12s ease, box-shadow .12s ease, background .12s ease;
+    transition: color .12s ease;
   }
   .ls-body input[type="password"],
   .ls-body input.has-toggle { padding-right: 40px; }
+  /* hover / focus: text colour only, no border or ring */
+  .ls-body input:hover,
   .ls-body input:focus {
-    background: var(--surface-card);
-    border-color: var(--color-deep-indigo);
-    box-shadow: rgba(17, 26, 74, 0.08) 0 0 0 3px;
+    color: var(--color-deep-indigo);
+    outline: none;
+    box-shadow: none;
   }
-  .ls-body input.is-invalid { border-color: #b91c1c; }
-  .ls-body input.is-invalid:focus { box-shadow: rgba(185, 28, 28, 0.1) 0 0 0 3px; }
+  .ls-input-wrap:focus-within .ls-input-icon { color: var(--color-deep-indigo); }
+
+  /* invalid: border stays clean, text turns red; message below explains */
+  .ls-body input.is-invalid,
+  .ls-body input.is-invalid:hover,
+  .ls-body input.is-invalid:focus { color: #b91c1c; border-color: var(--color-mist); box-shadow: none; }
+  .ls-field:has(input.is-invalid) .ls-input-icon { color: #b91c1c; }
 
   .ls-toggle {
     position: absolute; right: 8px; top: 50%;

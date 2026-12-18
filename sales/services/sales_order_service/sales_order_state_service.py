@@ -1,5 +1,6 @@
+from accounting.models import AccountMove
 from core.utils.result import ok, fail
-from inventory.models import StockPicking, stock_picking
+from inventory.models import StockPicking
 
 
 class SalesOrdersStateService:
@@ -28,23 +29,19 @@ class SalesOrdersStateService:
     # WORKFLOW STATES
     # =========================================================
 
-    STATUS = (
-        ("DRAFT", "Quotation"),
-        ("SENT", "Quotation Sent"),
-        ("CONFIRMED", "Sales Order"),
-        ("DONE", "Locked/Done"),
-        ("CANCELLED", "Cancelled"),
-    )
-
     DRAFT = "DRAFT"
     SENT = "SENT"
     CONFIRMED = "CONFIRMED"
     DONE = "DONE"
     CANCELLED = "CANCELLED"
 
-    # =========================================================
-    # ALLOWED TRANSITIONS
-    # =========================================================
+    STATUS = (
+        (DRAFT, "Quotation"),
+        (SENT, "Quotation Sent"),
+        (CONFIRMED, "Sales Order"),
+        (DONE, "Locked/Done"),
+        (CANCELLED, "Cancelled"),
+    )
 
     ALLOWED_TRANSITIONS = {
         DRAFT: [SENT, CANCELLED],  # must be sent before confirming
@@ -54,103 +51,85 @@ class SalesOrdersStateService:
         CANCELLED: [],
     }
 
+    PAYMENT_LOCKED_STATES = ("partial", "paid")
+    ORDER_ORIGIN = "sales_order"
+
+    # =========================================================
+    # INTERNAL QUERIES
+    # =========================================================
+
+    def _has_delivery_progress(self, order):
+        """True if any non-cancelled delivery has physically completed."""
+        return (
+            order.pickings
+            .exclude(status=StockPicking.Status.CANCELLED)
+            .filter(status=StockPicking.Status.COMPLETED)
+            .exists()
+        )
+
+    def _has_active_invoice(self, order):
+        """True if the order has any invoice that is not cancelled."""
+        return (
+            AccountMove.objects
+            .filter(
+                origin_type=self.ORDER_ORIGIN,
+                origin_id=order.pk,
+            )
+            .exclude(state=AccountMove.State.CANCELLED)
+            .exists()
+        )
+
+    def _has_payment_allocation(self, order):
+        return getattr(order, "payment_state", None) in self.PAYMENT_LOCKED_STATES
+
     # =========================================================
     # STATE CHECKS
     # =========================================================
 
     def can_transition(self, current_state, new_state):
         """Check whether a workflow transition is allowed."""
-        return new_state in self.ALLOWED_TRANSITIONS.get(
-            current_state,
-            [],
-        )
-
-    # =========================================================
-    # EDITABILITY
-    # =========================================================
+        return new_state in self.ALLOWED_TRANSITIONS.get(current_state, [])
 
     def is_editable(self, order):
-        """
-        Only DRAFT orders are directly editable.
-
-        SENT, CONFIRMED, DONE and CANCELLED orders require
-        a controlled workflow operation.
-        """
+        """Only DRAFT orders are directly editable."""
         return order.status == self.DRAFT
-
-    # =========================================================
-    # DELETE RULES
-    # =========================================================
 
     def can_delete(self, order):
-        """
-        Only DRAFT orders may be hard-deleted.
-
-        Sent/confirmed/done/cancelled orders should remain
-        for audit history.
-        """
+        """Only DRAFT orders may be hard-deleted (the rest stay for audit)."""
         return order.status == self.DRAFT
 
     # =========================================================
-    # SEND VALIDATION
+    # TRANSITION VALIDATION
     # =========================================================
 
     def can_send(self, order):
-        """
-        Validate DRAFT -> SENT.
-        """
+        """Validate DRAFT -> SENT."""
         errors = {}
 
         if not order.partner_id:
             errors["partner"] = [
                 "Order requires a customer before it can be sent."
             ]
-
         if not order.lines.exists():
             errors["lines"] = [
                 "Order requires at least one line item before it can be sent."
             ]
 
-        if errors:
-            return fail(errors=errors)
-
-        return ok()
-
-    # =========================================================
-    # CONFIRMATION VALIDATION
-    # =========================================================
+        return fail(errors=errors) if errors else ok()
 
     def can_confirm(self, order):
-        """
-        Validate SENT -> CONFIRMED.
-        """
+        """Validate SENT -> CONFIRMED."""
         errors = {}
 
         if not order.partner_id:
-            errors["partner"] = [
-                "Sales Order requires a customer."
-            ]
-
+            errors["partner"] = ["Sales Order requires a customer."]
         if not order.lines.exists():
-            errors["lines"] = [
-                "Sales Order requires at least one line item."
-            ]
+            errors["lines"] = ["Sales Order requires at least one line item."]
 
-        if errors:
-            return fail(errors=errors)
-
-        return ok()
-
-    # =========================================================
-    # DONE / LOCK VALIDATION
-    # =========================================================
+        return fail(errors=errors) if errors else ok()
 
     def can_mark_done(self, order):
-        """
-        Validate CONFIRMED -> DONE.
-
-        DONE is the locked/final operational state.
-        """
+        """Validate CONFIRMED -> DONE (the locked/final state)."""
         errors = {}
 
         if getattr(order, "amount_residual", 0) > 0:
@@ -158,135 +137,71 @@ class SalesOrdersStateService:
                 "Sales Order still has an outstanding balance."
             ]
 
-        if errors:
-            return fail(errors=errors)
-
-        return ok()
-
-    # =========================================================
-    # CANCELLATION VALIDATION
-    # =========================================================
+        return fail(errors=errors) if errors else ok()
 
     def can_cancel(self, order):
         """
-        Validate whether a Sales Order may be cancelled.
+        Validate cancelling a Sales Order.
 
-        DRAFT / SENT / CONFIRMED:
-            May be cancelled if there is no payment allocation
-            and no physical delivery progress.
+        Blocked by: DONE status, payment allocations, completed
+        deliveries (use returns instead) and non-cancelled invoices.
 
-        DONE:
-            Cannot be cancelled.
-
-        PARTIAL / COMPLETED delivery:
-            Cannot be cancelled. Physical goods must be handled
-            through returns.
-
-        This method does NOT:
-            - cancel deliveries
-            - reverse accounting
-            - save the order
-            - check user permissions
+        Does NOT cancel deliveries, reverse accounting, save the order
+        or check user permissions.
         """
-
         errors = {}
 
-        # -----------------------------------------------------
-        # Locked state
-        # -----------------------------------------------------
-
         if order.status == self.DONE:
-            errors["status"] = [
-                "Locked/Done orders cannot be cancelled."
-            ]
+            errors["status"] = ["Locked/Done orders cannot be cancelled."]
 
-        # -----------------------------------------------------
-        # Payment lock
-        # -----------------------------------------------------
-
-        if getattr(order, "payment_state", None) in (
-            "partial",
-            "paid",
-        ):
+        if self._has_payment_allocation(order):
             errors["payment"] = [
-                "Sales Order has payment allocations and cannot "
-                "be cancelled. Remove the payment allocation first."
+                "Sales Order has payment allocations and cannot be "
+                "cancelled. Remove the payment allocation first."
             ]
 
-        # -----------------------------------------------------
-        # Delivery lock
-        # -----------------------------------------------------
-
-        active_deliveries = (
-            order.pickings
-            .exclude(status=StockPicking.Status.CANCELLED)
-        )
-
-        if active_deliveries.filter(
-            status = StockPicking.Status.COMPLETED
-        ).exists():
+        if self._has_delivery_progress(order):
             errors["delivery"] = [
-                "Sales Order has delivery progress and cannot "
-                "be cancelled. Process delivered goods through "
-                "returns instead."
+                "Sales Order has delivery progress and cannot be "
+                "cancelled. Process delivered goods through returns instead."
             ]
 
-        if errors:
-            return fail(errors=errors)
+        if self._has_active_invoice(order):
+            errors["invoice"] = [
+                "Sales Order has invoice progress and cannot be cancelled."
+            ]
 
-        return ok()
-
-    # =========================================================
-    # RESET TO DRAFT VALIDATION
-    # =========================================================
+        return fail(errors=errors) if errors else ok()
 
     def can_reset_to_draft(self, order):
         """
         Validate SENT/CONFIRMED -> DRAFT.
 
-        Payment allocations and physical delivery progress
-        prevent resetting the order.
-
-        Pending deliveries themselves are not a problem;
-        the reset operation can cancel those pending deliveries.
+        Blocked by payment allocations, completed deliveries and
+        non-cancelled invoices. Pending deliveries are not a blocker;
+        the reset operation cancels them.
         """
-
         errors = {}
 
-        # -----------------------------------------------------
-        # Payment lock
-        # -----------------------------------------------------
-
-        if getattr(order, "payment_state", None) in (
-            "partial",
-            "paid",
-        ):
+        if self._has_payment_allocation(order):
             errors["payment"] = [
-                "Sales Order has payment allocations and cannot "
-                "be reset to draft."
+                "Sales Order has payment allocations and cannot be "
+                "reset to draft."
             ]
 
-        # -----------------------------------------------------
-        # Delivery lock
-        # -----------------------------------------------------
-
-        active_deliveries = (
-            order.pickings
-            .exclude(status=StockPicking.Status.CANCELLED)
-        )
-
-        if active_deliveries.filter(
-            status = StockPicking.Status.COMPLETED
-        ).exists():
+        if self._has_delivery_progress(order):
             errors["delivery"] = [
-                "Sales Order has delivery progress and cannot "
-                "be reset to draft."
+                "Sales Order has delivery progress and cannot be "
+                "reset to draft."
             ]
 
-        if errors:
-            return fail(errors=errors)
+        if self._has_active_invoice(order):
+            errors["invoice"] = [
+                "Sales Order has invoice progress and cannot be "
+                "reset to draft."
+            ]
 
-        return ok()
+        return fail(errors=errors) if errors else ok()
 
     # =========================================================
     # MAIN TRANSITION METHOD
@@ -294,80 +209,40 @@ class SalesOrdersStateService:
 
     def transition(self, order, new_state):
         """
-        Validate and apply a Sales Order workflow transition.
+        Validate and apply a workflow transition.
 
-        This method mutates order.status but does NOT save it.
-
-        The caller is responsible for:
-        - saving the order
-        - cancelling pending deliveries
-        - creating stock operations
-        - accounting operations
-        - event dispatch
+        Mutates order.status but does NOT save it. The caller saves the
+        order and handles deliveries, stock, accounting and events.
         """
-
         current_state = order.status
-
-
-        # -----------------------------------------------------
-        # Already in state
-        # -----------------------------------------------------
 
         if current_state == new_state:
             return fail(
-                errors={
-                    "status": [
-                        f"Order is already {current_state}."
-                    ]
-                },
+                errors={"status": [f"Order is already {current_state}."]},
                 success=False,
                 changed=False,
             )
 
-        # -----------------------------------------------------
-        # Transition not allowed
-        # -----------------------------------------------------
-
-        if not self.can_transition(
-            current_state,
-            new_state,
-        ):
+        if not self.can_transition(current_state, new_state):
             return fail(
                 errors={
                     "status": [
-                        f"Cannot transition from "
-                        f"'{current_state}' to "
-                        f"'{new_state}'."
+                        f"Cannot transition from '{current_state}' "
+                        f"to '{new_state}'."
                     ]
                 },
                 success=False,
                 changed=False,
             )
 
-        # -----------------------------------------------------
-        # State-specific validation
-        # -----------------------------------------------------
-
-        validation = ok()
-
-        if new_state == self.SENT:
-            validation = self.can_send(order)
-
-        elif new_state == self.CONFIRMED:
-            validation = self.can_confirm(order)
-
-        elif new_state == self.DONE:
-            validation = self.can_mark_done(order)
-
-        elif new_state == self.CANCELLED:
-            validation = self.can_cancel(order)
-
-        elif new_state == self.DRAFT:
-            validation = self.can_reset_to_draft(order)
-
-        # -----------------------------------------------------
-        # Validation failed
-        # -----------------------------------------------------
+        validators = {
+            self.SENT: self.can_send,
+            self.CONFIRMED: self.can_confirm,
+            self.DONE: self.can_mark_done,
+            self.CANCELLED: self.can_cancel,
+            self.DRAFT: self.can_reset_to_draft,
+        }
+        validation = validators[new_state](order)
 
         if validation.get("errors"):
             return fail(
@@ -376,19 +251,12 @@ class SalesOrdersStateService:
                 changed=False,
             )
 
-        # -----------------------------------------------------
-        # Apply transition
-        # -----------------------------------------------------
-
-        old_state = current_state
-
         order.status = new_state
-
 
         return ok(
             success=True,
             changed=True,
-            old_state=old_state,
+            old_state=current_state,
             new_state=new_state,
         )
 
@@ -409,4 +277,3 @@ class SalesOrdersStateService:
             "locked": order.status in (self.DONE, self.CANCELLED, self.CONFIRMED),
             "can_create_invoice": order.status == self.DONE,
         }
-

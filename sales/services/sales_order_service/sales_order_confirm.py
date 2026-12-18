@@ -1,9 +1,7 @@
 from decimal import Decimal
-
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
-
 from core.utils.extract_errors import extract_first_error
 from inventory.services.stock_Picking.procurement_engine import DemandLine, procure_delivery
 from sales.services.sales_order_service.sales_order_state_service import SalesOrdersStateService

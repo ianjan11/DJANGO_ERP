@@ -15,7 +15,7 @@
           id="reconciliation-filters"
           class="doc-form"
           hx-get="{% url 'accounting:reconciliation' %}"
-          hx-trigger="input changed delay:500ms from:.toolbar-search, change from:.toolbar-select, filters:changed"
+          hx-trigger="input changed delay:500ms from:.toolbar-search, change from:.toolbar-select, filters:changed, change from:.date-select-input"
           hx-target="#accounting-display"
           hx-replace-url="true">
 
@@ -25,10 +25,13 @@
         Reconciliation Workspace
       </h5>
 
-          <div class="doc-toolbar__actions">
 
-            <button type="button"
-                class="btn btn-secondary btn-sm"
+
+
+        <div class="doc-toolbar__actions">
+
+                 <button type="button"
+                class="btn btn-secondary btn-sm js-loading-button"
                 hx-post="{% url 'accounting:auto_reconcile_journal' %}"
                 hx-target="#accounting-display"
                 hx-confirm="Automatically reconcile matching journal items?">
@@ -38,7 +41,7 @@
         </button>
 
         <button type="button"
-                class="btn btn-primary btn-sm"
+                class="btn btn-primary btn-sm js-loading-button"
                 hx-post="{% url 'accounting:reconcile_journal' %}"
                 hx-target="#accounting-display"
                 hx-include="#reconciliation-selection">
@@ -47,10 +50,7 @@
           Reconcile Selected
         </button>
 
-                  </div>
-
-
-        <div class="doc-toolbar__actions">
+                      <span class="doc-toolbar__sep"></span>
 
           <div class="doc-search">
 
@@ -96,10 +96,11 @@
               </div>
 
               <div class="doc-filter__foot">
-                <button type="button" class="doc-filter__reset">
-                  Clear all
+                <button type="button" class="doc-filter__reset toolbar-clear-btn">
+                  <i class="ti ti-x"></i> Clear filters
                 </button>
               </div>
+
 
             </div>
 

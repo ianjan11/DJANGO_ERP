@@ -106,6 +106,10 @@ class Warehouse(models.Model):
             models.UniqueConstraint(fields=['code', 'company'], name='warehouse_code_uniq'),
         ]
 
+        permissions = [
+            ("can_view_warehouse_valuation", "Can view warehouse stock valuation"),
+        ]
+
     def __str__(self):
         return self.name
 
@@ -371,7 +375,6 @@ class Warehouse(models.Model):
             self._sync_picking_types()
             self._sync_routes()
 
-
 # --------------------------------------------------------------------------- #
 # Location
 # --------------------------------------------------------------------------- #
@@ -433,6 +436,9 @@ class StockLocation(models.Model):
             models.UniqueConstraint(
                 fields=['barcode', 'company'], condition=Q(barcode__isnull=False),
                 name='stock_location_barcode_company_uniq'),
+        ]
+        permissions = [
+            ("can_adjust_location_stock", "Can perform stock adjustments on locations"),
         ]
 
     def __str__(self):
@@ -582,7 +588,6 @@ class StockLocation(models.Model):
             names[loc.pk], whs[loc.pk] = loc.complete_name, loc.warehouse_id
         StockLocation.objects.bulk_update(descendants, ['complete_name', 'warehouse'], batch_size=500)
 
-
 # --------------------------------------------------------------------------- #
 # Seed data (Odoo ships these as XML data). Call once from a data migration.
 # --------------------------------------------------------------------------- #
@@ -601,7 +606,6 @@ def bootstrap_default_locations():
         'scrap': get('Scrap', U.INVENTORY, virtual, scrap_location=True),
         'transit': get('Inter-company transit', U.TRANSIT, physical),
     }
-
 
 def repair_picking_type_defaults():
     """One-off / cron repair: re-sync every warehouse's picking types and routes so each type has

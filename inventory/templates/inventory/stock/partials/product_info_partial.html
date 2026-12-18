@@ -1,0 +1,137 @@
+{% load static %}
+{% load humanize %}
+
+<div class="main-wrapper dashboard-page"
+     data-product-charts-url="{% url 'inventory:product_charts' product.id %}">
+
+    <div class="mb-2">
+                      {% include "core/bread_crumbs.html" %}
+  </div>
+
+  <div class="dashboard">
+
+    {# ── Row 1: Product header & stock summary (4 x 3 cols) ── #}
+    <section class="dash-grid">
+
+      <article class="chart-card dash-col-3">
+        <header class="chart-card-header">
+          <div class="chart-card-meta">
+            <span class="chart-eyebrow">Product Analysis</span>
+            <span class="chart-title" id="productChartName">
+              {{ product.name }}
+            </span>
+          </div>
+        </header>
+        <div class="chart-body">
+          <span class="chart-eyebrow" id="productChartSku">
+            {{ product.sku|default:"No SKU" }}
+          </span>
+        </div>
+      </article>
+
+      <article class="chart-card dash-col-3">
+        <header class="chart-card-header">
+          <div class="chart-card-meta">
+            <span class="chart-eyebrow">Inventory</span>
+            <span class="chart-title">Physical Stock</span>
+          </div>
+        </header>
+        <div class="chart-body">
+          <span class="chart-title" id="productOnHand">—</span>
+        </div>
+      </article>
+
+      <article class="chart-card dash-col-3">
+        <header class="chart-card-header">
+          <div class="chart-card-meta">
+            <span class="chart-eyebrow">Allocated</span>
+            <span class="chart-title">Reserved Stock</span>
+          </div>
+        </header>
+        <div class="chart-body">
+          <span class="chart-title" id="productReserved">—</span>
+        </div>
+      </article>
+
+      <article class="chart-card dash-col-3">
+        <header class="chart-card-header">
+          <div class="chart-card-meta">
+            <span class="chart-eyebrow">Net Free</span>
+            <span class="chart-title">Available to Sell</span>
+          </div>
+        </header>
+        <div class="chart-body">
+          <span class="chart-title" id="productAvailable">—</span>
+        </div>
+      </article>
+
+    </section>
+
+
+    {# ── Row 2: Sales quantity + Revenue ── #}
+    <section class="dash-grid">
+
+      <article class="chart-card dash-col-6">
+        <header class="chart-card-header">
+          <div class="chart-card-meta">
+            <span class="chart-eyebrow">12-Month Overview</span>
+            <span class="chart-title">Monthly Sales Quantity</span>
+          </div>
+        </header>
+
+        <div class="chart-body">
+          <div id="productSalesChart" class="chart-lg"></div>
+        </div>
+      </article>
+
+
+      <article class="chart-card dash-col-6">
+        <header class="chart-card-header">
+          <div class="chart-card-meta">
+            <span class="chart-eyebrow">12-Month Overview</span>
+            <span class="chart-title">Revenue Trend</span>
+          </div>
+        </header>
+
+        <div class="chart-body">
+          <div id="productRevenueChart" class="chart-lg"></div>
+        </div>
+      </article>
+
+    </section>
+
+
+    {# ── Row 3: Stock movements ── #}
+    <section class="dash-grid">
+
+      <article class="chart-card dash-col-6">
+        <header class="chart-card-header">
+          <div class="chart-card-meta">
+            <span class="chart-eyebrow">12-Month Breakdown</span>
+            <span class="chart-title">Stock Movement Breakdown</span>
+          </div>
+        </header>
+
+        <div class="chart-body">
+          <div id="productMovementChart" class="chart-lg"></div>
+        </div>
+      </article>
+
+
+      <article class="chart-card dash-col-6">
+        <header class="chart-card-header">
+          <div class="chart-card-meta">
+            <span class="chart-eyebrow">12-Month Comparison</span>
+            <span class="chart-title">Net Sales vs Net Purchases</span>
+          </div>
+        </header>
+
+        <div class="chart-body">
+          <div id="productNetFlowChart" class="chart-lg"></div>
+        </div>
+      </article>
+
+    </section>
+
+  </div>
+</div>

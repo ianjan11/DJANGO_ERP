@@ -1,46 +1,30 @@
+{% load humanize %}
 <tr>
+  <td class="col-hidden"></td>
 
-  <td>
-    {{ item.product }}
+  <td>{{ item.product }}</td>
+
+  <td>{{ item.description|default:"—" }}</td>
+
+  <td class="col-right">{{ item.quantity|floatformat:"-2" }}</td>
+
+  <td>{{ item.product_uom }}</td>
+
+  <td class="col-right">{{ item.price_unit|floatformat:2|intcomma }}</td>
+
+  <td class="col-right">{{ item.discount_percent|floatformat:2 }}</td>
+
+  <td class="col-taxes">
+    {% for tax in item.taxes.all %}
+      <span class="badge badge--pending">{{ tax.name }}</span>
+    {% empty %}
+      <span class="cell-empty">—</span>
+    {% endfor %}
   </td>
 
-    <td >
-    {{ item.description }}
-  </td>
+  <td class="col-right"><span class="line-total">{{ item.subtotal|floatformat:2|intcomma }}</span></td>
 
-  <td >
-  {{item.quantity}}
-  </td>
+  <td>{{ item.account|default:"—" }}</td>
 
-
-      <td>
-    {{ item.product_uom }}
-  </td>
-
-  <td >
-    {{ item.price_unit }}
-
-  </td>
-
-  <td>
-    {{ item.discount_percent }}
-  </td>
-
-  <td class="td-editable col-left">
-      <span class="td-amount">{{ item.subtotal|floatformat:2 }}</span>
-
-  </td>
-
-    <td>
-  {% for tax in item.taxes.all %}
-    <span class="badge badge--partial">{{ tax.name }}</span>
-  {% empty %}
-    <span style="color:var(--color-fog);">—</span>
-  {% endfor %}
-</td>
-
-  <td class="td-editable">
-    {{ item.account }}
-
-  </td>
+  <td class="col-del"></td>
 </tr>

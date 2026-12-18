@@ -9,7 +9,7 @@
     <form data-toolbar id="picking-filters" class="doc-form"
           hx-get="{{ filter_url }}"
           hx-trigger="input changed delay:500ms from:.toolbar-search,
-                      change from:.toolbar-select,
+                      change from:.toolbar-select,change from:.date-select-input,
                       filters:changed"
           hx-target="#inventory-display"
           hx-replace-url="true">
@@ -39,6 +39,8 @@
         </h5>
 
         <div class="doc-toolbar__actions">
+
+                  <span class="doc-toolbar__sep"></span>
 
           {# Search #}
           <div class="doc-search">
@@ -141,15 +143,42 @@
 
                 </div>
 
+                {# return status #}
+                <div class="doc-filter__group">
+
+  <label class="doc-filter__label"
+         for="f-return-direction">
+    Return Direction
+  </label>
+
+  <select id="f-return-direction"
+          name="return_direction"
+          class="toolbar-select">
+
+    <option value="">All Returns</option>
+
+    <option value="customer"
+      {% if request.GET.return_direction == "customer" %}selected{% endif %}>
+      Customer Returns
+    </option>
+
+    <option value="vendor"
+      {% if request.GET.return_direction == "vendor" %}selected{% endif %}>
+      Vendor Returns
+    </option>
+
+  </select>
+
+</div>
+
               </div>
 
-              <div class="doc-filter__foot">
-
-                <button type="button" class="doc-filter__reset">
-                  Clear all
+                <div class="doc-filter__foot">
+                <button type="button" class="doc-filter__reset toolbar-clear-btn">
+                  <i class="ti ti-x"></i> Clear filters
                 </button>
-
               </div>
+
 
             </div>
 
@@ -158,7 +187,7 @@
 
           {# New Picking #}
           <button type="button"
-                  class="btn btn-primary btn-sm"
+                  class="btn btn-primary btn-sm js-loading-button"
                   hx-get="{% url 'inventory:picking_create' %}"
                   hx-target="#inventory-display"
                   hx-include="#picking_type"

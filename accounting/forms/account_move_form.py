@@ -13,6 +13,13 @@ LOCKED_STATUSES = (
 )
 
 
+def is_source_locked(doc):
+    """Source-linked invoices cannot have their commercial lines edited."""
+    return bool(
+        doc.origin_id or doc.origin_reference
+    )
+
+
 class MoveForm(forms.ModelForm):
     """
     Form for editing generic document headers (Invoices, Bills, Journal Entries).
@@ -82,7 +89,14 @@ class MoveForm(forms.ModelForm):
         self.fields['payment_term'].required = False
 
         # Lock header fields if the document is in a locked status
-        if self.instance and getattr(self.instance, 'state', None) in LOCKED_STATUSES:
+
+        is_locked = (
+                getattr(self.instance, "state", None) in LOCKED_STATUSES
+                or is_source_locked(self.instance)
+        )
+
+
+        if is_locked:
             for field in self.fields.values():
                 field.disabled = True
 
@@ -131,11 +145,9 @@ class MoveLineForm(forms.ModelForm):
                 'step': '0.01',
                 'class': 'form-control',
             }),
-            'description': forms.Textarea(attrs={
-                'class': 'form-control',
-                'rows': 1,
-                'placeholder': 'description',
-            }),
+            'description': forms.TextInput( attrs={
+                "class": "form-control",
+            } ),
             'account': forms.Select(attrs={
                 'class': 'form-select form-select-sm select2-widget',
             }),
@@ -232,10 +244,16 @@ class MoveLineForm(forms.ModelForm):
                 self.fields[name].queryset = qs.distinct()
 
         # Lock line fields if parent document or line instance is in a locked status
-        doc_state = getattr(doc, 'state', None) or getattr(instance, 'state', None)
-        if doc_state in LOCKED_STATUSES:
+        is_locked = (
+                is_source_locked(doc)
+                or getattr(doc, "state", None) in LOCKED_STATUSES
+        )
+
+        if is_locked:
             for field in self.fields.values():
                 field.disabled = True
+
+
 
     def is_empty_row(self):
         """Returns True if all editable fields on the row are empty."""
@@ -244,6 +262,8 @@ class MoveLineForm(forms.ModelForm):
 
         check_fields = ['product', 'quantity', 'price_unit', 'account', 'debit', 'credit', 'memo']
         return not any(data.get(f'{prefix}-{field}', '').strip() for field in check_fields)
+
+
 
     def clean(self):
         cleaned_data = super().clean()

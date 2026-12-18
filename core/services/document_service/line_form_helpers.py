@@ -1,12 +1,13 @@
 from django.forms import Select
 from core.services.currency_exchange_service import CurrencyConversionError, exchange_price, currency_id
-from inventory.models import Product
+from inventory.models import Product, ProductPrice, StockQuant
+from inventory.services.cost_and_valuation.valuation_and_costing_service import _storage_qty
 from purchases.models import PurchaseOrder
 from datetime import datetime
 import logging
 from django.utils import timezone
-from decimal import Decimal
-from django.db.models import DecimalField, Sum, Value
+from decimal import Decimal, ROUND_HALF_UP
+from django.db.models import DecimalField, OuterRef, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 
 
@@ -75,6 +76,7 @@ class ProductSelect(Select):
         super().__init__(*args, **kwargs)
         self.document = document
         self._product_cache = None
+        self._current_prices = {}          # product pk -> price in force today (see _load_current_prices)
         self._convert_ctx = None
         self._convert_ctx_computed = False
 
@@ -85,23 +87,82 @@ class ProductSelect(Select):
                 if val and str(val).isdigit()
             ]
             if choice_pks:
-                products = Product.objects.filter(pk__in=choice_pks).annotate(
-                    stock=Coalesce(
-                        Sum('stock_moves__quantity'),
-                        Value(Decimal('0.00')),
-                        output_field=DecimalField(max_digits=12, decimal_places=2)
+                # On hand = the quants, exactly what Product.available_stock() sums. A subquery rather
+                # than a join: no dependence on the quant's related_name, and it cannot multiply rows.
+                on_hand = (StockQuant.objects
+                           .filter(product=OuterRef('pk'))
+                           .order_by()
+                           .values('product')
+                           .annotate(total=Sum('quantity'))
+                           .values('total'))
+                products = (
+                    Product.objects.filter(pk__in=choice_pks)
+                    .select_related('uom', 'uom_po')        # _default_unit_price converts UoMs per option
+                    .annotate(
+                        stock=Coalesce(
+                            Subquery(on_hand, output_field=DecimalField(max_digits=14, decimal_places=2)),
+                            Value(Decimal('0.00')),
+                            output_field=DecimalField(max_digits=14, decimal_places=2)
+                        )
                     )
                 )
             else:
                 products = Product.objects.none()
 
             self._product_cache = {str(p.pk): p for p in products}
+            self._current_prices = self._load_current_prices(p.pk for p in self._product_cache.values())
 
         return self._product_cache
 
     def _get_product(self, pk):
         return self._get_products().get(str(pk))
 
+
+    @staticmethod
+    def _load_current_prices(product_pks):
+        """{product pk: price in force today}, for products that have an active ProductPrice window.
+        Same rule as Product.get_current_price (a NULL end_date is open-ended; the latest start wins),
+        in one query instead of one per option. Products missing from the dict use default_price."""
+        today = timezone.localdate()
+        rows = (ProductPrice.objects
+                .filter(product_id__in=list(product_pks), start_date__lte=today)
+                .filter(Q(end_date__isnull=True) | Q(end_date__gte=today))
+                .order_by('product_id', '-start_date')
+                .values_list('product_id', 'price'))
+        current = {}
+        for product_id, price in rows:
+            current.setdefault(product_id, price)          # first row per product = latest start
+        return current
+
+    def _default_unit_price(self, product):
+
+        if not self._is_purchase_side():
+            return self._current_prices.get(
+                product.pk,
+                product.default_price,
+            )
+
+        cost = product.product_cost
+
+        if cost is None:
+            return None
+
+        if not product.uom_id:
+            result = cost
+        else:
+            result = (
+                    cost
+                    * _storage_qty(
+                Decimal("1"),
+                product.uom_po,
+                product,
+            )
+            )
+
+        return Decimal(str(result)).quantize(
+            Decimal("0.01"),
+            rounding=ROUND_HALF_UP,
+        )
 
     def _is_purchase_side(self):
         document = self.document
@@ -148,19 +209,25 @@ class ProductSelect(Select):
         if not product:
             return option
 
-        base_price = (product.product_cost if self._is_purchase_side() else product.default_price) or Decimal("0")
-        price, ok = self._convert(base_price)
-
         attrs = option["attrs"]
-        attrs["data-price-company"] = str(base_price)      # company currency, for client-side recalculation
-        if ok:
-            attrs["data-price"] = str(price)
+        base_price = self._default_unit_price(product)
+
+        if base_price is None:
+            # No cost yet: leave the price empty so the user must enter it. A silent 0 would book a
+            # free receipt and drag an average cost down.
+            attrs["data-price-company"] = ""
+            attrs["data-price"] = ""
+            attrs["data-cost-missing"] = "1"
         else:
-            attrs["data-price"] = ""                       # unknown: don't show an unconverted price
-            attrs["data-rate-missing"] = "1"
+            price, ok = self._convert(base_price)
+            attrs["data-price-company"] = str(base_price)  # company currency, for client-side recalculation
+            if ok:
+                attrs["data-price"] = str(price)
+            else:
+                attrs["data-price"] = ""                   # unknown: don't show an unconverted price
+                attrs["data-rate-missing"] = "1"
 
         attrs["data-stock"] = str(product.stock)
         attrs["data-max-discount-percent"] = str(product.max_discount_percent or 0)
         attrs["data-description"] = str(product.description or product.name)
         return option
-

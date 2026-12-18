@@ -26,21 +26,26 @@ INSTALLED_APPS = [
     "django.contrib.humanize",
     # Third-party apps
     "corsheaders",
-    "debug_toolbar",
+    "import_export",
+
     # Local apps
+    "platform_registry",
     "core",
     "users",
     "inventory",
     "accounting",
     "sales",
     "purchases",
+    "landed_cost",
+    "data_exchange",
+
+
 ]
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
-    "debug_toolbar.middleware.DebugToolbarMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -65,6 +70,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.active_company",
                 "core.context_processors.app_navigation",
+                "data_exchange.context_processors.export_context",
             ],
         },
     },
@@ -82,6 +88,7 @@ DATABASES = {
         conn_health_checks=True,
     )
 }
+
 
 # CORS Configuration
 CORS_ALLOWED_ORIGINS = [
@@ -118,17 +125,19 @@ LOGOUT_REDIRECT_URL = "users:login"
 # Celery Configuration
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
 CELERY_RESULT_BACKEND = os.getenv("CELERY_RESULT_BACKEND", "redis://localhost:6379/0")
-CELERY_TIMEZONE = "UTC"
+CELERY_TIMEZONE = TIME_ZONE
 CELERY_TASK_SERIALIZER = "json"
 CELERY_RESULT_SERIALIZER = "json"
 CELERY_ACCEPT_CONTENT = ["json"]
 
 CELERY_BEAT_SCHEDULE = {
-    "update-prices-daily": {
-        "task": "sales.tasks.update_prices_task",
-        "schedule": crontab(minute=0, hour=0),
+    "purge-data-exchange" : {
+        "task": "data_exchange.tasks.purge_data_exchange_task",
+        "schedule": crontab(minute=0),
     }
 }
+
+IMPORT_EXPORT_USE_TRANSACTIONS = True
 
 # Logging Configuration
 LOG_DIR = BASE_DIR / "logs"
@@ -205,4 +214,34 @@ LOGGING = {
             "propagate": False,
         },
     },
+}
+
+
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    "exports": {
+        "BACKEND": "data_exchange.storage.PrivateExportStorage",
+        "OPTIONS": {
+            # Must be outside MEDIA_ROOT and outside any web-served directory.
+            "location": "/var/app-private/exports",
+            "file_permissions_mode": 0o600,
+            "directory_permissions_mode": 0o700,
+        },
+
+
+    },
+
+    "imports": {
+        "BACKEND": "data_exchange.storage.PrivateImportStorage",
+        "OPTIONS": {
+            # Must be outside MEDIA_ROOT and outside any web-served directory.
+            "location": "/var/app-private/imports",
+            "file_permissions_mode": 0o600,
+            "directory_permissions_mode": 0o700,
+        },
+
+    },
+
 }

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    {% load static %}
+
+
+    <title>{% block title %}Error{% endblock %}</title>
+
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/errors.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body class="error-page">
+
+    <main class="error-container">
+
+        <section class="error-card">
+
+            <div class="error-code {% block error_code_class %}{% endblock %}">
+                {% block error_code %}ERROR{% endblock %}
+            </div>
+
+            <h1>
+                {% block heading %}Something went wrong{% endblock %}
+            </h1>
+
+            <p class="error-message">
+                {% block message %}An unexpected error occurred.{% endblock %}
+            </p>
+
+            <div class="error-actions">
+                <button
+                    type="button"
+                    class="error-btn error-btn-primary"
+                    onclick="history.back()">
+                    Go Back
+                </button>
+            </div>
+
+        </section>
+
+    </main>
+
+
+
+<audio id="error-sound" preload="auto">
+    <source src="{% static 'sounds/error.mp3' %}" type="audio/mpeg">
+</audio>
+
+<button
+    type="button"
+    id="error-sound-toggle"
+    class="error-sound-toggle"
+    aria-label="Mute error sound"
+    title="Mute sound">
+    <span id="error-sound-icon">🔊</span>
+</button>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const sound = document.getElementById("error-sound");
+    const toggle = document.getElementById("error-sound-toggle");
+    const icon = document.getElementById("error-sound-icon");
+
+    let muted = false;
+
+    function updateButton() {
+        icon.textContent = muted ? "🔇" : "🔊";
+        toggle.title = muted ? "Enable sound" : "Mute sound";
+        toggle.setAttribute(
+            "aria-label",
+            muted ? "Enable error sound" : "Mute error sound"
+        );
+    }
+
+    toggle.addEventListener("click", function () {
+        muted = !muted;
+        sound.muted = muted;
+        updateButton();
+
+        if (!muted && sound.paused) {
+            sound.currentTime = 0;
+            sound.play().catch(() => {});
+        }
+    });
+
+    sound.play().catch(() => {
+        // Browsers may block autoplay until user interaction.
+    });
+
+    updateButton();
+});
+</script>
+</body>
+</html>
+
+</body>
+</html>

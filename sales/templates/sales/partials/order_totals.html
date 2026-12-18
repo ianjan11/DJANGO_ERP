@@ -1,8 +1,40 @@
 {% load humanize %}
 {% load static %}
 
+{% if flags.locked %}
+<div class="totals-list">
 
-<div id="order-total">
-              <label> Total (Tax-Inclusive): </label>
-              <span>{{order.currency.symbol}} {{ order.total_amount|intcomma }} </span>
+    <div class="totals-row">
+        <label>Total untaxed</label>
+        <span>{{ order.currency.symbol }} {{ totals.total_untaxed|intcomma }}</span>
+    </div>
+
+    {% for group in totals.tax_groups %}
+        <div class="totals-row">
+            <label>{{ group.tax.name }}</label>
+            <span>{{ order.currency.symbol }} {{ group.amount|intcomma }}</span>
+        </div>
+    {% endfor %}
+
+    {% if totals.tax_groups|length > 1 %}
+        <div class="totals-row totals-row--sub">
+            <label>Total tax</label>
+            <span>{{ order.currency.symbol }} {{ totals.total_tax|intcomma }}</span>
+        </div>
+    {% endif %}
+
+    <div class="totals-row totals-row--grand">
+        <label>Total (tax-inclusive)</label>
+        <span>{{ order.currency.symbol }} {{ totals.total_gross|intcomma }}</span>
+    </div>
+
 </div>
+
+{% else %}
+<div id="order-total" class="totals-list">
+    <div class="totals-row totals-row--grand">
+        <label>Total (tax-inclusive)</label>
+        <span>{{ order.currency.symbol }} {{ order.total_amount|intcomma }}</span>
+    </div>
+</div>
+{% endif %}

@@ -1,80 +1,115 @@
+
 {% load humanize %}
+{% load querystring %}
 
 <div class="main-wrapper">
-  <div class="inv-card">
-    <div class="table-wrap">
+  <div class="doc-card">
 
-      {# ── TOOLBAR ────────────────────────────────────── #}
-      <div class="table-toolbar">
-        <h5 class="table-toolbar-title">
-          Companies
-          <span class="badge badge--count">
-            {{ companies.count }}
-          </span>
-        </h5>
+    {# ── TOOLBAR ────────────────────────────────────── #}
+    <div class="doc-toolbar">
+
+      <h5 class="doc-toolbar__title">
+        Companies
+
+      </h5>
+
+      <div class="doc-toolbar__actions">
+                 <span class="doc-toolbar__sep"></span>
 
         <button type="button"
-                class="btn btn-primary d-inline-flex align-items-center gap-2 shadow-sm"
+                class="btn btn-primary btn-sm js-loading-button"
                 hx-get="{% url 'core:get_company_form' %}?module={{ module }}"
                 hx-target="closest .module-display"
-                hx-push-url="true">
+                hx-push-url="true"
+                hx-disable-elt="this">
           <i class="bi bi-plus-circle-fill"></i>
-          <span> New </span>
+          New
         </button>
       </div>
 
-      {# ── DATA TABLE ────────────────────────────────── #}
-      <table class="inv-table data-table" data-checkbox-table>
+    </div>
+
+    {# ── DATA TABLE ─────────────────────────────────── #}
+    <div class="doc-scroll">
+      <table class="doc-table" data-checkbox-table>
+
         <thead>
           <tr>
-            <th style="text-align: center; padding: 4px 4px 8px 16px; width: 32px;">
+            <th class="col-check">
               <input type="checkbox" data-select-all>
             </th>
             <th>Name</th>
             <th>Code</th>
             <th>Partner</th>
-            <th>Action</th>
+            <th class="col-actions">Action</th>
           </tr>
         </thead>
-        
+
         <tbody id="table-body">
+
           {% for company in companies %}
             <tr>
-              <td style="text-align: center;">
+
+              <td class="col-check">
                 <input type="checkbox"
                        name="company_ids"
                        value="{{ company.id }}"
                        data-select-row
                        data-row-id="{{ company.id }}">
               </td>
-              <td class="td-mono">{{ company.name }}</td>
-              <td class="td-mono">{{ company.code }}</td>
-              <td class="td-primary">{{ company.partner }}</td>
+
+              <td class="td-primary">
+                {{ company.name }}
+              </td>
+
+              <td class="td-mono">
+                {{ company.code }}
+              </td>
+
               <td>
+                {{ company.partner|default:"—" }}
+              </td>
+
+              <td class="col-actions">
                 <button type="button"
                         class="btn btn-secondary btn-sm"
                         hx-get="{% url 'core:company_details' company.id %}?module={{ module }}"
                         hx-target="closest .module-display"
                         hx-push-url="true"
                         hx-disable-elt="this">
-                  <i class="ti ti-eye"></i> View
+                  <i class="ti ti-eye"></i>
+                  View
                 </button>
               </td>
+
             </tr>
+
           {% empty %}
             <tr>
-              <td colspan="5" class="table-empty">
+              <td colspan="5" class="doc-table__empty">
                 <div class="table-empty-icon">
                   <i class="bi bi-building"></i>
                 </div>
-                <div class="table-empty-title">No Companies found</div>
-                <div class="table-empty-desc">There are no company records available.</div>
+                <div class="table-empty-title">
+                  No Companies Found
+                </div>
+                <div class="table-empty-desc">
+                  There are no company records available.
+                </div>
               </td>
             </tr>
           {% endfor %}
+
         </tbody>
       </table>
-
     </div>
+
+    {# ── FOOTER ─────────────────────────────────────── #}
+    <div class="doc-footer">
+      <small class="doc-footer__count">
+        Showing {{ companies|length }} of {{ companies.count }} companies
+      </small>
+    </div>
+
   </div>
 </div>

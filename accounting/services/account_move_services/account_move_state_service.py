@@ -67,6 +67,7 @@ class AccountMoveStateService:
         """True only for manual journal entries."""
         return move.move_type == self.ENTRY_MOVE_TYPE
 
+
     # =========================================================
     # EDITABILITY
     # =========================================================

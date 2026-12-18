@@ -104,6 +104,14 @@ class StockPicking(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+        permissions = [
+            ("can_confirm_stock_picking", "Can confirm stock pickings"),
+            ("can_assign_stock_picking", "Can assign stock pickings"),
+            ("can_validate_stock_picking", "Can validate stock pickings"),
+            ("can_cancel_stock_picking", "Can cancel stock pickings"),
+            ("can_create_stock_backorder", "Can create stock backorders"),
+            ("can_cancel_stock_backorder", "Can cancel stock backorders"),
+        ]
 
     def __str__(self):
         return self.name or f'{self.picking_type} (draft)'
@@ -198,7 +206,7 @@ class StockPicking(models.Model):
         self._recompute()
 
     @transaction.atomic
-    def validate(self, create_backorder=True, user=None):
+    def validate(self, create_backorder=False, user=None):
         """[button_validate] Complete every move that is not waiting, for what its lines actually moved.
         Moves still waiting for another operation and the remainders of partly fulfilled moves go on a
         new backorder picking (create_backorder=True) or are cancelled ("no backorder"; a waiting move
@@ -210,17 +218,27 @@ class StockPicking(models.Model):
             raise ValidationError(f'This picking is {picking.status}; it cannot be validated.')
         if picking.status == self.Status.DRAFT:
             picking.action_confirm()
-
         open_moves = picking.moves.select_for_update().exclude(status__in=[S.COMPLETED, S.CANCELLED])
-        moves = list(open_moves.exclude(status=S.WAITING))
         waiting = list(open_moves.filter(status=S.WAITING))
+
+        # A move is ready only if it has lines (reserved or entered by hand), or its source is virtual
+        # (vendor receipt, inventory adjustment), where there is nothing to reserve.
+        moves, unreserved = [], []
+        for m in open_moves.exclude(status=S.WAITING):
+            if m._should_bypass_reservation or m.lines.exists():
+                moves.append(m)
+            else:
+                unreserved.append(m)
+
         if not moves:
-            raise ValidationError(f'"{picking}" has no moves ready to validate.')
-        if waiting and not create_backorder:
-            raise ValidationError(f'"{picking}" has moves waiting for another operation; '
+            raise ValidationError(f'"{picking}" has nothing reserved; reserve stock before validating.')
+
+        leftover = waiting + unreserved
+        if leftover and not create_backorder:
+            raise ValidationError(f'"{picking}" has moves that are waiting or have nothing reserved; '
                                   'validate with a backorder instead.')
 
-        remainders = [r for r in (m.complete() for m in moves) if r] + waiting
+        remainders = [r for r in (m.complete() for m in moves) if r] + leftover
 
         backorder = None
         if remainders and create_backorder:
@@ -242,8 +260,10 @@ class StockPicking(models.Model):
         picking.save(update_fields=['date_done'])
         picking._recompute()                       # all moves done/cancelled -> COMPLETED
 
+
         if picking.status == self.Status.COMPLETED:
             picking._post_valuation(user)
+
 
         self.status, self.date_done = picking.status, picking.date_done
         self.account_move_id = picking.account_move_id  # keep caller's instance in sync
@@ -280,6 +300,10 @@ class StockPicking(models.Model):
 
         Returns have their own valuation and must never go through the receipt
         or delivery functions.
+
+        Cost comes first: every completed move is valued by the valuation service (per move, by
+        costing method) in this same transaction, BEFORE any journal entry. The accounting
+        functions read the cost from StockMove.unit_cost; they never read product_cost.
         """
         from accounting.services.account_move_services.vendor.purchase_grni_account_move import (
             create_valuation_for_incoming_picking)
@@ -288,6 +312,17 @@ class StockPicking(models.Model):
         from accounting.services.account_move_services.returns_valuation import (
             create_valuation_for_sales_return, create_valuation_for_purchase_return)
         from inventory.models import StockLocation
+        from inventory.services.cost_and_valuation.move_valuation import value_completed_moves
+
+        # 1. Cost first: value every completed move and persist StockMove.unit_cost. Internal
+        #    transfers are skipped inside. Raising here rolls the whole validation back
+        #    (validate() is atomic), so a move can never complete unvalued.
+        valuations = value_completed_moves(self, user)
+        if not valuations:
+            return None
+        # 'manual' valuation records cost but posts nothing.
+        if not any(v.move.product.posts_accounting for v in valuations):
+            return None
 
         # Guard: Ensure locations exist
         if not self.source_location or not self.dest_location:
@@ -302,7 +337,8 @@ class StockPicking(models.Model):
 
         picking_code = getattr(self.picking_type, 'code', None)
 
-        # 1. Goods coming in: vendor receipt, or customer return
+        # 2. Accounting, picking-level as before. It now reads StockMove.unit_cost.
+        # Goods coming in: vendor receipt, or customer return
         if dst == internal and src != internal:
             if picking_code and picking_code not in ['incoming', 'return']:
                 return None
@@ -310,7 +346,7 @@ class StockPicking(models.Model):
                 return create_valuation_for_sales_return(self, user)
             return create_valuation_for_incoming_picking(self, user)
 
-        # 2. Goods going out: customer delivery, or return to supplier
+        # Goods going out: customer delivery, or return to supplier
         if src == internal and dst != internal:
             if picking_code and picking_code not in ['outgoing', 'return']:
                 return None

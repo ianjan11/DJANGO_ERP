@@ -1,0 +1,327 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="rs-page">
+  <div class="rs-wrap rs-wrap--wide">
+    <div class="rs-card">
+
+      <div class="rs-head">
+        <div class="rs-logo"><i class="bi bi-building"></i></div>
+        <span class="rs-eyebrow">Step 1 of 1</span>
+        <h1 class="rs-title">Set up your company</h1>
+        <p class="rs-sub">
+          You'll be its administrator. You can change everything later in Settings.
+        </p>
+      </div>
+
+      <form method="post" action="{% url 'users:register-first-company' %}" novalidate>
+        {% csrf_token %}
+
+        <div class="rs-body">
+
+          {% if company_form.non_field_errors %}
+            <div class="rs-alert" role="alert">
+              <ul>
+                {% for e in company_form.non_field_errors %}
+                  <li>{{ e }}</li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endif %}
+
+          {# ── Company ── #}
+          <div class="rs-section">
+            <span class="rs-section__title">Company</span>
+
+            <div class="rs-row">
+
+              <div class="rs-field">
+                <label class="rs-label" for="{{ company_form.code.id_for_label }}">
+                  {{ company_form.code.label }}{% if company_form.code.field.required %} <span class="rs-req" aria-hidden="true">*</span>{% endif %}
+                </label>
+                <div class="rs-input-wrap">
+                  <i class="bi bi-hash rs-input-icon" aria-hidden="true"></i>
+                  {{ company_form.code }}
+                </div>
+                {% if company_form.code.help_text %}
+                  <div class="rs-help">{{ company_form.code.help_text }}</div>
+                {% endif %}
+                {% for e in company_form.code.errors %}
+                  <div class="rs-error">{{ e }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="rs-field">
+                <label class="rs-label" for="{{ company_form.name.id_for_label }}">
+                  {{ company_form.name.label }}{% if company_form.name.field.required %} <span class="rs-req" aria-hidden="true">*</span>{% endif %}
+                </label>
+                <div class="rs-input-wrap">
+                  <i class="bi bi-building rs-input-icon" aria-hidden="true"></i>
+                  {{ company_form.name }}
+                </div>
+                {% if company_form.name.help_text %}
+                  <div class="rs-help">{{ company_form.name.help_text }}</div>
+                {% endif %}
+                {% for e in company_form.name.errors %}
+                  <div class="rs-error">{{ e }}</div>
+                {% endfor %}
+              </div>
+
+            </div>
+
+          </div>
+
+          {# ── Region &amp; tax ── #}
+          <div class="rs-section">
+            <span class="rs-section__title">Region &amp; tax</span>
+
+            <div class="rs-row">
+
+              <div class="rs-field">
+                <label class="rs-label" for="{{ company_form.country.id_for_label }}">
+                  {{ company_form.country.label }}{% if company_form.country.field.required %} <span class="rs-req" aria-hidden="true">*</span>{% endif %}
+                </label>
+                <div class="rs-input-wrap">
+                  <i class="bi bi-globe rs-input-icon" aria-hidden="true"></i>
+                  {{ company_form.country }}
+                </div>
+                {% if company_form.country.help_text %}
+                  <div class="rs-help">{{ company_form.country.help_text }}</div>
+                {% endif %}
+                {% for e in company_form.country.errors %}
+                  <div class="rs-error">{{ e }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="rs-field">
+                <label class="rs-label" for="{{ company_form.currency.id_for_label }}">
+                  {{ company_form.currency.label }}{% if company_form.currency.field.required %} <span class="rs-req" aria-hidden="true">*</span>{% endif %}
+                </label>
+                <div class="rs-input-wrap">
+                  <i class="bi bi-currency-exchange rs-input-icon" aria-hidden="true"></i>
+                  {{ company_form.currency }}
+                </div>
+                {% if company_form.currency.help_text %}
+                  <div class="rs-help">{{ company_form.currency.help_text }}</div>
+                {% endif %}
+                {% for e in company_form.currency.errors %}
+                  <div class="rs-error">{{ e }}</div>
+                {% endfor %}
+              </div>
+
+            </div>
+
+            <div class="rs-row rs-row--full">
+
+              <div class="rs-field">
+                <label class="rs-label" for="{{ company_form.vat.id_for_label }}">
+                  {{ company_form.vat.label }}{% if company_form.vat.field.required %} <span class="rs-req" aria-hidden="true">*</span>{% endif %}
+                </label>
+                <div class="rs-input-wrap">
+                  <i class="bi bi-receipt rs-input-icon" aria-hidden="true"></i>
+                  {{ company_form.vat }}
+                </div>
+                {% if company_form.vat.help_text %}
+                  <div class="rs-help">{{ company_form.vat.help_text }}</div>
+                {% endif %}
+                {% for e in company_form.vat.errors %}
+                  <div class="rs-error">{{ e }}</div>
+                {% endfor %}
+              </div>
+
+            </div>
+          </div>
+
+          {# ── Contact ── #}
+          <div class="rs-section">
+            <span class="rs-section__title">Contact</span>
+
+            <div class="rs-row">
+
+              <div class="rs-field">
+                <label class="rs-label" for="{{ company_form.email.id_for_label }}">
+                  {{ company_form.email.label }}{% if company_form.email.field.required %} <span class="rs-req" aria-hidden="true">*</span>{% endif %}
+                </label>
+                <div class="rs-input-wrap">
+                  <i class="bi bi-envelope rs-input-icon" aria-hidden="true"></i>
+                  {{ company_form.email }}
+                </div>
+                {% if company_form.email.help_text %}
+                  <div class="rs-help">{{ company_form.email.help_text }}</div>
+                {% endif %}
+                {% for e in company_form.email.errors %}
+                  <div class="rs-error">{{ e }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="rs-field">
+                <label class="rs-label" for="{{ company_form.phone.id_for_label }}">
+                  {{ company_form.phone.label }}{% if company_form.phone.field.required %} <span class="rs-req" aria-hidden="true">*</span>{% endif %}
+                </label>
+                <div class="rs-input-wrap">
+                  <i class="bi bi-telephone rs-input-icon" aria-hidden="true"></i>
+                  {{ company_form.phone }}
+                </div>
+                {% if company_form.phone.help_text %}
+                  <div class="rs-help">{{ company_form.phone.help_text }}</div>
+                {% endif %}
+                {% for e in company_form.phone.errors %}
+                  <div class="rs-error">{{ e }}</div>
+                {% endfor %}
+              </div>
+
+            </div>
+          </div>
+
+          {# ── Address ── #}
+          <div class="rs-section">
+            <span class="rs-section__title">Address</span>
+
+            <div class="rs-row">
+
+              <div class="rs-field">
+                <label class="rs-label" for="{{ company_form.street.id_for_label }}">
+                  {{ company_form.street.label }}{% if company_form.street.field.required %} <span class="rs-req" aria-hidden="true">*</span>{% endif %}
+                </label>
+                <div class="rs-input-wrap">
+                  <i class="bi bi-geo-alt rs-input-icon" aria-hidden="true"></i>
+                  {{ company_form.street }}
+                </div>
+                {% if company_form.street.help_text %}
+                  <div class="rs-help">{{ company_form.street.help_text }}</div>
+                {% endif %}
+                {% for e in company_form.street.errors %}
+                  <div class="rs-error">{{ e }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="rs-field">
+                <label class="rs-label" for="{{ company_form.city.id_for_label }}">
+                  {{ company_form.city.label }}{% if company_form.city.field.required %} <span class="rs-req" aria-hidden="true">*</span>{% endif %}
+                </label>
+                <div class="rs-input-wrap">
+                  <i class="bi bi-pin-map rs-input-icon" aria-hidden="true"></i>
+                  {{ company_form.city }}
+                </div>
+                {% if company_form.city.help_text %}
+                  <div class="rs-help">{{ company_form.city.help_text }}</div>
+                {% endif %}
+                {% for e in company_form.city.errors %}
+                  <div class="rs-error">{{ e }}</div>
+                {% endfor %}
+              </div>
+
+            </div>
+          </div>
+
+          {# ── Accounting ── #}
+          <div class="rs-section">
+            <span class="rs-section__title">Accounting</span>
+
+            <div class="rs-row">
+
+              <div class="rs-field">
+                <label class="rs-label" for="{{ company_form.fiscal_year_start_month.id_for_label }}">
+                  {{ company_form.fiscal_year_start_month.label }}{% if company_form.fiscal_year_start_month.field.required %} <span class="rs-req" aria-hidden="true">*</span>{% endif %}
+                </label>
+                <div class="rs-input-wrap">
+                  <i class="bi bi-calendar-month rs-input-icon" aria-hidden="true"></i>
+                  {{ company_form.fiscal_year_start_month }}
+                </div>
+                {% if company_form.fiscal_year_start_month.help_text %}
+                  <div class="rs-help">{{ company_form.fiscal_year_start_month.help_text }}</div>
+                {% endif %}
+                {% for e in company_form.fiscal_year_start_month.errors %}
+                  <div class="rs-error">{{ e }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="rs-field">
+                <label class="rs-label" for="{{ company_form.fiscal_year_start_day.id_for_label }}">
+                  {{ company_form.fiscal_year_start_day.label }}{% if company_form.fiscal_year_start_day.field.required %} <span class="rs-req" aria-hidden="true">*</span>{% endif %}
+                </label>
+                <div class="rs-input-wrap">
+                  <i class="bi bi-calendar-day rs-input-icon" aria-hidden="true"></i>
+                  {{ company_form.fiscal_year_start_day }}
+                </div>
+                {% if company_form.fiscal_year_start_day.help_text %}
+                  <div class="rs-help">{{ company_form.fiscal_year_start_day.help_text }}</div>
+                {% endif %}
+                {% for e in company_form.fiscal_year_start_day.errors %}
+                  <div class="rs-error">{{ e }}</div>
+                {% endfor %}
+              </div>
+
+            </div>
+
+            <div class="rs-row">
+
+              <div class="rs-field">
+                <label class="rs-label" for="{{ company_form.lock_date.id_for_label }}">
+                  {{ company_form.lock_date.label }}{% if company_form.lock_date.field.required %} <span class="rs-req" aria-hidden="true">*</span>{% endif %}
+                </label>
+                <div class="rs-input-wrap">
+                  <i class="bi bi-lock rs-input-icon" aria-hidden="true"></i>
+                  {{ company_form.lock_date }}
+                </div>
+                {% if company_form.lock_date.help_text %}
+                  <div class="rs-help">{{ company_form.lock_date.help_text }}</div>
+                {% endif %}
+                {% for e in company_form.lock_date.errors %}
+                  <div class="rs-error">{{ e }}</div>
+                {% endfor %}
+              </div>
+
+              <div class="rs-field">
+                <label class="rs-label" for="{{ company_form.tax_lock_date.id_for_label }}">
+                  {{ company_form.tax_lock_date.label }}{% if company_form.tax_lock_date.field.required %} <span class="rs-req" aria-hidden="true">*</span>{% endif %}
+                </label>
+                <div class="rs-input-wrap">
+                  <i class="bi bi-shield-lock rs-input-icon" aria-hidden="true"></i>
+                  {{ company_form.tax_lock_date }}
+                </div>
+                {% if company_form.tax_lock_date.help_text %}
+                  <div class="rs-help">{{ company_form.tax_lock_date.help_text }}</div>
+                {% endif %}
+                {% for e in company_form.tax_lock_date.errors %}
+                  <div class="rs-error">{{ e }}</div>
+                {% endfor %}
+              </div>
+
+            </div>
+
+          </div>
+
+          <button type="submit" class="rs-submit">
+            <i class="bi bi-check-circle"></i> Create company
+          </button>
+
+        </div>
+      </form>
+
+      <div class="rs-foot">
+        <span>Signed in as {{ request.user.email }}</span>
+        <a href="{% url 'users:logout' %}">Sign out</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  window.addEventListener('load', function () {
+    if (!window.jQuery || !jQuery.fn.select2) return;
+    jQuery('.rs-body select').each(function () {
+      var $s = jQuery(this);
+      $s.select2({
+        width: '100%',
+        placeholder: $s.find('option[value=""]').text() || undefined,
+        allowClear: !$s.prop('required') && $s.find('option[value=""]').length > 0,
+        minimumResultsForSearch: 10,
+        dropdownCssClass: 'rs-select2-dropdown'
+      });
+    });
+  });
+</script>
+{% endblock %}

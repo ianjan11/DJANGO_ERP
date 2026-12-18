@@ -168,6 +168,9 @@ def _refresh_entry(entry, kind):
 
 def apply_clearing(alloc, invoice_line, kind, user):
     """Call AFTER bulk_create so invoice_line has a pk."""
+
+    print(user)
+
     pooled = alloc.get(f"{kind}_allocations") or []
     for ea in pooled:
         entry, applied = ea["entry"], round2(ea["amount"])

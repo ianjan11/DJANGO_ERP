@@ -22,7 +22,27 @@
           Physical Inventory
         </h5>
 
+           {% if product %}
+                {% include "core/bread_crumbs.html" %}
+          {% endif %}
+
+
+
         <div class="doc-toolbar__actions">
+
+             {# Relocate #}
+          <button type="button"
+                  class="btn btn-secondary btn-sm"
+                  data-bs-toggle="modal"
+                  data-bs-target="#RelocateModal">
+
+            <i class="bi bi-arrows-move me-1"></i>
+            Relocate
+          </button>
+
+
+            <span class="doc-toolbar__sep"></span>
+
 
           {# Search #}
           <div class="doc-search">
@@ -96,12 +116,10 @@
 
               </div>
 
-              <div class="doc-filter__foot">
-
-                <button type="button" class="doc-filter__reset">
-                  Clear all
+               <div class="doc-filter__foot">
+                <button type="button" class="doc-filter__reset toolbar-clear-btn">
+                  <i class="ti ti-x"></i> Clear filters
                 </button>
-
               </div>
 
             </div>
@@ -109,16 +127,7 @@
           </details>
 
 
-          {# Relocate #}
-          <button type="button"
-                  class="btn btn-secondary btn-sm"
-                  data-bs-toggle="modal"
-                  data-bs-target="#RelocateModal">
 
-            <i class="bi bi-arrows-move me-1"></i>
-            Relocate
-
-          </button>
 
         </div>
 
@@ -297,7 +306,7 @@
               <td class="col-center">
 
                 <button type="button"
-                        class="btn btn-secondary btn-sm"
+                        class="btn btn-secondary btn-sm js-loading-button"
                         hx-post="{% url 'inventory:stock_adjustment' quant.id %}"
                         hx-target="#inventory-display"
                         hx-vals='js:{

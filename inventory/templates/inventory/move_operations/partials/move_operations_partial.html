@@ -1,61 +1,67 @@
+
 {% load humanize %}
+{% load querystring %}
 
 <div class="main-wrapper">
-  <div class="inv-card">
+<div class="mb-3">
+           {% include "core/bread_crumbs.html" %}
 
-    {# ── Table Wrap ── #}
-    <div class="table-wrap">
-    
-      <div class="table-toolbar">
-        <h5 class="table-toolbar-title">
+</div>
+
+  <div class="doc-card">
+
+    {# ── TOOLBAR ────────────────────────────────────── #}
+    <form data-toolbar
+          id="move-operations-filters"
+          class="doc-form"
+          hx-get="{% url 'inventory:stock_move_operations' picking.id %}"
+          hx-trigger="input changed delay:500ms from:.toolbar-search,
+                      filters:changed"
+          hx-target="#inventory-display"
+          hx-replace-url="true">
+
+      <div class="doc-toolbar">
+
+        <h5 class="doc-toolbar__title">
           Stock Operations
-          <span class="badge badge--count">
-            {{ lines.paginator.count }} Operation{{ lines.paginator.count|pluralize }}
-          </span>
         </h5>
 
-           <div>
-        <a href="{{ back_url }}"
-           class="btn btn-link btn-sm"
-           hx-get="{{back_url}}"
-           hx-target="#inventory-display"
-           hx-push-url="true"
-        >
-          <i class="bi bi-arrow-left"></i> {{back_label}}
-        </a>
- </div>
+        <div class="doc-toolbar__actions">
+
+            <span class="doc-toolbar__sep"></span>
 
 
-        <form data-toolbar
-              class="toolbar"
-              id="move-operations-filters"
-              hx-get="{% url 'inventory:stock_move_operations' picking.id %}"
-              hx-trigger="input changed delay:400ms from:.toolbar-search,
-                          filters:changed"
-              hx-target="#inventory-display"
-              hx-replace-url="true">
+          <div class="doc-search">
+            <i class="ti ti-search doc-search__icon"></i>
 
-          {# ── Search Input ── #}
-          <div class="toolbar-search-wrap">
-            <i class="ti ti-search toolbar-search-icon"></i>
             <input type="text"
-                   class="toolbar-search"
+                   class="doc-search__input toolbar-search"
                    name="search_lines"
                    placeholder="Search location, lot..."
-                   value="{{ request.GET.search_lines|default:'' }}">
-            <button type="button" class="toolbar-search-clear" aria-label="Clear search">
+                   value="{{ request.GET.search_lines|default:'' }}"
+                   autocomplete="off">
+
+            <button type="button"
+                    class="toolbar-search-clear"
+                    aria-label="Clear search">
               <i class="ti ti-x"></i>
             </button>
           </div>
 
           <button type="button" class="toolbar-clear-btn">
-            <i class="ti ti-x toolbar-clear-icon" aria-hidden="true"></i> Clear
+            <i class="ti ti-x toolbar-clear-icon" aria-hidden="true"></i>
+            Clear
           </button>
 
-        </form>
+        </div>
       </div>
+    </form>
 
-      <table class="data-table">
+    {# ── DATA TABLE ─────────────────────────────────── #}
+    <div class="doc-scroll">
+
+      <table class="doc-table">
+
         <thead>
           <tr>
             <th style="width:200px">Product</th>
@@ -66,126 +72,177 @@
             <th style="width:110px" class="col-center">UoM</th>
           </tr>
         </thead>
-        <tbody>
+
+        <tbody id="table-body">
+
           {% for line in lines %}
-          <tr>
-            <td class="td-primary">{{ line.product.name }}</td>
-            <td>
-              <span class="badge badge--secondary">
-                <i class="bi bi-geo-alt me-1"></i>{{ line.source_location }}
-              </span>
-            </td>
-            <td>
-              <span class="badge badge--info">
-                <i class="bi bi-geo-alt-fill me-1"></i>{{ line.dest_location }}
-              </span>
-            </td>
-            <td>
-              {% if line.lot %}
-                <span class="td-mono">{{ line.lot.name }}</span>
-              {% else %}
-                <span class="td-dash">—</span>
-              {% endif %}
-            </td>
-            <td class="col-right">
-              <span class="td-amount">{{ line.quantity|floatformat:2|intcomma }}</span>
-            </td>
-            <td class="col-center">
-              <span class="badge badge--draft">{{ line.product_uom.name|default:"Pcs" }}</span>
-            </td>
-          </tr>
+            <tr>
+
+              <td class="td-primary">
+                {{ line.product.name }}
+              </td>
+
+              <td>
+                  <span class="badge badge--pending">
+                  <i class="bi bi-geo-alt me-1"></i>
+                  {{ line.source_location }}
+                </span>
+              </td>
+
+              <td>
+                  <span class="badge badge--completed">
+                  <i class="bi bi-geo-alt-fill me-1"></i>
+                  {{ line.dest_location }}
+                </span>
+              </td>
+
+              <td>
+                {% if line.lot %}
+                  <span class="td-mono">{{ line.lot.name }}</span>
+                {% else %}
+                  <span class="td-dash">—</span>
+                {% endif %}
+              </td>
+
+              <td class="col-right">
+                <span class="td-amount">
+                  {{ line.quantity|floatformat:2|intcomma }}
+                </span>
+              </td>
+
+              <td class="col-center">
+                <span class="badge badge--draft">
+                  {{ line.product_uom.name|default:"Pcs" }}
+                </span>
+              </td>
+
+            </tr>
+
           {% empty %}
-          <tr>
-            <td colspan="6" class="table-empty">
-              <div class="table-empty-icon"><i class="bi bi-boxes"></i></div>
-              <div class="table-empty-title">No operational lines found</div>
-              <div class="table-empty-desc">There are no move operations or bin allocations matching your current search criteria.</div>
-            </td>
-          </tr>
+            <tr>
+              <td colspan="6" class="doc-table__empty">
+                <div class="table-empty-icon">
+                  <i class="bi bi-boxes"></i>
+                </div>
+
+                <div class="table-empty-title">
+                  No Operational Lines Found
+                </div>
+
+                <div class="table-empty-desc">
+                  There are no move operations or bin allocations
+                  matching your current search criteria.
+                </div>
+              </td>
+            </tr>
           {% endfor %}
+
         </tbody>
       </table>
+    </div>
 
-      {# ── Pagination ── #}
-      {% if lines.paginator.num_pages > 1 %}
-      <div class="table-footer">
-        <small class="table-footer-count">
+    {# ── FOOTER / PAGINATION ────────────────────────── #}
+    <div class="doc-footer">
+
+      <small class="doc-footer__count">
+        {% if lines.paginator.count %}
           Showing {{ lines.start_index }}–{{ lines.end_index }}
-          of {{ lines.paginator.count }} operation{{ lines.paginator.count|pluralize }}
-        </small>
+          of {{ lines.paginator.count }}
+          operation{{ lines.paginator.count|pluralize }}
+        {% else %}
+          Showing 0 operations
+        {% endif %}
+      </small>
 
-        <div class="table-pagination" hx-include="#move-operations-filters">
+      {% if lines.paginator.num_pages > 1 %}
+        <div class="doc-pager">
 
+          {# First Page #}
           {% if lines.has_previous %}
-            <a class="page-btn page-btn--arrow"
-               hx-get="?page=1"
+            <a class="doc-pager__btn"
+               hx-get="{% replace_query page=1 %}"
                hx-target="#inventory-display"
                hx-swap="innerHTML"
-               hx-push-url="true">
+               hx-push-url="true"
+               hx-include="#move-operations-filters">
               <i class="bi bi-chevron-double-left"></i>
             </a>
           {% else %}
-            <span class="page-btn page-btn--arrow" aria-disabled="true">
+            <span class="doc-pager__btn disabled">
               <i class="bi bi-chevron-double-left"></i>
             </span>
           {% endif %}
 
+          {# Previous Page #}
           {% if lines.has_previous %}
-            <a class="page-btn page-btn--arrow"
-               hx-get="?page={{ lines.previous_page_number }}"
+            <a class="doc-pager__btn"
+               hx-get="{% replace_query page=lines.previous_page_number %}"
                hx-target="#inventory-display"
                hx-swap="innerHTML"
-               hx-push-url="true">
+               hx-push-url="true"
+               hx-include="#move-operations-filters">
               <i class="bi bi-chevron-left"></i>
             </a>
           {% else %}
-            <span class="page-btn page-btn--arrow" aria-disabled="true">
+            <span class="doc-pager__btn disabled">
               <i class="bi bi-chevron-left"></i>
             </span>
           {% endif %}
 
+          {# Page Numbers #}
           {% for num in lines.paginator.page_range %}
+
             {% if lines.number == num %}
-              <span class="page-btn active">{{ num }}</span>
+              <span class="doc-pager__btn is-active">
+                {{ num }}
+              </span>
+
             {% elif num > lines.number|add:'-3' and num < lines.number|add:'3' %}
-              <a class="page-btn"
-                 hx-get="?page={{ num }}"
+              <a class="doc-pager__btn"
+                 hx-get="{% replace_query page=num %}"
                  hx-target="#inventory-display"
                  hx-swap="innerHTML"
-                 hx-push-url="true">{{ num }}</a>
+                 hx-push-url="true"
+                 hx-include="#move-operations-filters">
+                {{ num }}
+              </a>
             {% endif %}
+
           {% endfor %}
 
+          {# Next Page #}
           {% if lines.has_next %}
-            <a class="page-btn page-btn--arrow"
-               hx-get="?page={{ lines.next_page_number }}"
+            <a class="doc-pager__btn"
+               hx-get="{% replace_query page=lines.next_page_number %}"
                hx-target="#inventory-display"
                hx-swap="innerHTML"
-               hx-push-url="true">
+               hx-push-url="true"
+               hx-include="#move-operations-filters">
               <i class="bi bi-chevron-right"></i>
             </a>
           {% else %}
-            <span class="page-btn page-btn--arrow" aria-disabled="true">
+            <span class="doc-pager__btn disabled">
               <i class="bi bi-chevron-right"></i>
             </span>
           {% endif %}
 
+          {# Last Page #}
           {% if lines.has_next %}
-            <a class="page-btn page-btn--arrow"
-               hx-get="?page={{ lines.paginator.num_pages }}"
+            <a class="doc-pager__btn"
+               hx-get="{% replace_query page=lines.paginator.num_pages %}"
                hx-target="#inventory-display"
                hx-swap="innerHTML"
-               hx-push-url="true">
+               hx-push-url="true"
+               hx-include="#move-operations-filters">
               <i class="bi bi-chevron-double-right"></i>
             </a>
           {% else %}
-            <span class="page-btn page-btn--arrow" aria-disabled="true">
+            <span class="doc-pager__btn disabled">
               <i class="bi bi-chevron-double-right"></i>
             </span>
           {% endif %}
 
         </div>
-      </div>
       {% endif %}
 
     </div>

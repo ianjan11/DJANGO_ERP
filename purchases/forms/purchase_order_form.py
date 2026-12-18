@@ -161,11 +161,9 @@ class PurchaseLineForm(forms.ModelForm):
                 self.fields[name].required = False
 
         # 1. Scope accounts and taxes by document type
-        account_qs = Account.objects.filter(account_type__internal_group='EXPENSE')
         tax_qs = Tax.objects.filter(type_tax_use='PURCHASE')
 
         # 2. Company boundary
-        account_qs = account_qs.filter(company=company)
         tax_qs = tax_qs.filter(company=company)
         partner_qs = Partner.objects.filter(is_active=True, company=company)
         product_qs = Product.objects.filter(company=company)
@@ -183,12 +181,7 @@ class PurchaseLineForm(forms.ModelForm):
                     return [r for r in (raw if isinstance(raw, list) else [raw]) if r]
             return []
 
-        # Preserve Accounts
-        account_ids = _get_posted_ids('account')
-        if instance and instance.pk and getattr(instance, 'account_id', None):
-            account_ids.append(instance.account_id)
-        if account_ids:
-            account_qs |= Account.objects.filter(pk__in=account_ids)
+
 
         # Preserve Taxes
         tax_ids = _get_posted_ids('taxes')
@@ -213,7 +206,6 @@ class PurchaseLineForm(forms.ModelForm):
 
         # 4. Apply
         scoped = {
-            'account': account_qs,
             'taxes': tax_qs,
             'partner': partner_qs,
             'product': product_qs,

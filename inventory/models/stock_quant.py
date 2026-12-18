@@ -81,10 +81,6 @@ class StockQuant(models.Model):
             quant.save(update_fields=['reserved_quantity'])
 
 
-
-
-
-
 class StockQuantPackage(models.Model):
     """A physical container instance: one specific bag, carton or pallet (Odoo: stock.quant.package).
 

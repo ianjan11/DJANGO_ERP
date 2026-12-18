@@ -1,9 +1,17 @@
- <div>
-        <a href="{{ back_url }}"
-           class="btn btn-link btn-sm"
-           hx-get="{{back_url}}?module={{ module }}"
-           hx-target="closest .module-display"
-           hx-push-url="true">
-          <i class="bi bi-arrow-left"></i> {{back_label}}
-        </a>
- </div>
+{# core/bread_crumbs.html — needs: back_url, back_label (optional), module, current_label (optional) #}
+<nav class="detail-crumbs" aria-label="Breadcrumb">
+  <a href="{{ back_url }}"
+     class="detail-crumbs__back"
+     title="{% if back_label %}{{ back_label }}{% else %}Back{% endif %}"
+     aria-label="{% if back_label %}Back to {{ back_label }}{% else %}Back{% endif %}"
+     hx-get="{{ back_url }}?module={{ module }}"
+     hx-target="closest .module-display"
+     hx-push-url="true">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i>
+    {% if back_label %}<span>{{ back_label }}</span>{% endif %}
+  </a>
+  {% if current_label %}
+    <i class="bi bi-chevron-right detail-crumbs__sep" aria-hidden="true"></i>
+    <span class="detail-crumbs__current" aria-current="page">{{ current_label }}</span>
+  {% endif %}
+</nav>

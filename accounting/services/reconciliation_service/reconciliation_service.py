@@ -9,6 +9,9 @@ from accounting.models import (
     PartialReconcile,
 )
 
+from django.apps import apps
+from accounting.models import AccountMove
+
 from accounting.services.reconciliation_service.get_open_reconciliation_lines import (
     get_open_reconciliation_lines,
     _remaining_balance_queryset,
@@ -1039,137 +1042,109 @@ class ReconciliationService:
 
         return "partial"
 
+
+
+    # ==================================================================
+    # PAYMENT TOTALS (control lines only)
+    # ==================================================================
+
+    def _payment_control_lines(self, move):
+        """
+        Lines whose reconciliation represents *payment* of the move.
+
+        Invoices/credit notes: only the receivable/payable control line.
+        GDNI/GRNI (stock clearing) lines are reconcilable too, but matching
+        them against delivery/receipt entries is NOT a payment.
+
+        Payment/other moves: all reconcilable lines (their outstanding
+        AR/AP line is the one that gets matched against invoices).
+        """
+        lines = AccountMoveLine.objects.filter(
+            move=move,
+            account__allow_reconciliation=True,
+        )
+
+        control = lines.filter(line_type=AccountMoveLine.LineType.RECEIVABLE)
+        if control.exists():
+            return list(control)
+
+        if move.is_invoice:
+            # An invoice without a control line has nothing that can be
+            # "paid". Never fall back to clearing lines.
+            return []
+
+        return list(lines)
+
+
+    def _payment_totals(self, move):
+        """
+        Returns (total, matched) for the move's control lines,
+        or None when the move has no payable/receivable line.
+        """
+        lines = self._payment_control_lines(move)
+        if not lines:
+            return None
+
+        line_ids = [line.id for line in lines]
+
+        total = sum(
+            (line.debit if line.debit > 0 else line.credit for line in lines),
+            Decimal("0"),
+        )
+
+        matched = (
+            PartialReconcile.objects
+            .filter(
+                Q(debit_line_id__in=line_ids)
+                | Q(credit_line_id__in=line_ids)
+            )
+            .aggregate(total=Sum("amount"))["total"]
+            or Decimal("0")
+        )
+
+        return total, matched
+
     # ==================================================================
     # SYNC MOVE STATE
     # ==================================================================
 
-    def _sync_move_state(
-        self,
-        move,
-        reconcile_date,
-    ):
+    def _sync_move_state(self, move, reconcile_date):
         """
-        Synchronize AccountMove reconciliation/payment state.
-
-        Derived from PartialReconcile records.
-
-        NOTE:
-        Move.amount_total represents the amount whose
-        reconciliation should drive the move's residual.
-
-        If payment AccountMoves use a different residual model, payment
-        synchronization should be separated into its own domain-specific
-        method.
+        Synchronize payment/reconciliation state from PartialReconcile rows
+        on the move's control (AR/AP) lines only.
         """
+        totals = self._payment_totals(move)
 
-        total_matched = (
-            PartialReconcile.objects
-            .filter(
-                Q(debit_line__move=move)
-                | Q(credit_line__move=move)
-            )
-            .aggregate(
-                total=Sum("amount")
-            )
-            ["total"]
-            or Decimal("0")
-        )
+        if totals is None:
+            # Nothing payable on this move (e.g. a stock-only entry, or an
+            # invoice with no AR/AP line). Reconciling its clearing lines
+            # must not touch payment state.
+            return
 
-        amount_total = (
-            move.amount_total
-            or Decimal("0")
-        )
+        amount_total, total_matched = totals
 
-        amount_residual = max(
-            Decimal("0"),
-            amount_total - total_matched,
-        )
+        amount_residual = max(Decimal("0"), amount_total - total_matched)
 
-        payment_state = (
-            self._compute_payment_state(
-                amount_residual,
-                amount_total,
-            )
-        )
+        payment_state = self._compute_payment_state(amount_residual, amount_total)
+        reconciled = payment_state == "paid"
 
-        reconciled = (
-            amount_residual
-            <= Decimal("0.00")
-        )
+        move.amount_residual = amount_residual
+        move.paid_amount = amount_total - amount_residual
+        move.payment_state = payment_state
+        move.reconciled = reconciled
+        move.reconciliation_date = reconcile_date if reconciled else None
 
-        move.amount_residual = (
-            amount_residual
-        )
-
-        move.payment_state = (
-            payment_state
-        )
-
-        move.reconciled = (
-            reconciled
-        )
-
-        move.reconciliation_date = (
-            reconcile_date
-            if reconciled
-            else None
-        )
-
-        move.save(
-            update_fields=[
-                "amount_residual",
-                "payment_state",
-                "reconciled",
-                "reconciliation_date",
-            ]
-        )
+        move.save(update_fields=[
+            "amount_residual",
+            "paid_amount",
+            "payment_state",
+            "reconciled",
+            "reconciliation_date",
+        ])
 
         move.sync_origin_reconciliation_state(payment_state, amount_residual)
 
-        # --------------------------------------------------------------
-        # SALES INVOICE
-        # --------------------------------------------------------------
-
-        if hasattr(move, "sales_invoice"):
-
-            invoice = move.sales_invoice
-
-            invoice.payment_state = (
-                payment_state
-            )
-
-            invoice.amount_residual = (
-                amount_residual
-            )
-
-            invoice.save(
-                update_fields=[
-                    "payment_state",
-                    "amount_residual",
-                ]
-            )
-
-        # --------------------------------------------------------------
-        # SALES INVOICE
-        # --------------------------------------------------------------
-
-        if hasattr(move, "sales_invoice"):
-            invoice = move.sales_invoice
-
-            invoice.payment_state = (
-                    payment_state
-                )
-
-            invoice.amount_residual = (
-                    amount_residual
-                )
-
-            invoice.save(
-                    update_fields=[
-                        "payment_state",
-                        "amount_residual",
-                    ]
-                )
+        self._sync_origin_order_state(move)
 
     # ==================================================================
     # EXECUTE
@@ -1478,8 +1453,6 @@ class ReconciliationService:
         return self.build_result()
 
 
-
-
     def unreconcile(self, line_ids, reconcile_date=None):
         ids = {int(i) for i in line_ids}
         with transaction.atomic():
@@ -1507,3 +1480,60 @@ class ReconciliationService:
             for move in moves.values():
                 self._sync_move_state(move, reconcile_date or timezone.now().date())
             return len(partials)
+
+
+    # origin_type -> (app_label, model_name, invoice move_type)
+    ORDER_ORIGINS = {
+        "sales_order": ("sales", "SalesOrder", AccountMove.MoveType.OUT_INVOICE),
+        "purchase_order": ("purchases", "PurchaseOrder", AccountMove.MoveType.IN_INVOICE),
+    }
+
+    def _sync_origin_order_state(self, move):
+        """
+        Roll payment state up to the sales/purchase order that originated
+        this move, using ALL of that order's posted invoices/bills.
+        """
+        config = self.ORDER_ORIGINS.get(move.origin_type)
+        if not config or not move.origin_id:
+            return
+
+        app_label, model_name, invoice_type = config
+        order = (
+            apps.get_model(app_label, model_name)
+            .objects.filter(pk=move.origin_id, company=self.company)
+            .first()
+        )
+        if order is None:
+            return
+
+        # Control (AR/AP) lines of every posted invoice for this order.
+        control_lines = AccountMoveLine.objects.filter(
+            move__origin_type=move.origin_type,
+            move__origin_id=move.origin_id,
+            move__move_type=invoice_type,
+            move__state=AccountMove.State.POSTED,
+            move__company=self.company,
+            account__allow_reconciliation=True,
+            line_type=AccountMoveLine.LineType.RECEIVABLE,
+        )
+
+        line_ids = list(control_lines.values_list("id", flat=True))
+        if not line_ids:
+            return
+
+        sums = control_lines.aggregate(d=Sum("debit"), c=Sum("credit"))
+        total = (sums["d"] or Decimal("0")) + (sums["c"] or Decimal("0"))
+
+        matched = (
+            PartialReconcile.objects
+            .filter(Q(debit_line_id__in=line_ids) | Q(credit_line_id__in=line_ids))
+            .aggregate(total=Sum("amount"))["total"]
+            or Decimal("0")
+        )
+
+        residual = max(Decimal("0"), total - matched)
+        new_state = self._compute_payment_state(residual, total)
+
+        if order.payment_state != new_state:
+            order.payment_state = new_state
+            order.save(update_fields=["payment_state"])

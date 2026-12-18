@@ -11,7 +11,7 @@
       id="journal-filters"
       class="doc-form"
       hx-get="{% url 'accounting:journal_entries' %}"
-      hx-trigger="input changed delay:500ms from:.toolbar-search, change from:.toolbar-select, filters:changed"
+      hx-trigger="input changed delay:500ms from:.toolbar-search, change from:.toolbar-select, filters:changed, change from:.date-select-input"
       hx-target="#accounting-display"
       hx-replace-url="true"
     >
@@ -101,8 +101,8 @@
                     </option>
 
                     <option
-                      value="cancel"
-                      {% if move_status == "cancel" %}selected{% endif %}
+                      value="cancelled"
+                      {% if move_status == "cancelled" %}selected{% endif %}
                     >
                       Cancelled
                     </option>
@@ -113,10 +113,11 @@
               </div>
 
               <div class="doc-filter__foot">
-                <button type="button" class="doc-filter__reset">
-                  Clear all
+                <button type="button" class="doc-filter__reset toolbar-clear-btn">
+                  <i class="ti ti-x"></i> Clear filters
                 </button>
               </div>
+
 
             </div>
           </details>
@@ -124,7 +125,7 @@
           {# NEW JOURNAL ENTRY #}
           <button
             type="button"
-            class="btn btn-primary btn-sm"
+            class="btn btn-primary btn-sm js-loading-button"
             hx-post="{% url 'accounting:create_journal' %}"
             hx-target="#accounting-display"
             hx-push-url="true"
@@ -133,6 +134,7 @@
           </button>
 
         </div>
+
       </div>
     </form>
 
@@ -233,7 +235,7 @@
                   Posted
                 </span>
 
-              {% elif move.state == "cancel" or move.status == "cancel" %}
+              {% elif move.state == "cancelled" or move.status == "cancelled" %}
 
                 <span class="badge badge--cancelled">
                   <i class="bi bi-x-circle-fill"></i>

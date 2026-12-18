@@ -5,7 +5,7 @@ from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -14,15 +14,17 @@ from accounting.forms.company_currency_form import (
     CompanyCurrencyFormSet,
 )
 from accounting.forms.exchange_rate_form import ExchangeRateForm
-from core.models import Currency, ExchangeRate
+from accounting.utils.permissions import (
+    _accounting_permissions,
+    require_accounting_permission,
+)
+from core.models import ExchangeRate
 from core.models.currency import CompanyCurrency
 from core.services.exchange_rate_service import ExchangeRateService
 from core.utils import htmx_error, htmx_success
 from core.utils.module import _render
 
-logger = logging.getLogger("sales.invoice")
-
-
+logger = logging.getLogger("accounting.currency")
 MODULE = "accounting"
 
 
@@ -36,7 +38,10 @@ def _build_context(request):
         .order_by("currency__code")
     )
 
-    search_currency = request.GET.get("search_currency")
+    search_currency = request.GET.get(
+        "search_currency",
+        "",
+    ).strip()
 
     if search_currency:
         company_currencies = company_currencies.filter(
@@ -46,8 +51,9 @@ def _build_context(request):
 
     paginator = Paginator(company_currencies, 10)
 
-    page = request.GET.get("page")
-    page_obj = paginator.get_page(page)
+    page_obj = paginator.get_page(
+        request.GET.get("page", 1)
+    )
 
     today = timezone.localdate()
 
@@ -76,11 +82,25 @@ def _build_context(request):
     return {
         "currencies": page_obj,
         "formset": formset,
+        "permissions": _accounting_permissions(request),
     }
-
 
 @login_required
 def currency_view(request):
+
+    company = getattr(request, "company", None)
+
+    if not company:
+        return htmx_error(
+            request,
+        " No company selected",
+        )
+
+    require_accounting_permission(
+        request,
+        "core.view_companycurrency",
+    )
+
     context = _build_context(request)
 
     template = (
@@ -89,14 +109,29 @@ def currency_view(request):
         else "accounting/configurations/currency/currencies_list.html"
     )
 
-    return _render(request, template, context, default_module=MODULE)
-
-
+    return _render(
+        request,
+        template,
+        context,
+        default_module=MODULE,
+    )
 
 @login_required
 @require_POST
 def save_rate_view(request, currency_id):
-    company = request.company
+
+    company = getattr(request, "company", None)
+
+    if not company:
+        return htmx_error(
+            request,
+            "User has no company assigned.",
+        )
+
+    require_accounting_permission(
+        request,
+        "core.change_companycurrency",
+    )
 
     company_currency = get_object_or_404(
         CompanyCurrency.objects.select_related("currency"),
@@ -166,13 +201,28 @@ def save_rate_view(request, currency_id):
         },
     )
 
-
 @login_required
 @require_POST
 def sync_rate_view(request):
+
+    company = getattr(request, "company", None)
+
+    if not company:
+        return htmx_error(
+            request,
+            "User has no company assigned.",
+        )
+
+    require_accounting_permission(
+        request,
+        "core.change_companycurrency",
+    )
+
+
+
     try:
         service = ExchangeRateService(
-            company=request.company,
+            company=company,
         )
 
         service.run()
@@ -203,11 +253,22 @@ def sync_rate_view(request):
         },
     )
 
-
 @login_required
 @require_POST
 def toggle_currency_view(request, currency_id):
-    company = request.company
+
+    company = getattr(request, "company", None)
+
+    if not company:
+        return htmx_error(
+            request,
+            "User has no company assigned.",
+        )
+
+    require_accounting_permission(
+        request,
+        "core.change_companycurrency",
+    )
 
     company_currency = get_object_or_404(
         CompanyCurrency,
@@ -243,11 +304,25 @@ def toggle_currency_view(request, currency_id):
 
 @login_required
 def get_empty_currency_row(request):
+
+    company = getattr(request, "company", None)
+
+    if not company:
+        return htmx_error(
+            request,
+            "User has no company assigned.",
+        )
+
+    require_accounting_permission(
+        request,
+        "core.change_companycurrency",
+    )
+
     index = request.GET.get("index", 0)
 
     form = CompanyCurrencyForm(
         prefix=f"form-{index}",
-        company=request.company,
+        company=company,
     )
 
     return _render(
@@ -257,6 +332,7 @@ def get_empty_currency_row(request):
             "form": form,
             "form_idx": index,
         },
+        default_module=MODULE,
     )
 
 
@@ -264,8 +340,18 @@ def get_empty_currency_row(request):
 @require_POST
 def add_currency_view(request):
 
-    company = request.company
+    company = getattr(request, "company", None)
 
+    if not company:
+        return htmx_error(
+            request,
+            "User has no company assigned.",
+        )
+
+    require_accounting_permission(
+        request,
+        "core.change_companycurrency",
+    )
     prefix = request.POST.get("form_prefix")
 
     if not prefix:
@@ -332,5 +418,3 @@ def add_currency_view(request):
             }
         },
     )
-
-

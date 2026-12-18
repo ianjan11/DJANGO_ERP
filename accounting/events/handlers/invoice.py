@@ -1,5 +1,4 @@
-from returns.models import Return
-from accounting.models import Invoice
+from accounting.models import AccountMove
 from sales.events.loggs.invoice_logger import logger
 
 
@@ -15,7 +14,7 @@ def handle_invoice_created(event):
                 "reason": "missing_invoice_id"
             }
 
-        invoice = Invoice.objects.get(id=invoice_id)
+        invoice = AccountMove.objects.get(id=invoice_id)
 
         logger.info(f"Invoice created handled: {invoice.id}")
 
@@ -24,7 +23,7 @@ def handle_invoice_created(event):
             "invoice_id": invoice.id
         }
 
-    except Invoice.DoesNotExist:
+    except AccountMove.DoesNotExist:
         logger.error(f"Invoice {invoice_id} not found during event handling")
 
         return {
@@ -81,9 +80,7 @@ def handle_invoice_cancelled(event):
         invoice_id = payload.get("invoice_id")
         amount = payload.get("amount")
 
-
         logger.info("Reversal move created for invoice %s", invoice_id)
-
     except Exception as e:
         logger.exception("Failed to create reversal move for invoice %s: %s", invoice_id, e)
 

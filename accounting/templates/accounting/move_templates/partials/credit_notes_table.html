@@ -1,15 +1,11 @@
 {% load group_tags %}
 {% load humanize %}
 
-<div class="inv-card">
-
-{# ── TABLE ────────────────────────────────────── #}
 
 
-<div class="table-wrap">
 
-
-    <table class="data-table">
+  <div class="doc-scroll">
+            <table class="lines-table">
         <thead>
             <tr>
                 <th>Invoice No</th>
@@ -39,17 +35,40 @@
                  </span>
                 </td>
 
-                <td class="col-center">
-                    {% if invoice.state == "DRAFT" %}
-                    <span class="badge badge--draft"><i class="bi bi-pencil"></i> Draft</span>
-                    {% elif invoice.status == "POSTED" %}
-                        <span class="badge badge--pending"><i class="bi bi-send-fill"></i> Posted</span>
-                    {% elif invoice.state == "CANCELLED" %}
-                        <span class="badge badge--cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
-                    {% else %}
-                        <span class="badge">{{ invoice.state }}</span>
-                    {% endif %}
-                </td>
+                            <td class="col-center">
+
+              {% if invoice.state == "draft" %}
+
+                <span class="badge badge--draft">
+                  <i class="bi bi-pencil-square"></i>
+                  Draft
+                </span>
+
+              {% elif invoice.state == "posted" %}
+
+                <span class="badge badge--pending">
+                  <i class="bi bi-send-fill"></i>
+                  Posted
+                </span>
+
+              {% elif invoice.state == "cancelled" %}
+
+                <span class="badge badge--cancelled">
+                  <i class="bi bi-x-circle-fill"></i>
+                  Cancelled
+                </span>
+
+              {% else %}
+
+                <span class="badge">
+                  {{ invoice.state }}
+                </span>
+
+              {% endif %}
+
+            </td>
+
+
 
                 <td class="col-center">
                     {% if invoice.payment_state == "paid" %}
@@ -80,4 +99,3 @@
 </div>
 
 
-</div>

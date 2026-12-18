@@ -1,39 +1,74 @@
-from django.template.loader import render_to_string
-from pygments.lexers import data
-from django.http import  HttpResponseBadRequest, Http404
-from core.services.document_service.core.payload_builder import build_payload
-import json
 import logging
-from django.http import HttpResponse
-from django.urls import reverse
-from pygments.lexers import data
+
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.paginator import Paginator
 from django.db import transaction
-from django.shortcuts import redirect,  get_object_or_404
+from django.http import Http404, HttpResponse, HttpResponseBadRequest
+from django.shortcuts import redirect, render
+from django.template.loader import render_to_string
+from django.urls import reverse
+
 from core.events import dispatch
+from core.services.document_service.core.payload_builder import build_payload
 from core.services.document_service.document_service import DocumentService
-from core.services.document_service.presentation.htmx_swap_service import UIResponseService
+from core.services.document_service.presentation.htmx_swap_service import (
+    UIResponseService,
+)
+from core.services.tax_engine import TaxCalculatorService
 from core.utils import htmx_error, htmx_success
+from core.utils.company_roles import has_company_permission
+from inventory.models import Product, StockPicking
 from inventory.models.procurement_group import ProcurementException
 from purchases.events.purchase_events import create_event
-from purchases.forms import PurchaseOrderLineFormSet, PurchaseOrderForm
-from purchases.models import PurchaseOrderLine, PurchaseOrder
+from purchases.events.types import PurchaseEventType
+from purchases.forms import PurchaseOrderForm, PurchaseOrderLineFormSet
+from purchases.models import PurchaseOrder, PurchaseOrderLine
 from purchases.services.creator import create_purchase
 from purchases.services.purchase_order_loader import load_purchase_order
-from django.contrib.auth.decorators import login_required
-from django.core.exceptions import ValidationError, PermissionDenied
-from inventory.models import Product, StockPicking
-from purchases.events.types import PurchaseEventType
-from django.shortcuts import render
-
 from purchases.services.purchase_state_service import PurchaseOrdersStateService
+from purchases.utils.permissions import _purchase_permissions, require_purchase_permission
+
 
 logger = logging.getLogger("purchases.invoice")
 purchase_state = PurchaseOrdersStateService()
 
-def _build_context(request, purchase, header_form, formset):
-    from django.core.paginator import Paginator
+state_service = PurchaseOrdersStateService()
 
+
+def _load_accessible_purchase_order(
+    purchase_id,
+    request,
+    for_update=False,
+):
+    """
+    Load through the existing active-company loader and enforce the same
+    record visibility rule used by Sales.
+
+    Users with purchases.can_view_all_purchase_orders can access every
+    purchase order in the active company. Other users can access only
+    purchase orders they created.
+    """
+    purchase = load_purchase_order(
+        purchase_id=purchase_id,
+        request=request,
+        for_update=for_update,
+    )
+
+    can_view_all = has_company_permission(
+        request.user,
+        request.company,
+        "purchases.can_view_all_purchase_orders",
+    )
+
+    if not can_view_all and purchase.created_by_id != request.user.id:
+        raise Http404("Purchase order not found.")
+
+    return purchase
+
+
+def _build_context(request, purchase, header_form, formset):
     products = Product.objects.filter(
         company=request.company
     )
@@ -41,7 +76,6 @@ def _build_context(request, purchase, header_form, formset):
     lines = (
         PurchaseOrderLine.objects
         .filter(purchase_order=purchase)
-        .prefetch_related("shipment_lines")
         .order_by("-id")
         if purchase
         else PurchaseOrderLine.objects.none()
@@ -52,28 +86,34 @@ def _build_context(request, purchase, header_form, formset):
         request.GET.get("page")
     )
 
+    totals = TaxCalculatorService.calculate_document_taxes(lines)
+
     return {
         "purchase": purchase,
+        "totals": totals,
         "header_form": header_form,
         "formset": formset,
         "products": products,
         "lines": page_obj,
         "is_new": purchase is None,
         "flags": purchase_state.get_flags(purchase),
+        "permissions": _purchase_permissions(request),
+        "can_view_all_purchase_orders": has_company_permission(
+            request.user,
+            request.company,
+            "purchases.can_view_all_purchase_orders",
+        ),
         "back_url": reverse("purchases:purchases_list"),
         "back_label": "Purchases ",
         "target": "#purchases-display"
     }
 
-
-
 @login_required
 def purchase_create_or_detail(request, purchase_id=None):
 
-    # ─────────────────────────────────────
     # CREATE FLOW
-    # ─────────────────────────────────────
     if not purchase_id:
+        require_purchase_permission(request, "purchases.add_purchaseorder")
         try:
             with transaction.atomic():
                 purchase = create_purchase(request, company_id=request.company.id)
@@ -97,10 +137,9 @@ def purchase_create_or_detail(request, purchase_id=None):
 
         return redirect("purchases:purchase_create_or_detail", purchase_id=purchase.id)
 
-    # ─────────────────────────────────────
-    # LOAD FLOW
-    # ─────────────────────────────────────
-    purchase = load_purchase_order(purchase_id, request)
+    # DETAIL FLOW
+    require_purchase_permission(request, "purchases.view_purchaseorder")
+    purchase = _load_accessible_purchase_order(purchase_id, request)
 
     header_form = PurchaseOrderForm(
         request.POST or None,
@@ -116,6 +155,7 @@ def purchase_create_or_detail(request, purchase_id=None):
     )
 
     if request.method == "POST":
+        require_purchase_permission(request, "purchases.change_purchaseorder")
         if header_form.is_valid() and formset.is_valid():
             with transaction.atomic():
                 header_form.save()
@@ -138,9 +178,23 @@ def purchase_create_or_detail(request, purchase_id=None):
     return render(request, "purchases/purchase_detail.html", context)
 
 
+@login_required
 def purchase_line_row(request, purchase_id):
+    require_purchase_permission(request, "purchases.change_purchaseorder")
 
-    purchase = load_purchase_order(purchase_id, request)
+    purchase = _load_accessible_purchase_order(purchase_id, request)
+
+    result = state_service.is_editable(
+                purchase
+            )
+
+    if not result:
+       message = "This Purchase order cannot be edited right now.",
+       return htmx_error(
+                    message=message,
+                    request=request,
+                )
+
 
     partner_id = purchase.partner_id
 
@@ -166,24 +220,37 @@ def purchase_line_row(request, purchase_id):
     )
     return HttpResponse(html)
 
+@login_required
 def purchase_update(request):
 
     if request.method != "POST":
         return HttpResponse(status=405)
 
-    order_id = request.POST.get("purchase_id")
+    require_purchase_permission(request, "purchases.change_purchaseorder")
 
+    order_id = request.POST.get("purchase_id")
 
     if not order_id:
         return HttpResponseBadRequest("Missing order_id")
 
-
-
     try:
         with transaction.atomic():
-            order = load_purchase_order(
+            order = _load_accessible_purchase_order(
                 purchase_id=order_id, request=request, for_update=True
             )
+
+            result = state_service.is_editable(
+                order
+            )
+
+            if not result:
+                message = "This Purchase order cannot be edited right now.",
+
+                return htmx_error(
+                    message=message,
+                    request=request,
+                )
+
             payload, dropped_unsaved_rows = build_payload(request.POST, doc_type="purchase_order")
 
     except ValidationError as e:
@@ -206,23 +273,29 @@ def purchase_update(request):
 
     return UIResponseService().render(request=request, payload=context)
 
+@login_required
 def purchase_totals(request, purchase_id):
-    purchase = get_object_or_404(PurchaseOrder, pk=purchase_id)
-    return render(request, 'purchases/partials/purchase_totals.html', {'purchase': purchase})
+    require_purchase_permission(request, "purchases.view_purchaseorder")
+    purchase = _load_accessible_purchase_order(
+        purchase_id=purchase_id,
+        request=request,
+    )
+
+    items = purchase.lines.all()
+    totals = TaxCalculatorService.calculate_document_taxes(items)
+
+    return render(request, 'purchases/partials/purchase_totals.html', {'purchase': purchase, 'totals': totals})
 
 @login_required
 def confirm_purchase(request, purchase_id):
+    require_purchase_permission(request, "purchases.can_confirm_purchase_order")
 
     detail_url = reverse("purchases:purchase_create_or_detail", kwargs={"purchase_id": purchase_id})
 
     try:
         with transaction.atomic():
-            purchase = load_purchase_order(purchase_id=purchase_id, request=request, for_update=True)
+            purchase = _load_accessible_purchase_order(purchase_id=purchase_id, request=request, for_update=True)
 
-            if not request.user.is_staff and purchase.created_by != request.user:
-                raise PermissionDenied
-
-            state_service = PurchaseOrdersStateService()
             result = state_service.transition(purchase, state_service.PURCHASE)
 
             if not result.get("success"):
@@ -271,17 +344,14 @@ def confirm_purchase(request, purchase_id):
 
 @login_required
 def delete_purchase(request, purchase_id):
+    require_purchase_permission(request, "purchases.delete_purchaseorder")
 
     detail_url = reverse("purchases:purchases_list")
 
     try:
         with transaction.atomic():
-            purchase = load_purchase_order(purchase_id=purchase_id, request=request, for_update=True)
+            purchase = _load_accessible_purchase_order(purchase_id=purchase_id, request=request, for_update=True)
 
-            if not request.user.is_staff and purchase.created_by != request.user:
-                raise PermissionDenied
-
-            state_service = PurchaseOrdersStateService()
             if not state_service.can_delete(purchase):
                 raise ValidationError("This purchase order can no longer be deleted.")
 
@@ -318,17 +388,14 @@ def delete_purchase(request, purchase_id):
 
 @login_required
 def send_purchase(request, purchase_id):
+    require_purchase_permission(request, "purchases.can_send_purchase_order")
 
     detail_url = reverse("purchases:purchase_create_or_detail", kwargs={"purchase_id": purchase_id})
 
     try:
         with transaction.atomic():
-            purchase = load_purchase_order(purchase_id=purchase_id, request=request, for_update=True)
+            purchase = _load_accessible_purchase_order(purchase_id=purchase_id, request=request, for_update=True)
 
-            if not request.user.is_staff and purchase.created_by != request.user:
-                raise PermissionDenied
-
-            state_service = PurchaseOrdersStateService()
             result = state_service.transition(purchase, state_service.SENT)
 
             if not result.get("success"):
@@ -368,17 +435,14 @@ def send_purchase(request, purchase_id):
 
 @login_required
 def approve_purchase(request, purchase_id):
+    require_purchase_permission(request, "purchases.can_approve_purchase_order")
 
     detail_url = reverse("purchases:purchase_create_or_detail", kwargs={"purchase_id": purchase_id})
 
     try:
         with transaction.atomic():
-            purchase = load_purchase_order(purchase_id=purchase_id, request=request, for_update=True)
+            purchase = _load_accessible_purchase_order(purchase_id=purchase_id, request=request, for_update=True)
 
-            if not request.user.is_staff and purchase.created_by != request.user:
-                raise PermissionDenied
-
-            state_service = PurchaseOrdersStateService()
             result = state_service.transition(purchase, state_service.TO_APPROVE)
 
             if not result.get("success"):
@@ -418,6 +482,7 @@ def approve_purchase(request, purchase_id):
 
 @login_required
 def cancel_purchase(request, purchase_id):
+    require_purchase_permission(request, "purchases.change_purchaseorder")
     detail_url = reverse(
         "purchases:purchase_create_or_detail",
         kwargs={"purchase_id": purchase_id},
@@ -427,40 +492,30 @@ def cancel_purchase(request, purchase_id):
         with transaction.atomic():
 
             # 1. Load and lock purchase
-            purchase = load_purchase_order(
+            purchase = _load_accessible_purchase_order(
                 purchase_id=purchase_id,
                 request=request,
                 for_update=True,
             )
 
-            # 2. Ownership permission
-            if (
-                not request.user.is_staff
-                and purchase.created_by != request.user
-            ):
-                raise PermissionDenied
-
-            state_service = PurchaseOrdersStateService()
 
             # 3. Capture original state BEFORE transition()
             previous_state = purchase.status
 
-            # 4. Administrative authorization
-            #
-            # Normal users:
-            #   SENT / TO_APPROVE
-            #
-            # Staff:
-            #   SENT / TO_APPROVE / PURCHASE
-            #
-            if not request.user.is_staff:
-                if previous_state not in (
-                    state_service.SENT,
-                    state_service.TO_APPROVE,
-                ):
-                    raise PermissionDenied(
-                        "You are not allowed to cancel this purchase order."
-                    )
+            # A confirmed PURCHASE order requires the elevated
+            # can_cancel_purchase_order company permission.
+            can_manage_confirmed_purchase = has_company_permission(
+                request.user,
+                request.company,
+                "purchases.can_cancel_purchase_order",
+            )
+            if (
+                previous_state == state_service.PURCHASE
+                and not can_manage_confirmed_purchase
+            ):
+                raise PermissionDenied(
+                    "You do not have permission to cancel a confirmed purchase order."
+                )
 
             # 5. Lock active shipments
             active_shipments = (
@@ -518,10 +573,16 @@ def cancel_purchase(request, purchase_id):
             #
             # can_cancel() has already established that no physical
             # receiving has occurred.
-            if (
-                    request.user.is_staff
-                    and previous_state == state_service.PURCHASE
-            ):
+            can_manage_confirmed_purchase = has_company_permission(
+                request.user,
+                request.company,
+                "purchases.can_cancel_purchase_order",
+            )
+            if previous_state == state_service.PURCHASE:
+                if not can_manage_confirmed_purchase:
+                    raise PermissionDenied(
+                        "You do not have permission to cancel a confirmed purchase order."
+                    )
                 for shipment in active_shipments:
                     shipment.cancel()
 
@@ -598,6 +659,7 @@ def cancel_purchase(request, purchase_id):
 
 @login_required
 def reset_purchase(request, purchase_id):
+    require_purchase_permission(request, "purchases.change_purchaseorder")
     detail_url = reverse(
         "purchases:purchase_create_or_detail",
         kwargs={"purchase_id": purchase_id},
@@ -607,40 +669,30 @@ def reset_purchase(request, purchase_id):
         with transaction.atomic():
 
             # 1. Load and lock purchase
-            purchase = load_purchase_order(
+            purchase = _load_accessible_purchase_order(
                 purchase_id=purchase_id,
                 request=request,
                 for_update=True,
             )
 
-            # 2. Ownership permission
-            if (
-                not request.user.is_staff
-                and purchase.created_by != request.user
-            ):
-                raise PermissionDenied
-
-            state_service = PurchaseOrdersStateService()
 
             # 3. Capture original state BEFORE transition()
             previous_state = purchase.status
 
-            # 4. Administrative authorization
-            #
-            # Normal users:
-            #   SENT / TO_APPROVE
-            #
-            # Staff:
-            #   SENT / TO_APPROVE / PURCHASE
-            #
-            if not request.user.is_staff:
-                if previous_state not in (
-                    state_service.SENT,
-                    state_service.TO_APPROVE,
-                ):
-                    raise PermissionDenied(
-                        "You are not allowed to reset this purchase order."
-                    )
+            # A confirmed PURCHASE order requires the elevated
+            # can_cancel_purchase_order company permission.
+            can_manage_confirmed_purchase = has_company_permission(
+                request.user,
+                request.company,
+                "purchases.can_cancel_purchase_order",
+            )
+            if (
+                previous_state == state_service.PURCHASE
+                and not can_manage_confirmed_purchase
+            ):
+                raise PermissionDenied(
+                    "You do not have permission to reset a confirmed purchase order."
+                )
 
             # 5. Lock active shipments
             active_shipments = (
@@ -692,14 +744,20 @@ def reset_purchase(request, purchase_id):
 
             # 7. Administrative reset of pending shipments
             #
-            # Only staff can unwind a confirmed PURCHASE order.
+            # Only users with can_cancel_purchase_order can unwind a confirmed PURCHASE order.
             #
             # can_reset_to_draft() has already established that
             # no physical receiving has occurred.
-            if (
-                    request.user.is_staff
-                    and previous_state == state_service.PURCHASE
-            ):
+            can_manage_confirmed_purchase = has_company_permission(
+                request.user,
+                request.company,
+                "purchases.can_cancel_purchase_order",
+            )
+            if previous_state == state_service.PURCHASE:
+                if not can_manage_confirmed_purchase:
+                    raise PermissionDenied(
+                        "You do not have permission to reset a confirmed purchase order."
+                    )
                 for shipment in active_shipments:
                     shipment.cancel()
 

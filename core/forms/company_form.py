@@ -7,6 +7,7 @@ from django.db import transaction
 
 from core.models import Company, Country, Currency
 from core.services.company.company_provisioning import provision_company
+from users.models import CompanyMembership
 
 
 class CompanyForm(forms.ModelForm):
@@ -106,11 +107,20 @@ class CompanyForm(forms.ModelForm):
         self.fields["country"].queryset = Country.objects.all().order_by("name")
         self.fields["currency"].queryset = Currency.objects.all().order_by("name")
 
-        parent_qs = Company.objects.all()
+        parent_qs = Company.objects.filter(
+            pk__in=user.company_memberships.values_list(
+                "company_id",
+                flat=True,
+            )
+        )
+
         if self.instance.pk:
             parent_qs = parent_qs.exclude(pk=self.instance.pk)
+
         self.fields["parent"].queryset = parent_qs.order_by("code")
         self.fields["parent"].required = False
+
+
 
         if self.instance.pk and hasattr(self.instance, "partner") and self.instance.partner:
             partner = self.instance.partner

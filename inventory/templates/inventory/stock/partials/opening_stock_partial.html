@@ -1,0 +1,136 @@
+
+<div class="main-wrapper">
+
+  <div class="doc-card">
+
+    <form id="opening-stock-form"
+          method="post"
+          hx-post="{% url 'inventory:create_opening_stock' %}"
+          hx-target="#inventory-display"
+          hx-swap="innerHTML"
+          class="doc-form">
+
+      {% csrf_token %}
+
+      {{ formset.management_form }}
+
+      {# Header #}
+      <div class="doc-toolbar">
+
+        <div>
+          <h5 class="doc-toolbar__title">
+            Opening Stock
+          </h5>
+
+          <small class="text-muted">
+            Initialize inventory already owned by your company.
+          </small>
+        </div>
+
+
+      </div>
+
+
+      {# Formset table #}
+      <div class="doc-scroll">
+
+            <table class="lines-table">
+
+          <thead>
+            <tr>
+
+              <th style="width:50px">#</th>
+
+              <th>
+                Product
+              </th>
+
+              <th>
+                Location
+              </th>
+
+              <th>
+                Lot / Serial
+              </th>
+
+              <th class="col-right">
+                Opening Quantity
+              </th>
+
+              <th class="col-right">
+                Unit Cost
+              </th>
+
+              <th class="col-right">
+                Total Value
+              </th>
+
+              <th class="col-center">
+                Action
+              </th>
+
+            </tr>
+          </thead>
+
+          <tbody id="opening-stock-rows">
+
+            {% for form in formset %}
+                {% include "inventory/stock/partials/opening_stock_row.html" with form_idx=forloop.counter %}
+            {% empty %}
+
+              <tr>
+                <td colspan="8" class="doc-table__empty">
+                  No opening stock lines.
+                </td>
+              </tr>
+
+            {% endfor %}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      {# Footer #}
+      <div class="doc-footer">
+
+          <button type="button"
+        hx-get="{% url 'inventory:opening_stock_empty_form' %}"
+        hx-vals='js:{
+            prefix: "items",
+            total_forms: document.getElementById("id_items-TOTAL_FORMS").value
+        }'
+        hx-target="#opening-stock-rows"
+        hx-swap="beforeend"
+        hx-on::after:request="
+            if (ctx.response.status >= 200 && ctx.response.status < 400) {
+                const counter = document.getElementById('id_items-TOTAL_FORMS');
+                counter.value = Number(counter.value) + 1;
+            }
+        "
+        class="btn btn-primary btn-sm mx-3">
+    Add Product
+</button>
+
+
+        <div class="doc-toolbar__actions">
+
+          <button type="submit"
+                  class="btn btn-primary btn-sm js-loading-button">
+
+            <i class="bi bi-check-circle me-1"></i>
+            Validate Opening Stock
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</div>

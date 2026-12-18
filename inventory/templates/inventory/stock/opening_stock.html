@@ -1,0 +1,66 @@
+{% extends 'inventory/base.html' %}
+{% load humanize %}
+{% load static %}
+
+{% block extra_css %}
+{% endblock %}
+
+{% block content %}
+    {% include "inventory/stock/partials/opening_stock_partial.html" %}
+{% endblock %}
+
+{% block scripts %}
+
+{{ block.super }}
+
+
+<script>
+    function removeOpeningStockRow(button) {
+    const row = button.closest(".opening-stock-row");
+
+    if (!row) return;
+
+    row.remove();
+
+    const rows = document.querySelectorAll(
+        "#opening-stock-rows .opening-stock-row"
+    );
+
+    rows.forEach((row, index) => {
+        // Update field names and IDs
+        row.querySelectorAll("[name], [id], label[for]").forEach(element => {
+            if (element.name) {
+                element.name = element.name.replace(
+                    /items-\d+-/,
+                    `items-${index}-`
+                );
+            }
+
+            if (element.id) {
+                element.id = element.id.replace(
+                    /items-\d+-/,
+                    `items-${index}-`
+                );
+            }
+
+            if (element.htmlFor) {
+                element.htmlFor = element.htmlFor.replace(
+                    /items-\d+-/,
+                    `items-${index}-`
+                );
+            }
+        });
+
+        // Update visible row number
+        const number = row.querySelector(".opening-row-number");
+
+        if (number) {
+            number.textContent = index + 1;
+        }
+    });
+
+    // Update Django management form
+    document.getElementById("id_items-TOTAL_FORMS").value = rows.length;
+}
+</script>
+{% endblock %}

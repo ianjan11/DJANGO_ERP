@@ -6,10 +6,17 @@ from django.db.models import Sum, Q
 
 from accounting.models import AccountMoveLine, Account
 from accounting.utils.get_fiscal_year import get_fiscal_year_start
+from accounting.utils.permissions import require_accounting_permission
 from core.utils import htmx_error
 
 
 def get_general_ledger(request):
+
+    require_accounting_permission(
+        request,
+        "accounting.view_accountmove",
+    )
+
     company = request.company
 
     start_date_str = request.GET.get('start_date')

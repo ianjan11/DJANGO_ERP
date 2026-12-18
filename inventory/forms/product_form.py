@@ -1,9 +1,7 @@
 from decimal import Decimal
-
 from django import forms
 from django.db.models import Q
 from django.utils import timezone
-
 from accounting.models import Account, Tax
 from inventory.models import Product, ProductPrice, ProductsCategory, Uom
 
@@ -145,7 +143,23 @@ class ProductsCategoryForm(forms.ModelForm):
 class ProductForm(forms.ModelForm):
     """
     form = ProductForm(request.POST, company=request.company)
+
+    Two fields are declared here and are NOT bound to the model:
+      costing_method: a switch on a product with stock must convert its cost, so the VIEW applies it
+                      (create: set on the new product; edit: change_costing_method()).
+      product_cost:   the opening cost of a NEW product only. The view passes it to
+                      change_product_cost(); the model field is editable=False.
     """
+
+    costing_method = forms.ChoiceField(
+        choices=Product.COSTING_METHODS, initial='average',
+        widget=forms.Select(attrs={'class': 'form-select select2-widget '}))
+
+    product_cost = forms.DecimalField(
+        required=False, min_value=Decimal("0"), max_digits=14, decimal_places=4,
+        label="Product cost",
+        help_text="Opening cost. Later changes go through Valuation, never through this form.",
+        widget=forms.NumberInput(attrs={'class': 'form-control number-input', 'step': 'any'}))
 
     class Meta:
         model = Product
@@ -153,9 +167,9 @@ class ProductForm(forms.ModelForm):
             "name", "sku", "barcode", "description",
             "product_type", "category",
             "tracking", "uom", "uom_po",
-            "default_price", "product_cost", "profit_margin", "max_discount_percent",
+            "default_price", "max_discount_percent",
             "revenue_account", "cogs_account", "expense_account",
-            "costing_method", "inventory_valuation",
+            "inventory_valuation",
             "purchase_method", "sales_invoicing_method", "return_invoicing_method",
             "sales_taxes", "purchase_taxes",
         ]
@@ -166,13 +180,10 @@ class ProductForm(forms.ModelForm):
             "uom" : forms.Select(attrs={'class': 'form-select select2-widget '}),
             "uom_po" : forms.Select(attrs={'class': 'form-select select2-widget '}),
             "default_price" : forms.NumberInput(attrs={'class': 'form-control number-input'}),
-            "product_cost" : forms.NumberInput(attrs={'class': 'form-control number-input'}),
-            "profit_margin" : forms.NumberInput(attrs={'class': 'form-control number-input'}),
             "max_discount_percent" : forms.NumberInput(attrs={'class': 'form-control number-input'}),
             "revenue_account" : forms.Select(attrs={'class': 'form-select select2-widget '}),
             "cogs_account" : forms.Select(attrs={'class': 'form-select select2-widget '}),
             "expense_account" : forms.Select(attrs={'class': 'form-select select2-widget '}),
-            "costing_method" : forms.Select(attrs={'class': 'form-select select2-widget '}),
             "inventory_valuation" : forms.Select(attrs={'class': 'form-select select2-widget '}),
             "purchase_method" : forms.Select(attrs={'class': 'form-select select2-widget '}),
             "sales_invoicing_method" : forms.Select(attrs={'class': 'form-select select2-widget '}),
@@ -183,7 +194,9 @@ class ProductForm(forms.ModelForm):
             "purchase_taxes":forms.CheckboxSelectMultiple(attrs={
                 'class': 'form-control-sm item-taxes',
             }),
-            "description": forms.Textarea(attrs={"rows": 1}),
+            'description': forms.TextInput( attrs={
+                "class": "form-control"
+            } ),
             "category" : forms.Select(attrs={'class': 'form-select select2-widget '}),
             "sku" : forms.TextInput(attrs={'class': 'form-control text-input'}),
             "barcode" : forms.TextInput(attrs={'class': 'form-control text-input'}),
@@ -240,7 +253,17 @@ class ProductForm(forms.ModelForm):
 
         self.fields["uom"].required = False      # enforced in clean() for stockable/consumable
         self.fields["uom_po"].required = False
-        self.fields["product_cost"].required = False
+
+        if self.instance.pk:
+            # Existing product: the cost is changed from Valuation, so the field disappears, and
+            # costing_method (not a model field here) starts from the stored value.
+            del self.fields["product_cost"]
+            self.initial["costing_method"] = self.instance.costing_method
+            if self.instance.available_stock() != 0 or self.instance.has_open_moves():
+                self.fields["costing_method"].help_text = (
+                    "This product has stock or open moves. Changing the method converts its cost; "
+                    "it is refused while moves are open or stock is negative.")
+
 
     # ---------------- field validation ----------------
     def clean_name(self):
@@ -282,17 +305,16 @@ class ProductForm(forms.ModelForm):
             raise forms.ValidationError("Price cannot be negative.")
         return v
 
-    def clean_product_cost(self):
-        v = self.cleaned_data.get("product_cost")
-        if v is not None and v < 0:
-            raise forms.ValidationError("Cost cannot be negative.")
-        return v
-
-    def clean_profit_margin(self):
-        v = self.cleaned_data.get("profit_margin")
-        if v is not None and v < 0:
-            raise forms.ValidationError("Profit margin cannot be negative.")
-        return v
+    def save(self, commit=True):
+        """costing_method is not a model field here: a NEW product takes it now; an existing one keeps
+        its stored method and the view switches it through change_costing_method()."""
+        product = super().save(commit=False)
+        if not product.pk:
+            product.costing_method = self.cleaned_data["costing_method"]
+        if commit:
+            product.save()
+            self.save_m2m()
+        return product
 
     def clean_max_discount_percent(self):
         v = self.cleaned_data.get("max_discount_percent")
@@ -309,7 +331,11 @@ class ProductForm(forms.ModelForm):
         tracking = cleaned.get("tracking")
         uom, uom_po = cleaned.get("uom"), cleaned.get("uom_po")
         price, cost = cleaned.get("default_price"), cleaned.get("product_cost")
+        if cost is None and self.instance.pk:
+            cost = self.instance.product_cost          # existing product: compare with the stored cost
         is_stockable = product_type in ("storable", "consumable")
+        if not is_stockable:
+            cleaned["product_cost"] = None             # services carry no cost
 
         if is_stockable and not uom:
             self.add_error("uom", "A storable or consumable product needs a storage unit of measure.")
@@ -350,10 +376,26 @@ class ProductPriceForm(forms.ModelForm):
 
     class Meta:
         model = ProductPrice
-        fields = ["price", "product_cost", "start_date", "end_date"]
+        fields = ["price", "start_date", "end_date"]
         widgets = {
-            "start_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-            "end_date": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "start_date":  forms.DateTimeInput(
+                format="%Y-%m-%d",
+                attrs={
+                    "class": "form-control picking-header-field",
+                    "type": "date",
+                },
+            ),
+            "end_date":  forms.DateTimeInput(
+                format="%Y-%m-%d",
+                attrs={
+                    "class": "form-control picking-header-field",
+                    "type": "date",
+                },
+            ),
+            "price": forms.NumberInput(attrs={
+                'step': '0.01',
+                'class': 'form-control',
+            }),
         }
 
     def __init__(self, *args, product=None, **kwargs):
@@ -363,15 +405,14 @@ class ProductPriceForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        price, cost = cleaned.get("price"), cleaned.get("product_cost")
+        price = cleaned.get("price")
         start_date, end_date = cleaned.get("start_date"), cleaned.get("end_date")
         product = self.instance.product if self.instance.product_id else None
-        today = timezone.now().date()
+        cost = product.product_cost if product else None      # read-only here, owned by valuation
+        today = timezone.localdate()
 
         if price is not None and price <= 0:
             self.add_error("price", "Price must be greater than zero.")
-        if cost is not None and cost <= 0:
-            self.add_error("product_cost", "Cost must be greater than zero.")
 
         # Only block past dates on create / when changed, so existing prices stay editable.
         if start_date and start_date < today and (not self.instance.pk or "start_date" in self.changed_data):
@@ -380,13 +421,9 @@ class ProductPriceForm(forms.ModelForm):
         if start_date and end_date and end_date < start_date:
             self.add_error("end_date", "End date cannot be before start date.")
 
-        if price is not None and cost is not None:
-            if price < cost:
-                self.add_error("price", "Price cannot be less than product cost.")
-            elif product and product.profit_margin:   # profit_margin can be None
-                minimum = cost * (Decimal("1") + product.profit_margin / Decimal("100"))
-                if price < minimum:
-                    self.add_error("price", f"Price cannot be less than minimum price ({minimum:.2f}).")
+        # A promotion may cut the margin, but never sells below the current cost.
+        if price is not None and cost is not None and price < cost:
+            self.add_error("price", f"Price cannot be less than the product cost ({cost:.2f}).")
 
         # Overlap check; a blank end_date means open-ended.
         if product and start_date:

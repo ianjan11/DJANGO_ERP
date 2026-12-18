@@ -1,9 +1,7 @@
 from decimal import Decimal
-
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.db import transaction
-
 from accounting.models import AccountMove, AccountMoveLine, Journal
 from accounting.services.account_resolver import resolve_account, invoice_line_role
 from inventory.models import StockPicking
@@ -45,8 +43,6 @@ def _drafted_quantity(line):
         or Decimal("0")
     )
 
-
-
 def _fulfilled_from_moves(line):
     """Net quantity actually moved for this order line, in the line's UoM."""
     U = StockLocation.Usage
@@ -69,7 +65,6 @@ def _fulfilled_from_moves(line):
             total -= qty
     return max(total, Decimal("0"))
 
-
 def get_usable_lines(lines):
     usable_lines = []
     for line in lines:
@@ -87,8 +82,6 @@ def get_usable_lines(lines):
             continue
         usable_lines.append({"line": line, "quantity": remaining})
     return usable_lines
-
-
 
 @transaction.atomic
 def to_invoice(origin_type, source, user):

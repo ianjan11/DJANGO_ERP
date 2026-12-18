@@ -16,7 +16,7 @@
           id="payment-filters"
           class="doc-form"
           hx-get="{% if partner_type == 'customer' %}{% url 'accounting:customer_payments' %}{% else %}{% url 'accounting:vendor_payments' %}{% endif %}"
-          hx-trigger="input changed delay:500ms from:.toolbar-search, change from:.toolbar-select, filters:changed"
+          hx-trigger="input changed delay:500ms from:.toolbar-search, change from:.toolbar-select, filters:changed, change from:.date-select-input"
           hx-target="#accounting-display"
           hx-replace-url="true">
 
@@ -114,17 +114,18 @@
               </div>
 
               <div class="doc-filter__foot">
-                <button type="button" class="doc-filter__reset">
-                  Clear all
+                <button type="button" class="doc-filter__reset toolbar-clear-btn">
+                  <i class="ti ti-x"></i> Clear filters
                 </button>
               </div>
+
 
             </div>
           </details>
 
           {# Refresh #}
           <button type="button"
-                  class="btn btn-secondary btn-sm"
+                  class="btn btn-secondary btn-sm js-loading-button"
                   hx-get="{% url 'accounting:refresh_payments' %}"
                   hx-target="#accounting-display"
                   hx-include="#payment-filters"

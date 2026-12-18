@@ -1,7 +1,7 @@
 {% load humanize %}
 
 <div class="main-wrapper">
-  <div class="detail-card">
+  <div class="detail-card doc">
 
     {# ── Card title ── #}
     <div class="table-toolbar">
@@ -21,13 +21,11 @@
       {% csrf_token %}
 
       {# ══════════ HEADER / GENERAL CONFIGURATION ══════════ #}
-      <div class="detail-header">
-
-        <div class="detail-cols">
+      <div class="doc-cols">
           {# Column 1 — identity & codes #}
           <div class="detail-col">
             <div class="form-group">
-              <label for="{{ form.name.id_for_label }}" class="form-label mb-0">Warehouse Name <span style="color:#b91c1c">*</span></label>
+              <label for="{{ form.name.id_for_label }}" class="form-label mb-0">Warehouse Name <span class="form-required" aria-hidden="true">*</span></label>
               {{ form.name }}
               {% for error in form.name.errors %}
                 <div class="invalid-feedback d-block">{{ error }}</div>
@@ -35,7 +33,7 @@
             </div>
 
             <div class="form-group">
-              <label for="{{ form.code.id_for_label }}" class="form-label mb-0">Short Code <span style="color:#b91c1c">*</span></label>
+              <label for="{{ form.code.id_for_label }}" class="form-label mb-0">Short Code <span class="form-required" aria-hidden="true">*</span></label>
               {{ form.code }}
               <small class="text-muted d-block mt-1">Used to generate location barcodes.</small>
               {% for error in form.code.errors %}
@@ -62,19 +60,16 @@
               {% endfor %}
             </div>
 
-            <div class="form-group pt-2">
-              <div class="form-check form-switch">
-                {{ form.active }}
-                <label for="{{ form.active.id_for_label }}" class="form-label mx-2">Active</label>
-                {% for error in form.active.errors %}
+            <div class="form-group">
+              <label class="form-label mb-0" for="{{ form.active.id_for_label }}">Active</label>
+              <div class="form-check form-switch m-0">{{ form.active }}</div>
+              {% for error in form.active.errors %}
                   <div class="invalid-feedback d-block">{{ error }}</div>
                 {% endfor %}
-              </div>
             </div>
           </div>
 
         </div>
-      </div>
 
       {# ══════════ TABS ══════════ #}
       <div class="tabs" data-tabs>
@@ -125,17 +120,17 @@
             <div>
               <div class="form-group">
                 <label class="form-label mb-0">Stock Location</label>
-                <input type="text" class="form-control" value="{{ form.instance.lot_stock.complete_name|default:'—' }}" readonly style="background-color: var(--color-mist); font-family: monospace;">
+                <div class="form-value form-value--mono">{{ form.instance.lot_stock.complete_name|default:'—' }}</div>
               </div>
               <div class="form-group">
                 <label class="form-label mb-0">Input Location</label>
-                <input type="text" class="form-control" value="{{ form.instance.wh_input_stock_loc.name|default:'—' }}" readonly style="background-color: var(--color-mist);">
+                <div class="form-value">{{ form.instance.wh_input_stock_loc.name|default:'—' }}</div>
               </div>
             </div>
             <div>
               <div class="form-group">
                 <label class="form-label mb-0">Output Location</label>
-                <input type="text" class="form-control" value="{{ form.instance.wh_output_stock_loc.name|default:'—' }}" readonly style="background-color: var(--color-mist);">
+                <div class="form-value">{{ form.instance.wh_output_stock_loc.name|default:'—' }}</div>
               </div>
             </div>
           </div>
@@ -154,15 +149,15 @@
       {# ── Actions ── #}
       <div class="detail-card-footer">
         <a href="{% url 'inventory:warehouse_list' %}?module={{ module }}"
-           class="btn btn-secondary"
+           class="btn btn-secondary js-loading-button"
            hx-get="{% url 'inventory:warehouse_list' %}?module={{ module }}"
            hx-target="closest .module-display"
            hx-swap="innerHTML"
            hx-push-url="true">
-          <i class="bi bi-arrow-left me-1"></i> Cancel
+          <i class="bi bi-arrow-left"></i> Cancel
         </a>
 
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="btn btn-primary js-loading-button">
           <i class="bi bi-check-circle"></i>
           {% if form.instance.pk %}Save Changes{% else %}Create Warehouse{% endif %}
         </button>

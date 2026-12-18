@@ -154,27 +154,10 @@ class SalesOrderLineForm(forms.ModelForm):
                 self.fields[name].required = False
 
         # 1. Scope accounts and taxes by document type
-        doc_type = getattr(doc, 'move_type', None) or getattr(doc, 'doc_type', None)
-        MoveType = getattr(AccountMove, 'MoveType', None)
+        tax_qs = Tax.objects.filter(type_tax_use='SALE')
 
-        account_qs = Account.objects.all()
-        tax_qs = Tax.objects.all()
-
-        if MoveType and doc_type in (MoveType.OUT_INVOICE, MoveType.OUT_REFUND, 'sales_order'):
-            account_qs = account_qs.filter(account_type__internal_group='INCOME')
-            tax_qs = tax_qs.filter(type_tax_use='SALE')
-        elif MoveType and doc_type in (MoveType.IN_INVOICE, MoveType.IN_REFUND, 'purchase_order'):
-            account_qs = account_qs.filter(account_type__internal_group='EXPENSE')
-            tax_qs = tax_qs.filter(type_tax_use='PURCHASE')
-        elif doc_type == 'sales_order':
-            tax_qs = tax_qs.filter(type_tax_use='SALE')
-        elif doc_type == 'purchase_order':
-            tax_qs = tax_qs.filter(type_tax_use='PURCHASE')
-        elif MoveType and doc_type == MoveType.PAYMENT:
-            account_qs = account_qs.filter(account_type__internal_group__in=['ASSET', 'LIABILITY'])
 
         # 2. Company boundary
-        account_qs = account_qs.filter(company=company)
         tax_qs = tax_qs.filter(company=company)
         partner_qs = Partner.objects.filter(is_active=True, company=company)
         product_qs = Product.objects.filter(company=company)
@@ -192,12 +175,7 @@ class SalesOrderLineForm(forms.ModelForm):
                     return [r for r in (raw if isinstance(raw, list) else [raw]) if r]
             return []
 
-        # Preserve Accounts
-        account_ids = _get_posted_ids('account')
-        if instance and instance.pk and getattr(instance, 'account_id', None):
-            account_ids.append(instance.account_id)
-        if account_ids:
-            account_qs |= Account.objects.filter(pk__in=account_ids)
+
 
         # Preserve Taxes
         tax_ids = _get_posted_ids('taxes')
@@ -222,7 +200,6 @@ class SalesOrderLineForm(forms.ModelForm):
 
         # 4. Apply
         scoped = {
-            'account': account_qs,
             'taxes': tax_qs,
             'partner': partner_qs,
             'product': product_qs,

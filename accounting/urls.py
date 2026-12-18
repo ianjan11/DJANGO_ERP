@@ -56,15 +56,15 @@ urlpatterns = [
     path('accounting/invoices/<int:invoice_id>/totals/', views.invoice_totals, name='invoice_totals'),
     path('accounting/invoice/create/', views.invoice_create_or_detail, name='invoice_create'),
     path('accounting/invoice/<int:invoice_id>/item-rows/', views.invoice_item_row, name='invoice_item_row'),
-    path('accounting/invoices/<int:invoice_id>/cancel/', views.cancel_invoice, name='cancel_invoice'),
 
+
+    path('accounting/invoices/<int:invoice_id>/cancel/', views.cancel_invoice, name='cancel_invoice'),
     path('accounting/invoices/<int:invoice_id>/reset/', views.reset_invoice, name='reset_invoice'),
     path('accounting/invoices/refresh/<int:invoice_id>/', views.refresh_invoice_view, name='invoice_refresh'),
     path('accounting/invoice/<int:invoice_id>/', views.invoice_create_or_detail, name='invoice_create_or_detail'),
     path('accounting/invoices/<int:invoice_id>/post/', views.post_invoice_view, name='post_invoice'),
+    path('accounting/invoices/<int:invoice_id>/delete/', views.delete_invoice_view, name='delete_invoice'),
     path('accounting/invoices/<int:invoice_id>/credit/', views.issue_credit_note_view, name='credit_invoice'),
-
-
 
     path('accounting/configurations/accounts/', views.accounts_list_view, name='accounts_list'),
     path('accounting/configurations/account/<int:account_id>/', views.account_detail, name='account_detail'),
@@ -75,6 +75,11 @@ urlpatterns = [
     path('accounting/configurations/account/toggle/<int:account_id>/', views.toggle_account_view,name='toggle_account'),
     path('accounting/configurations/account/toggle/reconciliation/<int:account_id>/', views.toggle_account_reconciliation_view,
          name='toggle_reconciliation'),
+
+    path('accounting/configurations/default-accounts/', views.company_default_accounts_view, name='default_accounts'),
+    path('accounting/configurations/default-account/edit/', views.edit_default_accounts_view, name='edit_default_account'),
+
+
 
     path('accounting/configurations/currency/', views.currency_view, name='currency_view'),
     path('accounting/configurations/currency/rate/<int:currency_id>/', views.save_rate_view, name='save_rate'),
@@ -89,6 +94,9 @@ urlpatterns = [
     path('accounting/configurations/journals/create/', views.create_journal, name='journal_create'),
     path('accounting/configurations/journals/form/', views.get_empty_journal_form, name='get_empty_journal_form'),
     path('accounting/configurations/journals/delete/', views.delete_journal, name='journals_delete'),
+
+    path('accounting/configurations/default-journals/', views.company_default_journals_view, name='default_journals'),
+    path('accounting/configurations/default-journals/edit/', views.edit_default_journals_view, name='edit_default_journals'),
 
     path("accounting/configurations/taxes/",views.taxes_view,name="taxes_list",),
     path("accounting/configurations/taxes/<int:tax_id>/",views.tax_detail, name="tax_detail",),

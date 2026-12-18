@@ -8,6 +8,7 @@ from inventory.models import (
     StockLocation, StockMove, StockMoveLine, StockPicking, StockPickingType, StockQuant,
 )
 from inventory.services.adjustments_and_transfers.inventory_adjustment_service import inventory_adjustment_service
+from inventory.services.cost_and_valuation.valuation_and_costing_service import get_move_cost
 
 
 def _adjustment_location(company):
@@ -76,15 +77,13 @@ def adjust_stock(*, quant: StockQuant, counted_quantity: Decimal, user=None, rea
             f"Counted quantity ({counted_qty}) is below the reserved quantity "
             f"({quant.reserved_quantity}). Unreserve the affected moves first.")
 
+
     location = quant.location
     product = quant.product
     company = quant.company
     warehouse = location.warehouse
     if warehouse is None:
         raise ValidationError(f'"{location.complete_name}" is not inside a warehouse; cannot adjust it.')
-
-    # Capture cost BEFORE validate(): an incoming move may recompute average cost.
-    unit_cost = product.product_cost
 
     adj_location = _adjustment_location(company)
     picking_type = _adjustment_picking_type(warehouse, adj_location)
@@ -112,10 +111,14 @@ def adjust_stock(*, quant: StockQuant, counted_quantity: Decimal, user=None, rea
 
     picking.validate(create_backorder=False)
 
-    inventory_adjustment_service(
-        product, user, previous_qty, counted_qty, location,
-        stock_move=move, picking=picking, company=company, unit_cost=unit_cost,
-    )
+    # Validation values the move (move_valuation): average / standard at the current cost, FIFO at the
+    # layers actually consumed or opened. Read that back; never recompute it from product_cost.
+    if product.posts_accounting:                     # 'manual' valuation records cost, posts nothing
+        move.refresh_from_db()
+        inventory_adjustment_service(
+            product, user, previous_qty, counted_qty, location,
+            stock_move=move, picking=picking, company=company, value=get_move_cost(move).value,
+        )
 
     return picking
 
@@ -181,12 +184,14 @@ def transfer_stock(
     if not picking_type:
         raise ValidationError("Picking type 'internal' missing for this company.")
 
+
     picking = StockPicking.objects.create(
         picking_type=picking_type, company=company,
         source_location=src, dest_location=destination_location,
         origin='Internal transfer', reason=reason or '', note=note or '',
         # created_by=user,   # uncomment if StockPicking has this field
     )
+
     move = StockMove.objects.create(
         picking=picking, product=quant.product, product_uom=quant.product.uom, quantity=qty,
         lot=quant.lot, source_location=src, dest_location=destination_location,

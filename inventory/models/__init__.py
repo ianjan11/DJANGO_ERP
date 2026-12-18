@@ -9,7 +9,7 @@ from .stock_picking import StockPicking, StockPickingType
 from .procurement_group import  ProcurementGroup
 from .routes_and_rules import StockRule, StockRoute,SupplyRule,RouteAssignment
 from .reorder_rule import ReorderRule
-
+from .product_costing import ProductCosting
 
 
 

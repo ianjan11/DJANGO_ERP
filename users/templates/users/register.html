@@ -1,134 +1,164 @@
 {% extends 'layouts/base.html' %}
 {% load static %}
-{% load humanize %}
 
 {% block title %}Sign up{% endblock %}
 
 {% block content %}
-<div class="main-wrapper">
-  <div class="detail-card">
+<link rel="stylesheet" href="{% static 'css/register.css' %}">
 
-    {# ── Card title ── #}
-    <div class="table-toolbar">
-      <h5 class="table-toolbar-title">
-        Create your account
-      </h5>
-    </div>
+<div class="rs-page">
+  <div class="rs-wrap">
+    <div class="rs-card">
 
-    <form id="signupForm" method="post" novalidate>
-      {% csrf_token %}
+      {# ── Header ── #}
+      <div class="rs-head">
+        <div class="rs-logo"><i class="bi bi-person-plus"></i></div>
+        <span class="rs-eyebrow">Get started</span>
+        <h2 class="rs-title">Create your account</h2>
+        <p class="rs-sub">Fill in your details to sign up</p>
+      </div>
 
-      {# ══════════ HEADER ══════════ #}
-      <div class="detail-header">
-        <div class="detail-avatar">
-          {% if form.email.value %}{{ form.email.value|slice:":1"|upper }}{% else %}<i class="bi bi-person-plus"></i>{% endif %}
-        </div>
+      <form method="post" id="signupForm" novalidate>
+        {% csrf_token %}
 
-        <div class="detail-cols">
+        <div class="rs-body">
 
-          {# Column 1 — Identity #}
-          <div class="detail-col">
-            <div class="form-group form-group--primary">
-              <label for="{{ form.email.id_for_label }}" class="form-label mb-0">Email Address <span style="color:#b91c1c">*</span></label>
+          {# Non-field errors #}
+          {% if form.non_field_errors %}
+            <div class="rs-alert">
+              <i class="bi bi-exclamation-circle me-1"></i>
+              {{ form.non_field_errors }}
+            </div>
+          {% endif %}
+
+          {# Messages #}
+          {% for message in messages %}
+            <div class="rs-alert">{{ message }}</div>
+          {% endfor %}
+
+          {# Email #}
+          <div class="rs-field">
+            <label class="rs-label" for="{{ form.email.id_for_label }}">Email <span class="rs-req">*</span></label>
+            <div class="rs-input-wrap">
+              <i class="bi bi-envelope rs-input-icon"></i>
               {{ form.email }}
-              {% if form.email.help_text %}
-                <small class="text-muted d-block mt-1">{{ form.email.help_text|safe }}</small>
+            </div>
+            {% if form.email.help_text %}
+              <div class="rs-help">{{ form.email.help_text|safe }}</div>
+            {% endif %}
+            {% if form.email.errors %}
+              <span class="rs-error">
+                <i class="bi bi-exclamation-circle"></i>
+                {{ form.email.errors|join:", " }}
+              </span>
+            {% endif %}
+          </div>
+
+          {# First / Last name #}
+          <div class="rs-row">
+            <div class="rs-field">
+              <label class="rs-label" for="{{ form.first_name.id_for_label }}">First name</label>
+              <div class="rs-input-wrap">
+                <i class="bi bi-person rs-input-icon"></i>
+                {{ form.first_name }}
+              </div>
+              {% if form.first_name.errors %}
+                <span class="rs-error">
+                  <i class="bi bi-exclamation-circle"></i>
+                  {{ form.first_name.errors|join:", " }}
+                </span>
               {% endif %}
-              {% for error in form.email.errors %}
-                <div class="invalid-feedback d-block">{{ error }}</div>
-              {% endfor %}
             </div>
 
-            <div class="form-group">
-              <label for="{{ form.first_name.id_for_label }}" class="form-label mb-0">First Name</label>
-              {{ form.first_name }}
-              {% if form.first_name.help_text %}
-                <small class="text-muted d-block mt-1">{{ form.first_name.help_text|safe }}</small>
+            <div class="rs-field">
+              <label class="rs-label" for="{{ form.last_name.id_for_label }}">Last name</label>
+              <div class="rs-input-wrap">
+                <i class="bi bi-person rs-input-icon"></i>
+                {{ form.last_name }}
+              </div>
+              {% if form.last_name.errors %}
+                <span class="rs-error">
+                  <i class="bi bi-exclamation-circle"></i>
+                  {{ form.last_name.errors|join:", " }}
+                </span>
               {% endif %}
-              {% for error in form.first_name.errors %}
-                <div class="invalid-feedback d-block">{{ error }}</div>
-              {% endfor %}
-            </div>
-
-            <div class="form-group">
-              <label for="{{ form.last_name.id_for_label }}" class="form-label mb-0">Last Name</label>
-              {{ form.last_name }}
-              {% if form.last_name.help_text %}
-                <small class="text-muted d-block mt-1">{{ form.last_name.help_text|safe }}</small>
-              {% endif %}
-              {% for error in form.last_name.errors %}
-                <div class="invalid-feedback d-block">{{ error }}</div>
-              {% endfor %}
             </div>
           </div>
 
-        </div>
-      </div>
+          {# Password #}
+          <div class="rs-field">
+            <label class="rs-label" for="{{ form.password1.id_for_label }}">Password <span class="rs-req">*</span></label>
+            <div class="rs-input-wrap">
+              <i class="bi bi-lock rs-input-icon"></i>
+              {{ form.password1 }}
+              <button type="button" class="rs-toggle" data-toggle-for="{{ form.password1.id_for_label }}"
+                      aria-label="Toggle password visibility">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            {% if form.password1.help_text %}
+              <div class="rs-help">{{ form.password1.help_text|safe }}</div>
+            {% endif %}
+            {% if form.password1.errors %}
+              <span class="rs-error">
+                <i class="bi bi-exclamation-circle"></i>
+                {{ form.password1.errors|join:", " }}
+              </span>
+            {% endif %}
+          </div>
 
-      {# ══════════ TABS ══════════ #}
-      <div class="tabs" data-tabs>
+          {# Confirm password #}
+          <div class="rs-field">
+            <label class="rs-label" for="{{ form.password2.id_for_label }}">Confirm password <span class="rs-req">*</span></label>
+            <div class="rs-input-wrap">
+              <i class="bi bi-lock-fill rs-input-icon"></i>
+              {{ form.password2 }}
+              <button type="button" class="rs-toggle" data-toggle-for="{{ form.password2.id_for_label }}"
+                      aria-label="Toggle password visibility">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            {% if form.password2.help_text %}
+              <div class="rs-help">{{ form.password2.help_text|safe }}</div>
+            {% endif %}
+            {% if form.password2.errors %}
+              <span class="rs-error">
+                <i class="bi bi-exclamation-circle"></i>
+                {{ form.password2.errors|join:", " }}
+              </span>
+            {% endif %}
+          </div>
 
-        <div class="tabs-bar" role="tablist">
-          <button type="button" class="tabs-btn active" data-tab="credentials" role="tab"
-                  {% if form.password1.errors or form.password2.errors %}data-error="1"{% endif %}>
-            <i class="bi bi-shield-lock"></i> Security &amp; Credentials
-            {% if form.password1.errors or form.password2.errors %}<span class="tabs-dot"></span>{% endif %}
+          <button type="submit" class="rs-submit">
+            <i class="bi bi-person-check"></i>
+            <span>Sign up</span>
           </button>
         </div>
+      </form>
 
-        {# ── Security & Credentials Panel ── #}
-        <div class="tabs-panel active" data-tab-panel="credentials" role="tabpanel">
-          <div class="tabs-grid">
-            <div>
-              <div class="form-group">
-                <label for="{{ form.password1.id_for_label }}" class="form-label mb-0">Password <span style="color:#b91c1c">*</span></label>
-                {{ form.password1 }}
-                {% if form.password1.help_text %}
-                  <small class="text-muted d-block mt-1">{{ form.password1.help_text|safe }}</small>
-                {% endif %}
-                {% for error in form.password1.errors %}
-                  <div class="invalid-feedback d-block">{{ error }}</div>
-                {% endfor %}
-              </div>
-            </div>
-            <div>
-              <div class="form-group">
-                <label for="{{ form.password2.id_for_label }}" class="form-label mb-0">Confirm Password <span style="color:#b91c1c">*</span></label>
-                {{ form.password2 }}
-                {% if form.password2.help_text %}
-                  <small class="text-muted d-block mt-1">{{ form.password2.help_text|safe }}</small>
-                {% endif %}
-                {% for error in form.password2.errors %}
-                  <div class="invalid-feedback d-block">{{ error }}</div>
-                {% endfor %}
-              </div>
-            </div>
-          </div>
-        </div>
-
-      </div>{# /tabs #}
-
-      {# ── Non-field errors ── #}
-      {% if form.non_field_errors %}
-        <div class="detail-card-errors">
-          {% for error in form.non_field_errors %}
-            <div class="invalid-feedback d-block">{{ error }}</div>
-          {% endfor %}
-        </div>
-      {% endif %}
-
-      {# ── Actions ── #}
-      <div class="detail-card-footer">
-        <a href="{% url 'users:login' %}" class="btn btn-secondary">
-          <i class="bi bi-box-arrow-in-right me-1"></i> Log in instead
-        </a>
-
-        <button type="submit" class="btn btn-primary">
-          <i class="bi bi-person-check me-1"></i> Sign up
-        </button>
+      {# ── Footer ── #}
+      <div class="rs-foot">
+        <span>Already registered?</span>
+        <a href="{% url 'users:login' %}">Log in instead</a>
       </div>
 
-    </form>
+    </div>
   </div>
 </div>
+
+<script>
+  (function () {
+    document.querySelectorAll('.rs-toggle').forEach(function (btn) {
+      var input = document.getElementById(btn.getAttribute('data-toggle-for'));
+      var icon  = btn.querySelector('i');
+      if (!input) return;
+      btn.addEventListener('click', function () {
+        var hidden = input.type === 'password';
+        input.type = hidden ? 'text' : 'password';
+        icon.className = hidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+      });
+    });
+
+  })();
+</script>
 {% endblock %}

@@ -1,0 +1,388 @@
+{% load humanize %}
+{% load querystring %}
+
+<div class="main-wrapper">
+
+  <div class="doc-card">
+
+
+    {# ── Toolbar ── #}
+    <form data-toolbar
+          id="history_form"
+          class="doc-form"
+          hx-get="{% url 'inventory:movement_history' product.id %}"
+          hx-trigger="input changed delay:500ms from:.toolbar-search,
+                      change from:.toolbar-select,
+                      filters:changed"
+          hx-target="#inventory-display"
+          hx-replace-url="true">
+
+      <div class="doc-toolbar">
+
+        <h5 class="doc-toolbar__title">
+          Stock Moves
+        </h5>
+                {% include "core/bread_crumbs.html" %}
+
+
+        <div class="doc-toolbar__actions">
+
+
+          {# Search #}
+          <div class="doc-search">
+            <i class="bi bi-search doc-search__icon"></i>
+
+            <input type="text"
+                   class="doc-search__input toolbar-search"
+                   name="product_search"
+                   placeholder="Search product or SKU..."
+                   value="{{ request.GET.product_search|default:'' }}"
+                   autocomplete="off">
+
+            <button type="button"
+                    class="toolbar-search-clear"
+                    aria-label="Clear search">
+              <i class="ti ti-x"></i>
+            </button>
+          </div>
+
+          {# Filters #}
+          <details class="doc-filter">
+
+            <summary class="doc-filter__btn"
+                     aria-label="Filters"
+                     title="Filters">
+              <i class="bi bi-funnel"></i>
+              <span class="doc-filter__count" hidden></span>
+            </summary>
+
+            <div class="doc-filter__panel">
+
+              <div class="doc-filter__head">
+                Filters
+              </div>
+
+              <div class="doc-filter__body">
+
+                <div class="doc-filter__group">
+                  <label class="doc-filter__label" for="f-move-status">
+                    Move Status
+                  </label>
+
+                  <select id="f-move-status"
+                          name="move_status"
+                          class="toolbar-select">
+
+                    <option value="">All Status</option>
+
+                    <option value="DRAFT"
+                      {% if request.GET.move_status == "DRAFT" %}selected{% endif %}>
+                      Draft
+                    </option>
+
+                    <option value="PARTIALLY_AVAILABLE"
+                      {% if request.GET.move_status == "PARTIALLY_AVAILABLE" %}selected{% endif %}>
+                      Partial Available
+                    </option>
+
+                    <option value="ASSIGNED"
+                      {% if request.GET.move_status == "ASSIGNED" %}selected{% endif %}>
+                      Assigned
+                    </option>
+
+                    <option value="CONFIRMED"
+                      {% if request.GET.move_status == "CONFIRMED" %}selected{% endif %}>
+                      Confirmed
+                    </option>
+
+                    <option value="COMPLETED"
+                      {% if request.GET.move_status == "COMPLETED" %}selected{% endif %}>
+                      Completed
+                    </option>
+
+                    <option value="CANCELLED"
+                      {% if request.GET.move_status == "CANCELLED" %}selected{% endif %}>
+                      Cancelled
+                    </option>
+
+                  </select>
+                </div>
+
+              </div>
+
+              <div class="doc-filter__foot">
+                <button type="button" class="doc-filter__reset toolbar-clear-btn">
+                  <i class="ti ti-x"></i>
+                  Clear filters
+                </button>
+              </div>
+
+            </div>
+          </details>
+
+        </div>
+      </div>
+    </form>
+
+    {# ── Table ── #}
+    <div class="doc-scroll">
+
+      <table class="doc-table">
+
+        <thead>
+          <tr>
+            <th style="width:80px">
+              <i class="bi bi-hash"></i> ID
+            </th>
+            <th style="width:220px">
+              <i class="bi bi-box-seam"></i> Product
+            </th>
+            <th style="width:120px">
+              <i class="bi bi-arrow-left-right"></i> Move Type
+            </th>
+            <th style="width:110px" class="col-right">
+              <i class="bi bi-box"></i> Quantity
+            </th>
+            <th style="width:160px">
+              <i class="bi bi-geo-alt"></i> Source Location
+            </th>
+            <th style="width:160px">
+              <i class="bi bi-geo-alt-fill"></i> Dest. Location
+            </th>
+            <th style="width:140px">
+              <i class="bi bi-building"></i> Warehouse
+            </th>
+            <th style="width:130px">
+              <i class="bi bi-calendar3"></i> Date
+            </th>
+            <th style="width:120px" class="col-center">
+              <i class="bi bi-circle-half"></i> Status
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          {% for move in stock_moves %}
+          <tr>
+
+            <td class="td-mono">
+              #{{ move.id }}
+            </td>
+
+            <td class="td-primary">
+              {{ move.product.name }}
+            </td>
+
+            <td>
+              {% if move.picking.picking_type.code == 'DELIVERY' %}
+                <span class="badge badge--overdue">
+                  <span class="badge-dot"></span>Sales
+                </span>
+
+              {% elif move.move_type == 'RECEIPT' %}
+                <span class="badge badge--paid">
+                  <span class="badge-dot"></span>Receipt
+                </span>
+
+              {% elif move.move_type == 'ADJUSTMENT' %}
+                <span class="badge badge--paid">
+                  <span class="badge-dot"></span>Adjustment
+                </span>
+
+              {% elif move.move_type == 'TRANSFER' %}
+                <span class="badge badge--posted">
+                  <span class="badge-dot"></span>Transfer
+                </span>
+
+              {% elif move.move_type == 'CUSTOMER RETURN' %}
+                <span class="badge badge--pending">
+                  <span class="badge-dot"></span>Customer Return
+                </span>
+
+              {% elif move.move_type == 'RETURN TO SUPPLIER' %}
+                <span class="badge badge--draft">
+                  <span class="badge-dot"></span>Return to Supplier
+                </span>
+
+              {% else %}
+                <span class="badge badge--draft">
+                  <span class="badge-dot"></span>
+                  {{ move.get_move_type_display }}
+                </span>
+              {% endif %}
+            </td>
+
+            <td class="col-right">
+              <span class="td-mono">
+                {{ move.quantity|floatformat:2 }}
+              </span>
+            </td>
+
+            <td>
+              {{ move.source_location.name|default:"—" }}
+            </td>
+
+            <td>
+              {{ move.dest_location.name|default:"—" }}
+            </td>
+
+            <td>
+              {{ move.warehouse.name|default:"—" }}
+            </td>
+
+            <td>
+              {{ move.created_at|date:"M d, Y" }}
+            </td>
+
+            <td class="col-center">
+
+              {% if move.status == 'DRAFT' %}
+                <span class="badge badge--draft">
+                  <span class="badge-dot"></span>Draft
+                </span>
+
+              {% elif move.status == 'COMPLETED' %}
+                <span class="badge badge--paid">
+                  <span class="badge-dot"></span>Completed
+                </span>
+
+              {% elif move.status == 'PARTIALLY_AVAILABLE' %}
+                <span class="badge badge--partial">
+                  <span class="badge-dot"></span>Partially Available
+                </span>
+
+              {% elif move.status == 'CONFIRMED' %}
+                <span class="badge badge--posted">
+                  <span class="badge-dot"></span>Confirmed
+                </span>
+
+              {% elif move.status == 'ASSIGNED' %}
+                <span class="badge badge--pending">
+                  <span class="badge-dot"></span>Assigned
+                </span>
+
+              {% elif move.status == 'CANCELLED' %}
+                <span class="badge badge--cancelled">
+                  <span class="badge-dot"></span>Cancelled
+                </span>
+
+              {% else %}
+                <span class="badge badge--overdue">
+                  <span class="badge-dot"></span>
+                  {{ move.get_status_display }}
+                </span>
+              {% endif %}
+
+            </td>
+
+          </tr>
+
+          {% empty %}
+          <tr>
+            <td colspan="9" class="doc-table__empty">
+              <div class="doc-table__empty-icon">
+                <i class="bi bi-arrows-move"></i>
+              </div>
+              <div class="doc-table__empty-title">
+                No stock moves found
+              </div>
+              <div class="doc-table__empty-desc">
+                No moves match your current filter criteria.
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+
+        </tbody>
+      </table>
+    </div>
+
+    {# ── Footer: count + pagination ── #}
+    <div class="doc-footer">
+
+      <small class="doc-footer__count">
+        {% if stock_moves.paginator.count %}
+          Showing {{ stock_moves.start_index }}–{{ stock_moves.end_index }}
+          of {{ stock_moves.paginator.count }}
+          move{{ stock_moves.paginator.count|pluralize }}
+        {% else %}
+          0 moves
+        {% endif %}
+      </small>
+
+      {% if stock_moves.paginator.num_pages > 1 %}
+      <div class="doc-pager">
+
+        {% if stock_moves.has_previous %}
+          <a class="doc-pager__btn doc-pager__btn--arrow"
+             hx-get="?{% replace_query page=1 %}"
+             hx-target="#inventory-display"
+             hx-swap="innerHTML"
+             hx-push-url="true">
+            <i class="bi bi-chevron-double-left"></i>
+          </a>
+
+          <a class="doc-pager__btn doc-pager__btn--arrow"
+             hx-get="?{% replace_query page=stock_moves.previous_page_number %}"
+             hx-target="#inventory-display"
+             hx-swap="innerHTML"
+             hx-push-url="true">
+            <i class="bi bi-chevron-left"></i>
+          </a>
+        {% else %}
+          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+            <i class="bi bi-chevron-double-left"></i>
+          </span>
+          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+            <i class="bi bi-chevron-left"></i>
+          </span>
+        {% endif %}
+
+        {% for num in stock_moves.paginator.page_range %}
+          {% if stock_moves.number == num %}
+            <span class="doc-pager__btn is-active">{{ num }}</span>
+
+          {% elif num > stock_moves.number|add:'-3' and num < stock_moves.number|add:'3' %}
+            <a class="doc-pager__btn"
+               hx-get="?{% replace_query page=num %}"
+               hx-target="#inventory-display"
+               hx-swap="innerHTML"
+               hx-push-url="true">
+              {{ num }}
+            </a>
+          {% endif %}
+        {% endfor %}
+
+        {% if stock_moves.has_next %}
+          <a class="doc-pager__btn doc-pager__btn--arrow"
+             hx-get="?{% replace_query page=stock_moves.next_page_number %}"
+             hx-target="#inventory-display"
+             hx-swap="innerHTML"
+             hx-push-url="true">
+            <i class="bi bi-chevron-right"></i>
+          </a>
+
+          <a class="doc-pager__btn doc-pager__btn--arrow"
+             hx-get="?{% replace_query page=stock_moves.paginator.num_pages %}"
+             hx-target="#inventory-display"
+             hx-swap="innerHTML"
+             hx-push-url="true">
+            <i class="bi bi-chevron-double-right"></i>
+          </a>
+        {% else %}
+          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+            <i class="bi bi-chevron-right"></i>
+          </span>
+          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+            <i class="bi bi-chevron-double-right"></i>
+          </span>
+        {% endif %}
+
+      </div>
+      {% endif %}
+
+    </div>
+
+  </div>
+</div>

@@ -23,6 +23,11 @@
 
         <div class="doc-toolbar__actions">
 
+                              {% include "core/actions.html" with resource_key="products" %}
+
+                                 <span class="doc-toolbar__sep"></span>
+
+
           <div class="doc-search">
             <i class="bi bi-search doc-search__icon"></i>
 
@@ -121,25 +126,41 @@
     {# ── Product table ── #}
     <div class="doc-scroll">
 
-      <table class="doc-table">
+      <table class="doc-table" data-checkbox-table>
 
         <thead>
           <tr>
+              <th class="col-check">
+              <input type="checkbox" data-select-all>
+              </th>
+
             <th>Product Name</th>
             <th class="col-center">Available Stock</th>
             <th class="col-center">Reserved</th>
             <th class="col-left">Price</th>
             <th>Category</th>
             <th class="col-center">Status</th>
+              <th> Actions </th>
           </tr>
         </thead>
 
         <tbody>
 
           {% for p in products %}
-          <tr hx-get="{% url 'inventory:stock_detail' p.id %}"
-              hx-target="#inventory-display"
-              hx-push-url="true">
+          <tr>
+
+
+          <td class="col-check">
+
+              <input
+                type="checkbox"
+                name="ids"
+                value="{{ p.id }}"
+                data-select-row
+                data-row-id="{{ p.id }}"
+              >
+
+            </td>
 
             <td class="td-primary">
               {{ p.name }}
@@ -185,6 +206,20 @@
                 </span>
               {% endif %}
             </td>
+
+              <td>
+                  <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                hx-get="{% url 'inventory:stock_detail' p.id %}"
+                hx-target="#inventory-display"
+                hx-push-url="true"
+                hx-disable-elt="this"
+              >
+                <i class="bi bi-eye"></i>
+              </button>
+
+              </td>
 
           </tr>
 
@@ -320,3 +355,6 @@
 
   </div>
 </div>
+
+
+{% load export_tags %}{% export_modal "products" %}

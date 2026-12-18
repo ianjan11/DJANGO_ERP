@@ -12,6 +12,7 @@ from accounting.services.account_move_services.shared.invoice.clearing import (
     open_total,
 )
 from accounting.services.account_resolver import resolve_account, Role
+from inventory.services.cost_and_valuation.valuation_and_costing_service import get_estimated_unit_cost
 
 ZERO = Decimal("0.00")
 
@@ -19,16 +20,16 @@ ZERO = Decimal("0.00")
 # ================================================================
 # CUSTOMER LINE ACCOUNTING CONTEXT
 # ================================================================
-
 def get_customer_context(invoice, item, product, item_amount_ccy, state):
-    """
-    Revenue leg (primary) + for storable products the COGS / GDNI / inventory
-    legs (secondary). `state` is the invoice-wide ClearingState.
-    """
     item_amount_ccy = _validate_item_amount(item_amount_ccy)
+
     allocations = []
 
-    revenue_account = resolve_account(Role.REVENUE, company=invoice.company, line=item)
+    revenue_account = resolve_account(
+        Role.REVENUE,
+        company=invoice.company,
+        line=item,
+    )
 
     allocations.append({
         "account": revenue_account,
@@ -39,13 +40,17 @@ def get_customer_context(invoice, item, product, item_amount_ccy, state):
         "gdni_allocations": [],
     })
 
-    if product.product_type == "storable":
-        allocations.extend(_build_cogs_allocations(invoice, item, product, state))
-    elif product.product_type not in ("service", "consumable"):
-        raise ValidationError(f"Unsupported product type: {product.product_type}")
+    if product.product_type == "storable" and item.source_line_id:
+        allocations.extend(
+            _build_cogs_allocations(invoice, item, product, state)
+        )
+
+    elif product.product_type not in ("service", "consumable", "storable"):
+        raise ValidationError(
+            f"Unsupported product type: {product.product_type}"
+        )
 
     return {"allocations": allocations}
-
 
 # ================================================================
 # COGS / GDNI / INVENTORY (storable only)
@@ -59,12 +64,12 @@ def _build_cogs_allocations(invoice, item, product, state):
         Dr COGS / Cr GDNI for exactly the open delivery cost it represents
         (the whole open amount when this invoice completes the pending qty,
         so no cents are left open).
-      * any qty NOT yet delivered is costed at product_cost:
-        Dr COGS / Cr Inventory. The delivery later skips these units
-        (see create_valuation_for_picking), so inventory is credited once.
+      * any qty NOT yet delivered is costed at the product's CURRENT cost (an estimate,
+        get_estimated_unit_cost): Dr COGS / Cr Inventory. The delivery later skips these units
+        (see create_valuation_for_picking), so inventory is credited once. A product with no
+        cost raises here instead of booking a zero COGS.
     """
     qty = _item_qty(item)
-    unit_cost = _positive_decimal(product.product_cost)
 
     cogs_account = resolve_line_account(item, invoice, "cogs")
     inventory_account = resolve_line_account(item, invoice, "inventory")
@@ -92,7 +97,10 @@ def _build_cogs_allocations(invoice, item, product, state):
             state.qty[order_line.pk] += cleared_qty
 
     gdni_amount = sum((a["amount"] for a in gdni_allocations), ZERO)
-    undelivered_cost = round2((qty - cleared_qty) * unit_cost)
+    undelivered_qty = qty - cleared_qty
+    undelivered_cost = ZERO
+    if undelivered_qty > ZERO:
+        undelivered_cost = round2(undelivered_qty * get_estimated_unit_cost(product))
     total_cost = round2(gdni_amount + undelivered_cost)
 
     allocations = [{
@@ -146,10 +154,3 @@ def _validate_item_amount(amount):
     if amount < ZERO:
         raise ValidationError("Customer invoice line amount cannot be negative.")
     return amount
-
-
-def _positive_decimal(value):
-    if value is None:
-        return ZERO
-    value = Decimal(str(value))
-    return value if value > ZERO else ZERO

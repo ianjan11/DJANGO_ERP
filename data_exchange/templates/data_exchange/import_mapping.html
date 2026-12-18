@@ -1,0 +1,268 @@
+{% with b=batch report=test_report result=result_report %}
+<div class="dx-import-step" data-batch="{{ b.pk }}">
+
+  <div class="dx-modal__body">
+
+    {# ── File summary ── #}
+    <div class="dx-file">
+      <i class="bi bi-file-earmark-spreadsheet dx-file__icon"></i>
+      <div class="dx-file__meta">
+        <div class="dx-file__name">{{ b.original_filename }}</div>
+        <div class="dx-file__size">{{ b.row_count }} row{{ b.row_count|pluralize }} · {{ b.headers|length }} columns · {{ b.get_status_display }}</div>
+      </div>
+    </div>
+
+    {% for w in b.warnings %}<div class="dx-alert dx-alert--warning">{{ w }}</div>{% endfor %}
+
+    {% if result %}
+
+      {# ── Execution report ── #}
+      <div class="dx-alert {% if result.ok %}dx-alert--success{% else %}dx-alert--danger{% endif %}">
+        {% if result.ok %}Import completed successfully.{% else %}Import failed — no changes were saved.{% endif %}
+      </div>
+
+      <div class="dx-result">
+        <div class="dx-result__item"><div class="dx-result__value">{{ result.totals.new|default:0 }}</div><div class="dx-result__label">Created</div></div>
+        <div class="dx-result__item"><div class="dx-result__value">{{ result.totals.update|default:0 }}</div><div class="dx-result__label">Updated</div></div>
+        <div class="dx-result__item"><div class="dx-result__value">{{ result.totals.skip|default:0 }}</div><div class="dx-result__label">Unchanged</div></div>
+        <div class="dx-result__item dx-result__item--error"><div class="dx-result__value">{{ result.error_count|default:0 }}</div><div class="dx-result__label">Errors</div></div>
+      </div>
+
+      {% include "data_exchange/_import_errors.html" with errors=result.errors %}
+
+    {% else %}
+
+      {# ═════ 1. STATUS: counts + test outcome, always at the top ═════ #}
+      {% if lines_panel %}
+      <div class="dx-stats">
+        <div class="dx-stat"><b>{{ line_summary.total }}</b><span>Rows</span></div>
+        <div class="dx-stat"><b>{{ line_summary.create }}</b><span>To create</span></div>
+        <div class="dx-stat"><b>{{ line_summary.update }}</b><span>To update</span></div>
+        <div class="dx-stat{% if line_summary.excluded %} dx-stat--muted{% endif %}"><b>{{ line_summary.excluded }}</b><span>Excluded</span></div>
+        <div class="dx-stat{% if line_summary.error %} dx-stat--error{% endif %}"><b>{{ line_summary.error }}</b><span>Errors</span></div>
+      </div>
+      {% endif %}
+
+      {% if report %}
+        <div class="dx-alert {% if report.ok %}dx-alert--success{% else %}dx-alert--danger{% endif %}">
+          {% if report.ok %}
+            Test passed — {{ report.totals.new|default:0 }} to create, {{ report.totals.update|default:0 }} to update, {{ report.totals.skip|default:0 }} unchanged. No data was changed.
+          {% else %}
+            Test found {{ report.error_count }} problem{{ report.error_count|pluralize }}. Fix the highlighted rows below, then test again.
+          {% endif %}
+        </div>
+        {% for w in report.warnings %}<div class="dx-alert dx-alert--warning">{{ w }}</div>{% endfor %}
+        {% include "data_exchange/_import_errors.html" with errors=report.general_errors %}
+      {% endif %}
+
+      {# ═════ 2. REVIEW & FIX (the main work area) ═════ #}
+      {% if lines_panel %}
+      <div class="dx-lines" id="ImportLines">
+        {% url 'data_exchange:import_mapping' b.pk as map_url %}
+        <div class="dx-lines__head">
+          <span class="dx-group__label">Review data</span>
+          <div class="dx-tabs" role="tablist">
+            <button type="button" class="dx-tab {% if line_filter == 'errors' %}is-active{% endif %}" hx-get="{{ map_url }}?filter=errors" hx-target="closest .module-display" hx-swap="innerHTML">Errors ({{ line_summary.error }})</button>
+            <button type="button" class="dx-tab {% if line_filter == 'all' %}is-active{% endif %}" hx-get="{{ map_url }}?filter=all" hx-target="closest .module-display" hx-swap="innerHTML">All ({{ line_summary.total }})</button>
+            <button type="button" class="dx-tab {% if line_filter == 'excluded' %}is-active{% endif %}" hx-get="{{ map_url }}?filter=excluded" hx-target="closest .module-display" hx-swap="innerHTML">Excluded ({{ line_summary.excluded }})</button>
+          </div>
+        </div>
+
+        <form id="ImportLineView" hidden onsubmit="return false">
+          <input type="hidden" name="filter" value="{{ line_filter }}">
+          <input type="hidden" name="page" value="{{ line_page.number }}">
+        </form>
+
+        {% if line_summary.error %}
+        <div class="dx-lines__notice">
+          <span>Fix the fields shown below or exclude the row. Every included row must be valid to import.</span>
+          <span class="dx-lines__tools">
+            <a class="dx-btn dx-btn--ghost" href="{% url 'data_exchange:import_errors_csv' b.pk %}"><i class="bi bi-download"></i> Download errors</a>
+            <button type="button" class="dx-btn dx-btn--secondary"
+                    hx-post="{% url 'data_exchange:import_exclude_errors' b.pk %}"
+                    hx-include="#ImportLineView" hx-target="closest .module-display" hx-swap="innerHTML"
+                    hx-confirm="Exclude all rows with errors from this import?">Exclude all error rows</button>
+          </span>
+        </div>
+        {% endif %}
+
+        {% if line_filter == 'errors' %}
+
+          {# ── Fix mode: one card per failing row, ONLY the failing fields, message beside the input ── #}
+          <div class="dx-fix-list">
+          {% for row in line_rows %}
+            <div class="dx-fix">
+              <div class="dx-fix__head">
+                <span class="dx-fix__title">Row {{ row.row_number }}{% if row.key %} · <strong>{{ row.key }}</strong>{% endif %}</span>
+                {% if row.action %}<span class="dx-tag">{{ row.action }}</span>{% endif %}
+                {% if can_edit %}
+                <span class="dx-fix__tools">
+                  {% if row.edited %}<button type="button" class="dx-btn dx-btn--ghost" title="Restore original values" hx-post="{% url 'data_exchange:import_line' b.pk row.id 'reset' %}" hx-include="#ImportLineView" hx-target="closest .module-display" hx-swap="innerHTML">Reset</button>{% endif %}
+                  <button type="button" class="dx-btn dx-btn--ghost" hx-post="{% url 'data_exchange:import_line' b.pk row.id 'exclude' %}" hx-include="#ImportLineView" hx-target="closest .module-display" hx-swap="innerHTML">Exclude row</button>
+                </span>
+                {% endif %}
+              </div>
+              {% for g in row.general %}<div class="dx-fix__general"><i class="bi bi-exclamation-circle"></i> {% if g.field %}<strong>{{ g.field }}:</strong> {% endif %}{{ g.message }}</div>{% endfor %}
+              <div class="dx-fix__fields">
+                {% for f in row.fix %}
+                <label class="dx-fix__field">
+                  <span class="dx-fix__label">{{ f.label }}</span>
+                  <input type="text" class="dx-input dx-cell is-invalid{% if f.edited %} is-edited{% endif %}"
+                         name="value" value="{{ f.value }}" data-cell="{{ row.id }}:{{ f.target }}"
+                         {% if not can_edit %}disabled{% endif %}
+                         hx-post="{% url 'data_exchange:import_line' b.pk row.id 'edit' %}"
+                         hx-trigger="change" hx-vals='{"field": "{{ f.target }}"}'
+                         hx-include="#ImportLineView" hx-target="closest .module-display" hx-swap="innerHTML"
+                         hx-sync="closest .module-display:queue all">
+                  {% for m in f.messages %}<span class="dx-fix__msg"><i class="bi bi-exclamation-circle"></i> {{ m }}</span>{% endfor %}
+                </label>
+                {% endfor %}
+              </div>
+            </div>
+          {% empty %}
+            <p class="dx-empty"><i class="bi bi-check-circle"></i> No errors. Every included row is valid{% if not report %} — run <strong>Test import</strong> to confirm{% endif %}.</p>
+          {% endfor %}
+          </div>
+
+        {% else %}
+
+          {# ── Grid mode: browse / edit anything. Row controls stay pinned on the left; errors sit under their row ── #}
+          <div class="dx-preview__scroll dx-lines__scroll">
+            <table class="dx-table dx-lines__table">
+              <thead><tr><th>Row</th>{% for c in line_columns %}<th>{{ c }}</th>{% endfor %}</tr></thead>
+              <tbody>
+              {% for row in line_rows %}
+                <tr class="{% if row.errors %}has-error{% endif %}{% if row.excluded %} is-excluded{% endif %}">
+                  <td class="dx-lines__rowcell">
+                    <span class="dx-lines__num">{{ row.row_number }}</span>
+                    {% if row.action and not row.excluded %}<small class="dx-lines__action">{{ row.action }}</small>{% endif %}
+                    {% if can_edit %}
+                    <span class="dx-lines__icons">
+                      {% if row.excluded %}
+                        <button type="button" class="dx-icon-btn" title="Include row" aria-label="Include row {{ row.row_number }}" hx-post="{% url 'data_exchange:import_line' b.pk row.id 'include' %}" hx-include="#ImportLineView" hx-target="closest .module-display" hx-swap="innerHTML"><i class="bi bi-plus-circle"></i></button>
+                      {% else %}
+                        {% if row.edited %}<button type="button" class="dx-icon-btn" title="Restore original values" aria-label="Reset row {{ row.row_number }}" hx-post="{% url 'data_exchange:import_line' b.pk row.id 'reset' %}" hx-include="#ImportLineView" hx-target="closest .module-display" hx-swap="innerHTML"><i class="bi bi-arrow-counterclockwise"></i></button>{% endif %}
+                        <button type="button" class="dx-icon-btn" title="Exclude row" aria-label="Exclude row {{ row.row_number }}" hx-post="{% url 'data_exchange:import_line' b.pk row.id 'exclude' %}" hx-include="#ImportLineView" hx-target="closest .module-display" hx-swap="innerHTML"><i class="bi bi-x-circle"></i></button>
+                      {% endif %}
+                    </span>
+                    {% endif %}
+                  </td>
+                  {% for c in row.cells %}
+                  <td><input type="text" class="dx-input dx-cell{% if c.error %} is-invalid{% endif %}{% if c.edited %} is-edited{% endif %}"
+                             name="value" value="{{ c.value }}" data-cell="{{ row.id }}:{{ c.target }}"
+                             aria-label="{{ c.target }} row {{ row.row_number }}"
+                             {% if row.excluded or not can_edit %}disabled{% endif %}
+                             hx-post="{% url 'data_exchange:import_line' b.pk row.id 'edit' %}"
+                             hx-trigger="change" hx-vals='{"field": "{{ c.target }}"}'
+                             hx-include="#ImportLineView" hx-target="closest .module-display" hx-swap="innerHTML"
+                             hx-sync="closest .module-display:queue all"></td>
+                  {% endfor %}
+                </tr>
+                {% if row.errors %}
+                <tr class="dx-lines__errrow">
+                  <td colspan="{{ line_columns|length|add:1 }}"><div class="dx-lines__errs">
+                    {% for e in row.errors %}<span class="dx-chip dx-chip--error"><i class="bi bi-exclamation-circle"></i> {% if e.field %}<strong>{{ e.field }}:</strong> {% endif %}{{ e.message }}</span>{% endfor %}
+                  </div></td>
+                </tr>
+                {% endif %}
+              {% empty %}
+                <tr><td colspan="{{ line_columns|length|add:1 }}" class="dx-hint">No rows in this view.</td></tr>
+              {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+        {% endif %}
+
+        {% if line_page.paginator.num_pages > 1 %}
+        <div class="dx-lines__pager">
+          <button type="button" class="dx-btn dx-btn--ghost" {% if not line_page.has_previous %}disabled{% endif %}
+                  hx-get="{{ map_url }}?filter={{ line_filter }}&page={{ line_page.previous_page_number|default:1 }}" hx-target="closest .module-display" hx-swap="innerHTML">Previous</button>
+          <span class="dx-hint">Page {{ line_page.number }} of {{ line_page.paginator.num_pages }}</span>
+          <button type="button" class="dx-btn dx-btn--ghost" {% if not line_page.has_next %}disabled{% endif %}
+                  hx-get="{{ map_url }}?filter={{ line_filter }}&page={{ line_page.next_page_number|default:1 }}" hx-target="closest .module-display" hx-swap="innerHTML">Next</button>
+        </div>
+        {% endif %}
+        <p class="dx-hint">Your edits change only this import — the uploaded file is kept as is. Any change means the import must be tested again.</p>
+      </div>
+      {% endif %}
+
+      {# ═════ 3. COLUMN MAPPING: set once, so collapsed once the data is loaded ═════ #}
+      <details class="dx-mapping"{% if not lines_panel %} open{% endif %}>
+        <summary>
+          <span class="dx-group__label">Column mapping</span>
+          <span class="dx-hint" id="ImportMappingSummary"></span>
+        </summary>
+        <div id="ImportMappingTable" class="dx-map" aria-live="polite"></div>
+        <p class="dx-hint">Each file column can be used once. Choose “Ignore” to skip a field. Required fields are marked *. After changing the mapping, click <strong>Test import</strong>.</p>
+        <div id="ImportUnmapped" class="dx-hint"></div>
+      </details>
+      {{ ui|json_script:"ImportMappingData" }}
+
+    {% endif %}
+  </div>
+
+  {# ── Footer: always visible (sticky) ── #}
+  <div class="dx-modal__footer dx-modal__footer--sticky">
+    {% if not finished and not result %}
+      <button type="button" class="dx-btn dx-btn--ghost"
+              hx-post="{% url 'data_exchange:import_cancel' b.pk %}"
+              hx-target="closest .module-display"
+              hx-swap="innerHTML">
+        <i class="bi bi-x-circle"></i> Cancel import
+      </button>
+    {% endif %}
+
+    {% if lines_panel and not result %}
+      <span class="dx-footer-status{% if line_summary.error %} is-error{% endif %}">
+        {% if line_summary.error %}{{ line_summary.error }} error{{ line_summary.error|pluralize }} to fix{% else %}No row errors{% endif %}
+        · {{ line_summary.create }} to create · {{ line_summary.update }} to update
+      </span>
+    {% endif %}
+
+    <div class="dx-modal__footer-actions">
+      {% if result or finished %}
+        {# empty href = reload this page; back_url optional #}
+        <a href="{{ back_url|default:'' }}" class="dx-btn dx-btn--primary">Done</a>
+      {% else %}
+        {# Hidden inputs are filled by import_mapping.js and sent via hx-include #}
+        <input type="hidden" name="mapping" id="ImportMappingInput">
+        <input type="hidden" name="confirm" id="ImportConfirmInput" value="">
+
+        {% if can_execute %}
+          <label class="dx-confirm">
+            <input type="checkbox" id="ImportConfirm">
+            I have reviewed the data and want to import it.
+          </label>
+        {% endif %}
+
+        {% if can_edit %}
+          <button type="button" id="ImportTestBtn" class="dx-btn dx-btn--secondary"
+                  hx-post="{% url 'data_exchange:import_test' b.pk %}"
+                  hx-include="#ImportMappingInput"
+                  hx-target="closest .module-display"
+                  hx-swap="innerHTML"
+                  hx-disable="this">
+            <span class="dx-spinner" aria-hidden="true"></span>
+            <i class="bi bi-clipboard-check"></i>
+            Test import
+          </button>
+        {% endif %}
+
+        <button type="button" id="ImportRunBtn" class="dx-btn dx-btn--primary"
+                hx-post="{% url 'data_exchange:import_execute' b.pk %}"
+                hx-include="#ImportConfirmInput"
+                hx-target="closest .module-display"
+                hx-swap="innerHTML"
+                hx-disable="this"
+                {% if not can_execute %}disabled{% endif %}>
+          <span class="dx-spinner" aria-hidden="true"></span>
+          <i class="bi bi-check2-circle"></i>
+          Complete import
+        </button>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endwith %}

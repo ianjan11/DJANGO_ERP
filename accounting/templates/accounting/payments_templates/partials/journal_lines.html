@@ -1,6 +1,7 @@
 {% load humanize %}
 
-<table class="inv-table" id="journal-lines-table">
+  <div class="doc-scroll">
+            <table class="lines-table">
   <thead>
     <tr>
       <th style="width:25%; min-width:200px">Account</th>
@@ -42,15 +43,46 @@
       </tr>
     {% endfor %}
   </tbody>
-
-  {% if move_lines %}
-  <tfoot>
-    <tr>
-      <td colspan="3" class="col-right"><strong>Total</strong></td>
-      <td class="col-right"><strong>{{ journal_totals.debit|default:0|floatformat:2|intcomma }}</strong></td>
-      <td class="col-right"><strong>{{ journal_totals.credit|default:0|floatformat:2|intcomma }} </strong></td>
-
-    </tr>
-  </tfoot>
-  {% endif %}
 </table>
+
+</div>
+
+
+{% if move_lines %}
+    <div class="totals-container">
+        <div class="totals-list">
+
+            <div class="totals-row">
+                <label>Total debit</label>
+                <span>
+                    {{ journal_totals.debit|default:0|floatformat:2|intcomma }}
+                </span>
+            </div>
+
+            <div class="totals-row">
+                <label>Total credit</label>
+                <span>
+                    {{ journal_totals.credit|default:0|floatformat:2|intcomma }}
+                </span>
+            </div>
+
+            <div class="totals-row totals-row--grand">
+                <label>Status</label>
+                <span>
+                    {% if journal_totals.debit != journal_totals.credit %}
+                        <span class="text-danger small ms-2">
+                            <i class="bi bi-journal-x"></i>
+                            Unbalanced
+                        </span>
+                    {% else %}
+                        <span class="text-success small ms-2">
+                            <i class="bi bi-journal-check"></i>
+                            Balanced
+                        </span>
+                    {% endif %}
+                </span>
+            </div>
+
+        </div>
+    </div>
+{% endif %}

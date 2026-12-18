@@ -4,134 +4,116 @@
 <div class="main-wrapper dashboard-page" data-inventory-charts-url="{% url 'inventory:stock_charts' %}">
   <div class="dashboard">
 
-    {# ── Row 1: 4 Picking Status Pie Charts ── #}
-    <div class="row g-3 mb-4">
+    {# ── Row 1: Picking status donuts (4 x 3 cols) ── #}
+    <section class="dash-grid">
 
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="chart-card h-100">
-          <div class="chart-card-header">
-            <div class="chart-card-meta">
-              <span class="chart-eyebrow">Outgoing</span>
-              <span class="chart-title">Deliveries</span>
-            </div>
+      <article class="chart-card dash-col-3">
+        <header class="chart-card-header">
+          <div class="chart-card-meta">
+            <span class="chart-eyebrow">Outgoing</span>
+            <span class="chart-title">Deliveries</span>
           </div>
-          <div class="chart-body">
-            <div id="deliveryPieChart" style="width:100%; height:220px;"></div>
-          </div>
+        </header>
+        <div class="chart-body">
+          <div id="deliveryPieChart" class="chart-sm"></div>
         </div>
-      </div>
+      </article>
 
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="chart-card h-100">
-          <div class="chart-card-header">
-            <div class="chart-card-meta">
-              <span class="chart-eyebrow">Incoming</span>
-              <span class="chart-title">Receipts</span>
-            </div>
+      <article class="chart-card dash-col-3">
+        <header class="chart-card-header">
+          <div class="chart-card-meta">
+            <span class="chart-eyebrow">Incoming</span>
+            <span class="chart-title">Receipts</span>
           </div>
-          <div class="chart-body">
-            <div id="receiptPieChart" style="width:100%; height:220px;"></div>
-          </div>
+        </header>
+        <div class="chart-body">
+          <div id="receiptPieChart" class="chart-sm"></div>
         </div>
-      </div>
+      </article>
 
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="chart-card h-100">
-          <div class="chart-card-header">
-            <div class="chart-card-meta">
-              <span class="chart-eyebrow">Warehouse</span>
-              <span class="chart-title">Internal Transfers</span>
-            </div>
+      <article class="chart-card dash-col-3">
+        <header class="chart-card-header">
+          <div class="chart-card-meta">
+            <span class="chart-eyebrow">Warehouse</span>
+            <span class="chart-title">Internal Transfers</span>
           </div>
-          <div class="chart-body">
-            <div id="transferPieChart" style="width:100%; height:220px;"></div>
-          </div>
+        </header>
+        <div class="chart-body">
+          <div id="transferPieChart" class="chart-sm"></div>
         </div>
-      </div>
+      </article>
 
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="chart-card h-100">
-          <div class="chart-card-header">
-            <div class="chart-card-meta">
-              <span class="chart-eyebrow">Reverse Logistics</span>
-              <span class="chart-title">Returns</span>
-            </div>
+      <article class="chart-card dash-col-3">
+        <header class="chart-card-header">
+          <div class="chart-card-meta">
+            <span class="chart-eyebrow">Reverse Logistics</span>
+            <span class="chart-title">Returns</span>
           </div>
-          <div class="chart-body">
-            <div id="returnPieChart" style="width:100%; height:220px;"></div>
-          </div>
+        </header>
+        <div class="chart-body">
+          <div id="returnPieChart" class="chart-sm"></div>
         </div>
-      </div>
+      </article>
 
-    </div>
+    </section>
 
+    {# ── Row 2: Sales trend (5) + top products per month (7) ── #}
+    <section class="dash-grid">
 
-
-    {# ── Row 2: Sales Trend & Top 5 Monthly Products ── #}
-    <div class="row g-3">
-
-      <div class="col-12 col-lg-5">
-        <div class="chart-card h-100">
-          <div class="chart-card-header">
-            <div class="chart-card-meta">
-              <span class="chart-eyebrow">12-Month Overview</span>
-              <span class="chart-title">Sales Trend</span>
-            </div>
+      <article class="chart-card dash-col-5">
+        <header class="chart-card-header">
+          <div class="chart-card-meta">
+            <span class="chart-eyebrow">12-Month Overview</span>
+            <span class="chart-title">Sales Trend</span>
           </div>
-          <div class="chart-body">
-            <div id="stockMovementChartDashboard" style="width:100%; height:320px;"></div>
-          </div>
+        </header>
+        <div class="chart-body">
+          <div id="stockMovementChartDashboard" class="chart-lg"></div>
         </div>
-      </div>
+      </article>
 
-      <div class="col-12 col-lg-7">
-        <div class="chart-card h-100">
-          <div class="chart-card-header">
-            <div class="chart-card-meta">
-              <span class="chart-eyebrow">12-Month Breakdown</span>
-              <span class="chart-title">Top 5 Products per Month</span>
-            </div>
+      <article class="chart-card dash-col-7">
+        <header class="chart-card-header">
+          <div class="chart-card-meta">
+            <span class="chart-eyebrow">12-Month Breakdown</span>
+            <span class="chart-title">Top 5 Products per Month</span>
           </div>
-          <div class="chart-body">
-            <div id="topProductsColumnChart" style="width:100%; height:320px;"></div>
-          </div>
+        </header>
+        <div class="chart-body">
+          <div id="topProductsColumnChart" class="chart-lg"></div>
         </div>
-      </div>
+      </article>
 
-    </div>
+    </section>
 
-       {# ── Row 3: Best Selling & Least Selling Products ── #}
-    <div class="row g-3 mb-4">
+    {# ── Row 3: Best / least selling products (2 x 6 cols) ── #}
+    <section class="dash-grid">
 
-      <div class="col-12 col-lg-6">
-        <div class="chart-card h-100">
-          <div class="chart-card-header">
-            <div class="chart-card-meta">
-              <span class="chart-eyebrow">Current Month</span>
-              <span class="chart-title">Best Selling Products</span>
-            </div>
+      <article class="chart-card dash-col-6">
+        <header class="chart-card-header">
+          <div class="chart-card-meta">
+            <span class="chart-eyebrow">Current Month</span>
+            <span class="chart-title">Best Selling Products</span>
           </div>
-          <div class="chart-body">
-            <div id="bestSellingChart" style="width:100%; height:300px;"></div>
-          </div>
+        </header>
+        <div class="chart-body">
+          <div id="bestSellingChart" class="chart-md"></div>
         </div>
-      </div>
+      </article>
 
-      <div class="col-12 col-lg-6">
-        <div class="chart-card h-100">
-          <div class="chart-card-header">
-            <div class="chart-card-meta">
-              <span class="chart-eyebrow">Current Month</span>
-              <span class="chart-title">Least Selling Products</span>
-            </div>
+      <article class="chart-card dash-col-6">
+        <header class="chart-card-header">
+          <div class="chart-card-meta">
+            <span class="chart-eyebrow">Current Month</span>
+            <span class="chart-title">Least Selling Products</span>
           </div>
-          <div class="chart-body">
-            <div id="leastSellingChart" style="width:100%; height:300px;"></div>
-          </div>
+        </header>
+        <div class="chart-body">
+          <div id="leastSellingChart" class="chart-md"></div>
         </div>
-      </div>
+      </article>
 
-    </div>
+    </section>
 
   </div>
 </div>

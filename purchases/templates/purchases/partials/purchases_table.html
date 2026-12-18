@@ -10,7 +10,7 @@
           hx-get="{% url 'purchases:purchases_list' %}"
           hx-trigger="input changed delay:500ms from:.toolbar-search,
                       change from:.toolbar-select,
-                      filters:changed"
+                      filters:changed, change from:.date-select-input"
           hx-target="#purchases-display"
           hx-replace-url="true">
 
@@ -24,6 +24,9 @@
         </h5>
 
         <div class="doc-toolbar__actions">
+
+            <span class="doc-toolbar__sep"></span>
+
 
           {# Search #}
           <div class="doc-search">
@@ -111,10 +114,11 @@
               </div>
 
               <div class="doc-filter__foot">
-                <button type="button" class="doc-filter__reset">
-                  Clear all
+                <button type="button" class="doc-filter__reset toolbar-clear-btn">
+                  <i class="ti ti-x"></i> Clear filters
                 </button>
               </div>
+
 
             </div>
           </details>
@@ -177,7 +181,7 @@
                   {{ purchase.partner.name|default:purchase.partner|slice:":1"|upper }}
                 </span>
 
-                {{ purchase.supplier }}
+                {{ purchase.partner }}
 
               </span>
             </td>
@@ -202,44 +206,21 @@
 
             {# Status #}
             <td class="col-center">
-
-              {% if purchase.status == "DRAFT" or purchase.status == "PENDING" %}
-
-                <span class="badge badge--draft">
-                  <i class="bi bi-pencil-square"></i> Draft
-                </span>
-
-              {% elif purchase.status == "CONFIRMED" %}
-
-                <span class="badge badge--paid">
-                  <i class="bi bi-check-circle-fill"></i> Confirmed
-                </span>
-
-              {% elif purchase.status == "PARTIALLY_RECEIVED" %}
-
-                <span class="badge badge--pending">
-                  <i class="bi bi-box-seam"></i> Partial
-                </span>
-
-              {% elif purchase.status == "RECEIVED" %}
-
-                <span class="badge badge--paid">
-                  <i class="bi bi-check-circle-fill"></i> Received
-                </span>
-
-              {% elif purchase.status == "CANCELLED" %}
-
-                <span class="badge badge--cancelled">
-                  <i class="bi bi-x-circle-fill"></i> Cancelled
-                </span>
-
-              {% else %}
-
-                <span class="badge">
-                  {{ purchase.status }}
-                </span>
-
-              {% endif %}
+        {% if purchase.status == "DRAFT" %}
+          <span class="badge badge--draft"><i class="bi bi-pencil-square"></i> RFQ</span>
+        {% elif purchase.status == "SENT" %}
+          <span class="badge badge-posted"><i class="bi bi-send-fill"></i> RFQ Sent</span>
+        {% elif purchase.status == "TO_APPROVE" %}
+          <span class="badge badge--completed"><i class="bi bi-x-check-fill"></i> To approve</span>
+        {% elif purchase.status == "CANCELLED" %}
+          <span class="badge badge--cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
+        {% elif purchase.status == "PURCHASE" %}
+          <span class="badge badge--partial"><i class="bi bi-circle-half"></i> Purchase</span>
+        {% elif purchase.status == "DONE" %}
+          <span class="badge badge--partial"><i class="bi bi-circle-half"></i> Locked/Done</span>
+        {% else %}
+          <span class="badge">{{ purchase.status }}</span>
+        {% endif %}
 
             </td>
 

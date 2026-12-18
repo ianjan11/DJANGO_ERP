@@ -2,49 +2,33 @@
 {% load humanize %}
 
 <div class="main-wrapper">
-  
-  <div class="invoice-card" style="margin-bottom: var(--spacing-16);">
+  <div class="doc-card">
 
-  
-
-  <div class="invoice-card">
-
-    <div class="table-toolbar">
-      <h5 class="table-toolbar-title">
+    <div class="doc-toolbar">
+      <h5 class="doc-toolbar__title">
         Profit and Loss
         <span class="badge badge--count">As of {{ target_date|date:"d M Y" }}</span>
       </h5>
-              <form method="get"
+      <form class="doc-toolbar__actions" method="get"
             hx-get="{% url 'accounting:profit_and_loss' %}"
             hx-trigger="change from:.date-select-input"
             hx-target="#accounting-display"
             hx-push-url="true">
         <div class="date-select-wrap">
           <i class="bi bi-calendar3 date-select-icon"></i>
-          <input type="date"
-                 class="date-select-input"
-                 name="target_date"
+          <input type="date" class="date-select-input" name="target_date"
                  value="{{ target_date|date:'Y-m-d' }}">
         </div>
       </form>
-
     </div>
 
-    {# Income #}
-    <div class="inv-table-wrap">
-      <table class="inv-table">
+    {# ── Income ── #}
+    <div class="doc-scroll">
+      <table class="doc-table rpt-table rpt-table--static">
         <thead>
+          <tr><th colspan="3" class="rpt-section-head">Income</th></tr>
           <tr>
-            <th colspan="3" style="background:var(--color-paper-white);
-                                   color:var(--color-deep-indigo);
-                                   font-size:var(--text-body-sm);
-                                   text-transform:none;
-                                   letter-spacing:0;">
-              Income
-            </th>
-          </tr>
-          <tr>
-            <th style="width:80px">Code</th>
+            <th class="rpt-w-80">Code</th>
             <th>Account</th>
             <th class="col-right">Balance</th>
           </tr>
@@ -60,47 +44,30 @@
           </tr>
           {% empty %}
           <tr>
-            <td colspan="3" class="table-empty">
-              <div class="table-empty-desc">No income accounts with balances.</div>
+            <td colspan="3" class="doc-table__empty">
+              <div class="doc-table__empty-desc">No income accounts with balances.</div>
             </td>
           </tr>
           {% endfor %}
         </tbody>
         <tfoot>
-          <tr style="border-top:1px solid var(--color-mist);
-                     background:var(--color-paper-white);">
-            <td colspan="2"
-                style="padding:var(--spacing-12) var(--spacing-16);
-                       font-weight:var(--font-weight-semibold);
-                       color:var(--color-deep-indigo);">
-              Total Income
-            </td>
-            <td class="col-right"
-                style="padding:var(--spacing-12) var(--spacing-16);">
-              <span class="td-amount">
-                {{ sections.INCOME.total|floatformat:2|intcomma }}
-              </span>
+          <tr class="rpt-total-row">
+            <td colspan="2" class="rpt-total-label">Total Income</td>
+            <td class="col-right">
+              <span class="td-amount">{{ sections.INCOME.total|floatformat:2|intcomma }}</span>
             </td>
           </tr>
         </tfoot>
       </table>
     </div>
 
-    {# Expenses #}
-    <div class="inv-table-wrap">
-      <table class="inv-table">
+    {# ── Expenses ── #}
+    <div class="doc-scroll">
+      <table class="doc-table rpt-table rpt-table--static">
         <thead>
+          <tr><th colspan="3" class="rpt-section-head">Expenses</th></tr>
           <tr>
-            <th colspan="3" style="background:var(--color-paper-white);
-                                   color:var(--color-deep-indigo);
-                                   font-size:var(--text-body-sm);
-                                   text-transform:none;
-                                   letter-spacing:0;">
-              Expenses
-            </th>
-          </tr>
-          <tr>
-            <th style="width:80px">Code</th>
+            <th class="rpt-w-80">Code</th>
             <th>Account</th>
             <th class="col-right">Balance</th>
           </tr>
@@ -111,53 +78,35 @@
             <td><span class="td-mono">{{ row.account_code }}</span></td>
             <td class="td-primary">{{ row.account_name }}</td>
             <td class="col-right">
-              <span class="td-amount td-amount--overdue">
-                {{ row.balance|floatformat:2|intcomma }}
-              </span>
+              <span class="td-amount rpt-amount--expense">{{ row.balance|floatformat:2|intcomma }}</span>
             </td>
           </tr>
           {% empty %}
           <tr>
-            <td colspan="3" class="table-empty">
-              <div class="table-empty-desc">No expense accounts with balances.</div>
+            <td colspan="3" class="doc-table__empty">
+              <div class="doc-table__empty-desc">No expense accounts with balances.</div>
             </td>
           </tr>
           {% endfor %}
         </tbody>
         <tfoot>
-          <tr style="border-top:1px solid var(--color-mist);
-                     background:var(--color-paper-white);">
-            <td colspan="2"
-                style="padding:var(--spacing-12) var(--spacing-16);
-                       font-weight:var(--font-weight-semibold);
-                       color:var(--color-deep-indigo);">
-              Total Expenses
-            </td>
-            <td class="col-right"
-                style="padding:var(--spacing-12) var(--spacing-16);">
-              <span class="td-amount td-amount--overdue">
-                {{ sections.EXPENSE.total|floatformat:2|intcomma }}
-              </span>
+          <tr class="rpt-total-row">
+            <td colspan="2" class="rpt-total-label">Total Expenses</td>
+            <td class="col-right">
+              <span class="td-amount rpt-amount--expense">{{ sections.EXPENSE.total|floatformat:2|intcomma }}</span>
             </td>
           </tr>
         </tfoot>
       </table>
     </div>
 
-    {# Net result #}
-    <div class="totals-container">
-      <div class="totals-row">
-        <span class="totals-label">
-          {% if net_income >= 0 %}Net Profit{% else %}Net Loss{% endif %}
-        </span>
-        <span class="totals-value totals-value--grand
-          {% if net_income < 0 %}td-amount--overdue{% endif %}">
-          {{ net_income|floatformat:2|intcomma }}
-        </span>
-      </div>
+    {# ── Net result ── #}
+    <div class="rpt-net">
+      <span class="rpt-net__label">{% if net_income >= 0 %}Net Profit{% else %}Net Loss{% endif %}</span>
+      <span class="rpt-net__value {% if net_income < 0 %}rpt-amount--negative{% endif %}">
+        {{ net_income|floatformat:2|intcomma }}
+      </span>
     </div>
 
   </div>
-
-</div>
 </div>

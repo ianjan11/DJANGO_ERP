@@ -20,6 +20,7 @@ from accounting.services.account_move_services.vendor.purchase_grni_account_move
 from accounting.services.account_resolver import resolve_account, invoice_line_role, Role
 from core.services.currency_exchange_service import _get_rate
 from purchases.models import PurchaseOrderLine
+from inventory.services.cost_and_valuation.valuation_and_costing_service import get_return_unit_cost
 from sales.models import SalesOrderLine
 
 ZERO = Decimal("0.00")
@@ -77,8 +78,6 @@ def _to_decimal(value) -> Decimal:
     if isinstance(value, Decimal):
         return value
     return Decimal(str(value))
-
-
 
 
 def _item_account(item, invoice, is_customer, fallback=None):
@@ -157,8 +156,14 @@ def _build_return_stock_lines(invoice, items, partner, issue_date, ref):
                 "return and let it be valued before posting this credit note."
             )
 
-        unit_cost = _to_decimal(product.product_cost or 0)
-        target = min(available, round2(qty * unit_cost))
+        # Clear the returned goods at the cost the RETURN recorded, not at today's product_cost: the
+        # average may have moved since, and a None cost must not turn into a zero clearing.
+        unit_cost = get_return_unit_cost(sale_line)
+        if unit_cost is None:
+            raise ValidationError(
+                f"No valued return found for sale line of '{product.name}'; complete and value the "
+                "return before posting this credit note.")
+        target = min(available, round2(qty * _to_decimal(unit_cost)))
         if target <= ZERO:
             continue
 

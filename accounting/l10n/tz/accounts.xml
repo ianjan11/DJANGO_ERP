@@ -68,6 +68,7 @@
     <account code="300000" account_type="account_type_equity" internal_type="other">Share Capital</account>
     <account code="310000" account_type="account_type_equity" internal_type="other">Retained Earnings</account>
     <account code="320000" account_type="account_type_equity_unaffected" internal_type="other">Current Year Earnings</account>
+    <account code="330000" account_type="account_type_equity" internal_type="other">Opening Balance Equity</account>
 
     <!-- ═══ INCOME ═══ -->
     <account code="400000" account_type="account_type_revenue" internal_type="other">Sales Revenue - Standard Rated</account>
