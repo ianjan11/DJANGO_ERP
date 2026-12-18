@@ -51,7 +51,7 @@
               <button type="submit" form="logout-form" class="cs-link">
                 <i class="bi bi-box-arrow-right"></i> Logout
               </button>
-              <button type="submit" class="cs-next" id="cs-next-btn" disabled>
+              <button type="submit" class="cs-next js-loading-button" id="cs-next-btn" disabled>
                 <span>Select</span> <i class="bi bi-arrow-right"></i>
               </button>
             </div>
@@ -80,7 +80,7 @@
       action="{% url 'users:create-first-company' %}"
       class="d-inline">
 
-    <button type="submit" class="btn btn-primary">
+    <button type="submit" class="btn btn-primary js-loading-button">
         <i class="bi bi-plus-circle"></i>
         <span>New</span>
     </button>

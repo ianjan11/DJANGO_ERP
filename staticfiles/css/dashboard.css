@@ -11,15 +11,15 @@
 /* Grid */
 .dash-nav-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: var(--spacing-24);
-  justify-items: center;
+   grid-template-columns: repeat(auto-fill, 120px);   /* was minmax(140px, 1fr) */
+  gap: var(--spacing-16);                            /* was spacing-24 */
+  justify-content: center;
 }
 
 /* Tile (card + label) */
 .dash-item {
   width: 100%;
-  max-width: 180px;
+  max-width: 120px;
 }
 
 .dash-item a {
@@ -45,9 +45,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--spacing-24);
   background: var(--surface-card);
-  border: 1px solid var(--color-mist);
+  padding: var(--spacing-16);                        /* was spacing-24 */
+  border-radius: var(--radius-lg);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-subtle);
   transition: transform .15s ease,
@@ -66,7 +66,7 @@
 .dash-label {
   display: block;
   text-align: center;
-  font-size: var(--text-body-sm);
+   font-size: var(--text-caption);                    /* optional: was text-body-sm */
   line-height: var(--leading-body-sm);
   font-weight: var(--font-weight-medium);
   color: var(--color-slate);
@@ -169,9 +169,7 @@
   .dash-label { font-size: var(--text-caption); }
 }
 
-@media (min-width: 1200px) {
-  .dash-nav-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
-}
+
 
 /* ═══════════════════════════════════════════════════════════
    CHART DASHBOARDS  (Sales · Purchases · Accounting · Inventory)
