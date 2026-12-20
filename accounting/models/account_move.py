@@ -41,7 +41,7 @@ class AccountMove(models.Model):
     move_type = models.CharField(max_length=20, choices=MoveType.choices)
     state = models.CharField(max_length=20, choices=State.choices, default=State.DRAFT)
 
-    issue_date = models.DateField(default=timezone.now)
+    issue_date = models.DateField(default=timezone.localdate)
     due_date = models.DateField(null=True, blank=True)
     posted_at = models.DateTimeField(null=True, blank=True)
     cancelled_at = models.DateTimeField(null=True, blank=True)
@@ -139,13 +139,6 @@ class AccountMove(models.Model):
         if not self.is_invoice and (self.fulfillment_location_id or self.origin_reference):
             raise ValidationError(f'{self.get_move_type_display()} entries do not carry invoice fields '
                                   '(fulfillment_location, origin_reference).')
-
-
-
-
-
-
-
 
     @cached_property
     def tax_summary(self) -> dict:

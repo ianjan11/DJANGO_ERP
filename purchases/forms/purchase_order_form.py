@@ -25,16 +25,20 @@ class PurchaseOrderForm(forms.ModelForm):
             'currency', 'payment_term', 'fulfillment_location'
         ]
         widgets = {
-            "expected_date": forms.DateInput(attrs={
+            "expected_date": forms.DateInput(
+                format='%Y-%m-%d',
+                attrs={
                 'type': 'date',
                 'id': 'expected_date',
                 'class': 'form-select purchase-header-field',
             }),
-            "issue_date": forms.DateInput(attrs={
-                'type': 'date',
-                'id': 'issue_date',
-                'class': 'form-select purchase-header-field',
-            }),
+            'issue_date': forms.DateInput(
+                format='%Y-%m-%d',
+                attrs={
+                    'type': 'date',
+                    'id': 'date-select',
+                    'class': 'form-select purchase-header-field',
+                }),
             'fulfillment_location': forms.Select(attrs={
                 'id': 'location-select',
                 'class': 'form-select form-select-sm select2-widget order-header-field',

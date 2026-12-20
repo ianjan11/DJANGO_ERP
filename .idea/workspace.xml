@@ -5,13 +5,48 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="45b7f3c0-8f21-4351-bbe9-0251d494e96a" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/SM_SYSTEM.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/SM_SYSTEM.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/accounting/forms/account_move_form.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/forms/account_move_form.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/accounting/models/account_move.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/models/account_move.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/accounting/services/account_move_services/finalize_manual_journal.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/services/account_move_services/finalize_manual_journal.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/accounting/services/account_move_services/shared/invoice/clearing.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/services/account_move_services/shared/invoice/clearing.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/accounting/services/aging_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/services/aging_service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/accounting/templates/accounting/journals/partials/journal_form.html" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/templates/accounting/journals/partials/journal_form.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/accounting/templates/accounting/journals/partials/journal_item_row.html" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/templates/accounting/journals/partials/journal_item_row.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/accounting/templates/accounting/journals/partials/journal_lines_editable.html" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/templates/accounting/journals/partials/journal_lines_editable.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/accounting/templates/accounting/journals/partials/journal_update_response.html" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/templates/accounting/journals/partials/journal_update_response.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/accounting/templates/accounting/move_templates/partials/move_update_response.html" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/templates/accounting/move_templates/partials/move_update_response.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/accounting/views/journal_entries/journal_entries.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/views/journal_entries/journal_entries.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/services/document_service/core/item_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/services/document_service/core/item_service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/services/document_service/core/payload_builder.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/services/document_service/core/payload_builder.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/services/document_service/core/validation_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/services/document_service/core/validation_service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/services/document_service/presentation/documentUIservice.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/services/document_service/presentation/documentUIservice.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/services/document_service/presentation/htmx_swap_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/services/document_service/presentation/htmx_swap_service.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/static/css/components/forms.css" beforeDir="false" afterPath="$PROJECT_DIR$/core/static/css/components/forms.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/static/css/components/htmx.css" beforeDir="false" afterPath="$PROJECT_DIR$/core/static/css/components/htmx.css" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/core/static/css/dashboard.css" beforeDir="false" afterPath="$PROJECT_DIR$/core/static/css/dashboard.css" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/static/js/general/row_listener.js" beforeDir="false" afterPath="$PROJECT_DIR$/core/static/js/general/row_listener.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/services/stock/product_accounts.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/services/stock/product_accounts.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/pickings/partials/picking_header_form.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/pickings/partials/picking_header_form.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/pickings/partials/picking_update_response.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/pickings/partials/picking_update_response.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/views/stock_package/opening_stock.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/views/stock_package/opening_stock.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/logs/core_events.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/core_events.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/logs/core_handlers.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/core_handlers.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/logs/sales_invoice.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/sales_invoice.log" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/purchases/forms/purchase_order_form.py" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/forms/purchase_order_form.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/purchases/models/purchase_order.py" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/models/purchase_order.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/purchases/templates/purchases/partials/purchase_form.html" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/templates/purchases/partials/purchase_form.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/purchases/templates/purchases/partials/purchase_header_form_inner.html" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/templates/purchases/partials/purchase_header_form_inner.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/purchases/templates/purchases/partials/purchase_update_response.html" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/templates/purchases/partials/purchase_update_response.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sales/forms/sales_order_form.py" beforeDir="false" afterPath="$PROJECT_DIR$/sales/forms/sales_order_form.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sales/models/sales_order.py" beforeDir="false" afterPath="$PROJECT_DIR$/sales/models/sales_order.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sales/static/js/sales/customer.js" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/sales/templates/sales/partials/order_form.html" beforeDir="false" afterPath="$PROJECT_DIR$/sales/templates/sales/partials/order_form.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sales/templates/sales/partials/order_update_response.html" beforeDir="false" afterPath="$PROJECT_DIR$/sales/templates/sales/partials/order_update_response.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/users/templates/users/dashboard.html" beforeDir="false" afterPath="$PROJECT_DIR$/users/templates/users/dashboard.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/users/templates/users/login.html" beforeDir="false" afterPath="$PROJECT_DIR$/users/templates/users/login.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/users/templates/users/register.html" beforeDir="false" afterPath="$PROJECT_DIR$/users/templates/users/register.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/users/templates/users/register_company.html" beforeDir="false" afterPath="$PROJECT_DIR$/users/templates/users/register_company.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/users/templates/users/select_company.html" beforeDir="false" afterPath="$PROJECT_DIR$/users/templates/users/select_company.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -44,6 +79,9 @@
   <component name="HighlightingSettingsPerFile">
     <setting file="file://$PROJECT_DIR$/accounting/services/reconciliation_service/reconciliation_service.py" root0="FORCE_HIGHLIGHTING" />
   </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="ProjectErrors" />
+  </component>
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 1
 }</component>
@@ -52,17 +90,18 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/home/kali11/PycharmProjects/DJANGO_ERP/inventory/templates/inventory/stock&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;reference.settingsdialog.project.grazie&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "DefaultHtmlFileTemplate": "HTML File",
+    "Python.account.executor": "Debug",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "last_opened_file_path": "/home/kali11/PycharmProjects/DJANGO_ERP/inventory/templates/inventory/stock",
+    "settings.editor.selected.configurable": "com.jetbrains.python.configuration.PyActiveSdkModuleConfigurable"
   }
-}</component>
+}]]></component>
   <component name="ReadonlyStatusHandler">
     <option name="SHOW_DIALOG" value="false" />
   </component>
@@ -179,7 +218,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/accounting/views/journal_entries/journal_entries.py</url>
-          <line>383</line>
+          <line>394</line>
           <option name="timeStamp" value="44" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -194,7 +233,7 @@
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/accounting/views/journal_entries/journal_entries.py</url>
-          <line>287</line>
+          <line>298</line>
           <option name="timeStamp" value="48" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
@@ -340,6 +379,11 @@
           <url>file://$PROJECT_DIR$/inventory/tests/test_opening_stock.py</url>
           <line>175</line>
           <option name="timeStamp" value="119" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/sales/views/orders_updates.py</url>
+          <line>283</line>
+          <option name="timeStamp" value="122" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

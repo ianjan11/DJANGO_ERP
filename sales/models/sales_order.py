@@ -58,7 +58,7 @@ class SalesOrder(models.Model):
         null=True, blank=True,
         related_name='sales_orders_created',
     )
-    issue_date = models.DateField(default=timezone.now)
+    issue_date = models.DateField(default=timezone.localdate)
     confirmed_at = models.DateTimeField(null=True, blank=True)
     delivered_at = models.DateTimeField(null=True, blank=True)
 

@@ -37,9 +37,6 @@ class UIResponseService:
         ui_plan = payload.get("ui_plan") or {"swap": [], "triggers": []}
         swap_targets: List[str] = ui_plan.get("swap") or []
 
-        if not swap_targets:
-            return HttpResponse(status=204)
-
 
         triggers: List[Union[str, Dict[str, Any]]] = ui_plan.get("triggers") or []
 
@@ -47,7 +44,6 @@ class UIResponseService:
         # Return 204 No Content if HTMX has nothing to swap or trigger
         if not swap_targets and not triggers:
             return HttpResponse(status=204)
-
         # =====================================================
         # 2. SNAPSHOT & VALIDATION METADATA
         # =====================================================

@@ -1,111 +1,122 @@
-/* ── Dashboard / App launcher ─────────────────────────── */
+/* ═══════════════════════════════════════════════════════════
+   APP LAUNCHER (Odoo-style)
+   Markup:
+     <div class="dash-wrapper">
+       <div class="dash-nav-grid">
+         <div class="dash-item">
+           <a href="…">
+             <div class="dash-nav-card"><img class="dash-img" alt="…"></div>
+             <span class="dash-label">…</span>
+           </a>
+         </div>
+       </div>
+     </div>
+   A .dash-item without an <a> is shown as "coming soon".
+   ═══════════════════════════════════════════════════════════ */
+
+/* Soft lavender canvas, only while the launcher is on screen.
+   If your base layout paints its own background on body or a
+   wrapper, remove it there or point this rule at that wrapper. */
+body:has(.dash-nav-grid) {
+  background-attachment: fixed;
+}
 
 .dash-wrapper {
   flex: 1;
   width: 100%;
-  max-width: var(--page-max-width);
+  max-width: 1000px;
   margin: 0 auto;
   padding: var(--spacing-40) var(--page-padding, var(--spacing-16));
 }
 
-/* Grid */
+/* Grid: fixed-width cells, centred, wraps like Odoo */
 .dash-nav-grid {
   display: grid;
-   grid-template-columns: repeat(auto-fill, 120px);   /* was minmax(140px, 1fr) */
-  gap: var(--spacing-16);                            /* was spacing-24 */
+  grid-template-columns: repeat(auto-fill, 112px);
   justify-content: center;
+  gap: 12px 8px;
 }
 
-/* Tile (card + label) */
+/* Cell = icon + label. The whole cell is the hover target. */
 .dash-item {
-  width: 100%;
-  max-width: 120px;
+  width: 112px;
 }
 
-.dash-item a {
+.dash-item a,
+.dash-item:not(:has(a)) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-12);
+  gap: 8px;
+  padding: 12px 6px 10px;
   text-decoration: none;
   color: inherit;
-  border-radius: var(--radius-cards);
+  border-radius: 14px;
+  transition: background .15s ease;
 }
 
-/* Keyboard focus */
+.dash-item a:hover {
+  background: rgba(255, 255, 255, .55);
+}
+
 .dash-item a:focus-visible {
   outline: 2px solid var(--color-sky-blue);
-  outline-offset: 4px;
+  outline-offset: 2px;
 }
 
-/* Icon card */
+/* Icon tile */
 .dash-nav-card {
-  width: 100%;
-  aspect-ratio: 1 / 1;
+  width: 76px;
+  height: 76px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--surface-card);
-  padding: var(--spacing-16);                        /* was spacing-24 */
-  border-radius: var(--radius-lg);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-subtle);
-  transition: transform .15s ease,
-              box-shadow .15s ease,
-              border-color .15s ease;
+  padding: 14px;
+  background: #fff;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 2px 8px rgba(31, 42, 103, .12);
+  transition: transform .15s ease, box-shadow .15s ease;
 }
 
 .dash-img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  transition: transform .15s ease;
+}
+
+.dash-item a:hover .dash-nav-card {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(31, 42, 103, .18);
+}
+
+.dash-item a:active .dash-nav-card {
+  transform: translateY(0);
 }
 
 /* Label */
 .dash-label {
   display: block;
   text-align: center;
-   font-size: var(--text-caption);                    /* optional: was text-body-sm */
-  line-height: var(--leading-body-sm);
+  font-size: 12px;
+  line-height: 1.3;
   font-weight: var(--font-weight-medium);
-  color: var(--color-slate);
+  color: #3d4468;
   transition: color .12s ease;
-}
-
-/* Hover (linked tiles only) */
-.dash-item a:hover .dash-nav-card {
-  transform: translateY(-3px);
-  border-color: var(--color-fog);
-  box-shadow: var(--shadow-sm);
-}
-
-.dash-item a:hover .dash-img {
-  transform: scale(1.04);
 }
 
 .dash-item a:hover .dash-label {
   color: var(--color-deep-indigo);
-  font-weight: var(--font-weight-semibold);
 }
 
-.dash-item a:active .dash-nav-card {
-  transform: translateY(-1px);
-}
-
-/* Tiles without a link (Knowledge, Documents): shown as "coming soon" */
+/* Tiles without a link: "coming soon" */
 .dash-item:not(:has(a)) {
-  opacity: .55;
+  opacity: .5;
   cursor: not-allowed;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--spacing-12);
 }
 
 .dash-item:not(:has(a)) .dash-nav-card {
   box-shadow: none;
-  background: var(--surface-canvas);
 }
 
 .dash-item:not(:has(a)) .dash-img {
@@ -156,19 +167,31 @@
   outline-offset: 2px;
 }
 
-
+/* ── Launcher on phones: 4-up like Odoo mobile ────────── */
 @media (max-width: 575px) {
   .dash-toolbar { margin-bottom: var(--spacing-16); }
-  .dash-switch span { display: none; } /* icon-only on phones, like the navbar */
+  .dash-switch span { display: none; }       /* icon-only on phones */
   .dash-wrapper { padding-top: var(--spacing-24); }
-  .dash-nav-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--spacing-16);
-  }
-  .dash-nav-card { padding: var(--spacing-12); border-radius: var(--radius-lg); }
-  .dash-label { font-size: var(--text-caption); }
-}
 
+  .dash-nav-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px 4px;
+  }
+
+  .dash-item { width: 100%; }
+
+  .dash-item a,
+  .dash-item:not(:has(a)) { padding: 8px 2px; }
+
+  .dash-nav-card {
+    width: 60px;
+    height: 60px;
+    padding: 11px;
+    border-radius: 15px;
+  }
+
+  .dash-label { font-size: 11px; }
+}
 
 
 /* ═══════════════════════════════════════════════════════════
@@ -267,6 +290,7 @@
   }
 }
 
+
 /* ── Card ─────────────────────────────────────────────────── */
 .dashboard-page .chart-card {
   display: flex;
@@ -281,7 +305,9 @@
   transition: box-shadow .15s ease;
 }
 
-.dashboard-page .chart-card:hover { box-shadow: 0 12px 34px rgba(31, 42, 103, 0.14); }
+.dashboard-page .chart-card:hover {
+  box-shadow: 0 12px 34px rgba(31, 42, 103, 0.14);
+}
 
 
 /* ── Header ───────────────────────────────────────────────── */
@@ -344,8 +370,6 @@
   min-width: 0;
   padding: var(--spacing-12) 0 var(--spacing-8);
 }
-
-
 
 /* Chart container: full width, height from a size class (no inline styles) */
 .chart-body > div {
@@ -432,12 +456,14 @@
   }
 
   .dashboard-page .chart-card { padding: 14px 12px 8px; }
-   .chart-body { padding: var(--spacing-8) 0 var(--spacing-4); }
+  .chart-body { padding: var(--spacing-8) 0 var(--spacing-4); }
 }
 
 /* ── Reduced motion ───────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   .dashboard-page .chart-card { transition: none; }
+  .dash-item a,
+  .dash-nav-card { transition: none; }
   .chart-body > div:empty {
     animation: none;
     background: var(--color-paper-white);

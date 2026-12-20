@@ -98,10 +98,6 @@ def get_empty_form(request):
 @require_POST
 def create_opening_stock(request):
 
-    for key, value in request.POST.items():
-        if key.startswith("items-"):
-            print(key, value)
-
     company = request.company
     user = request.user
 

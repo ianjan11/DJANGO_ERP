@@ -18,7 +18,11 @@ class DocumentUIService:
     DATE_FIELDS = {"issue_date", "due_date", "expected_date"}
     LOCATION_FIELDS = {"fulfillment_location"}
     CURRENCY_FIELDS = {"currency"}
-    OTHER_FIELDS = {"payment_term, status, reference, notes"}
+    OTHER_FIELDS = {"payment_term", "status", "reference", "notes"}
+
+    HEADER_RERENDER_FIELDS = PARTNER_FIELDS | LOCATION_FIELDS | CURRENCY_FIELDS
+
+
 
     def build_ui_plan(
         self,
@@ -75,14 +79,18 @@ class DocumentUIService:
 
         # Partner, dates, location and currency all re-render the header.
         # Currency also changes the symbol shown in totals.
-        if (
-            self.PARTNER_FIELDS
-            | self.DATE_FIELDS
-            | self.LOCATION_FIELDS
-            | self.CURRENCY_FIELDS
-            | self.OTHER_FIELDS
-        ) & changed_fields:
+        if self.HEADER_RERENDER_FIELDS & changed_fields:
             header_resync()
+
+
+        # if (
+        #     self.PARTNER_FIELDS
+        #     | self.DATE_FIELDS
+        #     | self.LOCATION_FIELDS
+        #     | self.CURRENCY_FIELDS
+        #     | self.OTHER_FIELDS
+        # ) & changed_fields:
+        #     header_resync()
 
 
         if self.LOCATION_FIELDS & changed_fields:

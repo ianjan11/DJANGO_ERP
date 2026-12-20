@@ -22,11 +22,15 @@ class SalesOrderForm(forms.ModelForm):
         model = SalesOrder
         fields = ['issue_date', 'partner', 'fulfillment_location', 'currency', 'payment_term', 'notes',]
         widgets = {
-            'issue_date': forms.DateInput(attrs={
-                'type': 'date',
-                'id': 'date-select',
-                'class': 'form-select order-header-field ',
-            }),
+
+            'issue_date': forms.DateInput(
+                format='%Y-%m-%d',
+                attrs={
+                    'type': 'date',
+                    'id': 'date-select',
+                    'class': 'form-select order-header-field',
+                }),
+
             'partner': forms.Select(attrs={
                 'id': 'partner-select',
                 'class': 'form-select form-select-sm select2-widget order-header-field',
@@ -76,11 +80,14 @@ class SalesOrderForm(forms.ModelForm):
                 company=self.company,
             )
 
+
         # Lock form fields if the sales order instance is in a locked status
         doc_status = getattr(self.instance, 'status', None) or getattr(self.instance, 'state', None)
         if doc_status in LOCKED_STATUSES:
             for field in self.fields.values():
                 field.disabled = True
+
+
 
 
 class SalesOrderLineForm(forms.ModelForm):

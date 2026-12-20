@@ -402,7 +402,6 @@ class DocumentValidationService:
         discounted_r = self._round_money(discounted_unit_price, doc_currency)
         floor_r = self._round_money(floor, doc_currency)
 
-        print(discounted_r, floor_r)
 
         if discounted_r < floor_r:
             basis = ("the product cost" if cost_binds

@@ -6,7 +6,7 @@
     hx-swap="none"
     hx-sync="closest form:queue last"
     data-row-type="journal"
-    hx-trigger=" save-row, change[rowReady(event, false)], keyup[rowReady(event, true)] changed delay:600ms"
+    hx-trigger="save-row, change[rowReady(event, false)], keyup[rowReady(event, true)] changed delay:600ms"
 >
   <td style="display:none">
     {{ form.id }}
@@ -26,6 +26,13 @@
     {{ form.partner }}
     {% if form.partner.errors %}
       <div class="invalid-feedback d-block">{{ form.partner.errors.0 }}</div>
+    {% endif %}
+  </td>
+
+    <td class="td-editable">
+    {{ form.date }}
+    {% if form.date.errors %}
+      <div class="invalid-feedback d-block">{{ form.date.errors.0 }}</div>
     {% endif %}
   </td>
 
@@ -51,7 +58,6 @@
   </td>
 
   <td class="col-center">
-
       <button
         type="button"
         class="page-btn text-danger js-loading-button"

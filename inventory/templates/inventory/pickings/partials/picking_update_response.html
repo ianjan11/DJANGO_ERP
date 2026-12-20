@@ -1,8 +1,6 @@
 {% if swap.header %}
-<hx-partial hx-target="#header-form-wrapper" hx-swap="outerHTML">
-    <div class="detail-cols ">
+<hx-partial hx-target="#header-form-wrapper" hx-swap="innerHTML">
    {% include 'inventory/pickings/partials/picking_header_form.html' %}
-  </div>
 </hx-partial>
 {% endif %}
 

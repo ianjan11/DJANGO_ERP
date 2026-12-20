@@ -1,8 +1,6 @@
 {% if swap.header %}
-<hx-partial hx-target="#header-form-wrapper" hx-swap="outerHTML">
-        <div class="doc-cols ">
+<hx-partial hx-target="#header-form-wrapper" hx-swap="innerHTML">
         {% include "accounting/journals/partials/header_form_inner.html" %}
-    </div>
 </hx-partial>
 {% endif %}
 

@@ -10,6 +10,7 @@ from core.services.document_service.field_normalize_service import FieldNormaliz
 from core.utils.result import ok, fail
 from decimal import Decimal, ROUND_HALF_UP
 from accounting.services.account_resolver import Role, resolve_account, invoice_line_role
+from datetime import date, datetime
 
 normalizer = FieldNormalizerService()
 logger = logging.getLogger("sales.invoice")
@@ -59,6 +60,8 @@ class ItemsService:
         "debit": Decimal,
         "credit": Decimal,
         "memo": str,
+        "date": date,
+
     }
 
     PRODUCT_ONLY_FIELDS = {
@@ -811,6 +814,7 @@ class ItemsService:
         tax_manager.set(new_tax_ids)
         return {"old": sorted(old_tax_ids), "new": sorted(new_tax_ids)}
 
+
     def _coerce(self, field, value):
         if value is None or value == "":
             if field in self.ZERO_DEFAULT_FIELDS:
@@ -818,13 +822,28 @@ class ItemsService:
             return None
 
         cast = self.UPDATABLE_FIELDS.get(field)
+
         if cast is None:
             return value
 
         try:
             if cast is Decimal:
                 return Decimal(str(value))
+
+            if cast is date:
+                if isinstance(value, datetime):
+                    return value.date()
+
+                if isinstance(value, date):
+                    return value
+
+                return date.fromisoformat(str(value).strip())
+
             return cast(value)
-        except (ValueError, TypeError):
-            logger.warning("Coercion failed for field=%s value=%r cast=%s", field, value, cast)
-            return value
+
+        except (ValueError, TypeError, ArithmeticError):
+            logger.warning(
+                "Coercion failed for field=%s value=%r cast=%s",
+                field, value, cast
+            )
+            raise ValueError(f"Invalid value for {field}")

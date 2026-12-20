@@ -44,6 +44,12 @@ def finalize_manual_journal_post(move, user):
     for line in lines:
         if not  line.partner_id:
           line.partner_id = move.partner_id
+        if line.credit == 0 and line.debit == 0:
+            raise ValidationError(
+                "Line must have credit or debit greater than 0 "
+            )
+
+
         line.date = move.issue_date
 
     AccountMoveLine.objects.bulk_update(lines, ['partner', 'date'])

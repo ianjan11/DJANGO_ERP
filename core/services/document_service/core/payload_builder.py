@@ -160,6 +160,7 @@ def build_payload(post, doc_type):
             "partner_id":       normalizer.to_int(post.get(f"{prefix}-partner")),
             "debit":            normalizer.to_decimal(post.get(f"{prefix}-debit")),
             "credit":           normalizer.to_decimal(post.get(f"{prefix}-credit")),
+            "date":             normalizer.to_date(post.get(f"{prefix}-date")),
             "taxes":            post.getlist(f"{prefix}-taxes"),
             "delete":           post.get(f"{prefix}-DELETE") == "on",
             "index":            index,
@@ -168,6 +169,7 @@ def build_payload(post, doc_type):
             "taxes_touched": post.get(f"{prefix}-taxes_touched") == "1",
 
         }
+
 
 
         if doc_type in ("sales_invoice", "supplier_invoice", "entry",):

@@ -25,7 +25,7 @@
 
 /* Customize how the specific designated row removes itself */
 ::view-transition-old(active-deleted-row) {
-  animation: row-fade-out 0.2s ease forward;
+  animation: row-fade-out 0.2s ease forwards;
 }
 ::view-transition-new(active-deleted-row) {
   display: none; /* No new element replaces it directly inside this slot */

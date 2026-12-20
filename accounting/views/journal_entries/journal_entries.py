@@ -157,6 +157,17 @@ def journal_entries(request):
             journal_line_count=0,
         )
     )
+    invoices_to_exclude = qs.filter(
+        move_type__in=(AccountMove.MoveType.OUT_INVOICE,AccountMove.MoveType.IN_INVOICE,
+                       AccountMove.MoveType.OUT_REFUND, AccountMove.MoveType.OUT_REFUND),
+        state__in= (AccountMove.State.CANCELLED, AccountMove.State.DRAFT, )
+    )
+
+
+    qs = qs.exclude(
+        id__in = invoices_to_exclude
+    )
+
 
     search_move = request.GET.get("search_move")
     if search_move:

@@ -94,7 +94,6 @@ def populate_product_accounts(product):
         getter_name, company_key = PRODUCT_ACCOUNT_SOURCES[field]
         account = _resolve(product, getter_name, company_key)
 
-        print(account)
 
         if account is None:
             missing.append(field.replace("_", " "))

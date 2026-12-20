@@ -17,8 +17,8 @@
    ═══════════════════════════════════════════ */
 :root {
   /* layout */
-  --form-label-width:  clamp(88px, 30%, 150px);   /* grows/shrinks with its container */
-  --form-gap:          var(--spacing-12);          /* space between label and field   */
+  --form-label-width: clamp(72px, 22%, 110px);   /* grows/shrinks with its container */
+  --form-gap:          var(--spacing-8);          /* space between label and field   */
   --form-control-max:  none;                       /* e.g. 400px to cap field width   */
 
   /* field look (no borders — a soft fill carries the affordance) */

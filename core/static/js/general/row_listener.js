@@ -10,7 +10,7 @@
 (function () {
     const LINE_CONFIG = {
         changeFields: ['product', 'quantity', 'price_unit', 'discount_percent',
-                       'taxes', 'account', 'product_uom', 'description', 'memo','narration','note', 'notes','ref',],
+                       'taxes', 'account', 'product_uom', 'description', 'memo','narration','note', 'notes','ref','date',],
         typingFields: ['quantity', 'price_unit', 'discount_percent', 'description'],
         required: ['product', 'quantity'],          // let the server fill the rest
         requiredTyping: [],
@@ -23,15 +23,15 @@
         purchase: LINE_CONFIG,
 
         journal: {
-            changeFields: ['account', 'partner', 'memo', 'debit', 'credit', "narration", "ref",],
+            changeFields: ['account', 'partner', 'memo', 'debit', 'credit', "narration", "ref","date",],
             typingFields: ['memo', 'debit', 'credit','narration', 'ref'],
             required: ['account'],
             requiredTyping: [],
-            anyOf: [['debit', 'credit']],   // need a debit or a credit
+            anyOf: [],
         },
 
         stock_move: {
-            changeFields: ['product', 'quantity', 'product_uom', 'source_location', 'dest_location', 'note','origin,'],
+            changeFields: ['product', 'quantity', 'product_uom', 'source_location', 'dest_location', 'note','origin',],
             typingFields: ['quantity', 'note','origin'],
             required: ['product', 'quantity'],      // locations fall back to header if blank
             requiredTyping: [],

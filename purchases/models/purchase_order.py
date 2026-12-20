@@ -70,7 +70,7 @@ class PurchaseOrder(models.Model):
 
     )
 
-    issue_date = models.DateField(default=timezone.now)       # Odoo: date_order
+    issue_date = models.DateField(default=timezone.localdate)
     expected_date = models.DateField(null=True, blank=True)   # Odoo: date_planned
 
     product_uom = models.ForeignKey('inventory.Uom', on_delete=models.PROTECT, null=True, blank=True,

@@ -32,7 +32,9 @@ class MoveForm(forms.ModelForm):
             'currency', 'fulfillment_location', 'ref', 'journal', 'narration'
         ]
         widgets = {
-            'issue_date': forms.DateInput(attrs={
+            'issue_date': forms.DateInput(
+                format='%Y-%m-%d',
+                attrs={
                 'type': 'date',
                 'id': 'date-select',
                 'class': 'form-select move-header-field',
@@ -112,7 +114,7 @@ class MoveLineForm(forms.ModelForm):
         fields = [
             'id', 'line_type', 'product', 'quantity', 'product_uom',
             'price_unit', 'taxes', 'discount_percent', 'description',
-            'account', 'debit', 'credit', 'memo', 'partner',
+            'account', 'debit', 'credit', 'memo', 'partner','date',
         ]
         widgets = {
             'id': forms.HiddenInput(),
@@ -123,9 +125,15 @@ class MoveLineForm(forms.ModelForm):
             }),
 
             'partner': forms.Select(attrs={
-                'id': 'partner-select2',
                 'class': 'form-select form-select-sm select2-widget'
             }),
+
+            'date': forms.DateInput(
+                format='%Y-%m-%d',
+                attrs={
+                    'type': 'date',
+                    'class': 'form-select',
+                }),
 
             'product_uom': forms.Select(attrs={
                 'class': 'product form-select form-select-sm select2-widget',

@@ -46,17 +46,17 @@
     </div>
 
     <form id="purchase-header-form"
-          hx-post="{% url 'purchases:purchase_update' %}"
-          hx-trigger="change from:.purchase-header-field delay:300ms"
-          hx-swap="none"
-          hx-sync="this:queue last">
+      hx-post="{% url 'purchases:purchase_update' %}"
+      hx-trigger="change[event.target.classList.contains('purchase-header-field')] delay:300ms"
+      hx-swap="none"
+      hx-sync="this:queue last">
 
       {% csrf_token %}
       <input type="hidden" name="purchase_id" value="{{ purchase.id }}">
       <input type="hidden" name="status" value="{{ purchase.status }}">
 
       {# ══════════ HEADER: two-column ══════════ #}
-      <div class="doc-cols">
+        <div class="doc-cols" id="header-form-wrapper">
         {% include "purchases/partials/purchase_header_form_inner.html" %}
       </div>
 
