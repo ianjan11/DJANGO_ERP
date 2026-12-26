@@ -41,7 +41,7 @@
             hx-swap="outerHTML"
             hx-confirm="Create an invoice from this sales order?"
             hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
-            <i class="bi bi-receipt"></i> Convert to Invoice
+            <i class="bi bi-receipt"></i> Create Invoice
         </button>
     {% endif %}
 
@@ -92,5 +92,10 @@
        class="btn btn-secondary">
         <i class="bi bi-box-seam"></i> Deliveries
     </a>
+
+    <a href="{% url 'accounting:get_invoices' %}?sale_order={{ order.id }}" class="btn btn-secondary">
+    <i class="bi bi-receipt"></i> Invoices
+   </a>
+
     {% endif %}
 </div>

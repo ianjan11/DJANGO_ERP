@@ -13,7 +13,7 @@ from .reports.aging_reports.aging_reports import ar_aging_report, ap_aging_repor
 
 from .move_views.move_updates import  (invoice_item_row, invoice_update, invoice_totals)
 from .move_views.move_list import (customer_invoices, vendor_invoices,
-                                   vendor_credit_notes_view , customer_credit_notes_view)
+                                   vendor_credit_notes_view , customer_credit_notes_view, get_invoices)
 
 from .move_views.move_updates import (invoice_update, invoice_totals, invoice_create_or_detail,
                                       invoice_item_row,

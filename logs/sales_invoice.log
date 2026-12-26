@@ -102,3 +102,9 @@
 [INFO] 2026-12-26 12:27:32,751 sales.invoice apply_state: ui plan: {'swap': ['header', 'items', 'totals'], 'triggers': []}
 [INFO] 2026-12-26 12:27:32,752 sales.invoice apply_state: Pre-save — errors: {} | row_errors: {}
 [INFO] 2026-12-26 12:27:32,753 sales.invoice apply_state: Document type=sales_order pk=24 saved successfully.
+[DEBUG] 2026-12-26 17:44:38,070 sales.invoice order_to_invoice: Created invoice 44 from sales_order
+[DEBUG] 2026-12-26 17:55:56,211 sales.invoice order_to_invoice: Created invoice 45 from sales_order
+[DEBUG] 2026-12-26 17:58:07,032 sales.invoice order_to_invoice: Created invoice 46 from purchase_order
+[INFO] 2026-12-26 18:08:54,486 sales.invoice handle_order_sent: Sales Order 24 marked as sent by user 50de0d1b-d29f-4957-a8e8-3590e73140e0
+[INFO] 2026-12-26 18:08:57,167 sales.invoice handle_order_confirmed: Sales Order 24 confirmed by user 50de0d1b-d29f-4957-a8e8-3590e73140e0
+[DEBUG] 2026-12-26 18:09:07,314 sales.invoice order_to_invoice: Created invoice 48 from sales_order

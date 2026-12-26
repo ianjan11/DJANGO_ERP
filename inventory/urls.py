@@ -7,8 +7,6 @@ urlpatterns = [
    path('inventory/dashboard/', views.inventory_dashboard, name='inventory_dashboard'),
 
    path("inventory/pickings/", views.get_pickings, name="get_pickings"),
-
-
    path("inventory/receipts/", views.receipts_view, name="receipt_list"),
     path("inventory/deliveries/", views.deliveries_view, name="delivery_list"),
     path("inventory/returns/", views.returns_view, name="return_list"),

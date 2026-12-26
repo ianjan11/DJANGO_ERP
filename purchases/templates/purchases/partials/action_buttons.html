@@ -102,6 +102,10 @@
         class="btn btn-secondary">
         <i class="bi bi-box-seam"></i> Receipts
     </a>
-    {% endif %}
 
+    <a href="{% url 'accounting:get_invoices' %}?purchase_order={{ purchase.id }}" class="btn btn-secondary">
+    <i class="bi bi-receipt"></i> Bills
+</a>
+
+    {% endif %}
 </div>

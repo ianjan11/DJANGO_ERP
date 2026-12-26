@@ -50,6 +50,7 @@ urlpatterns = [
     path('accounting/journals/auto_reconcile/', views.auto_reconcile_journal, name='auto_reconcile_journal'),
     path('accounting/journals/reconcile-invoice/', views.reconcile_from_invoice, name='reconcile_from_invoice'),
 
+    path('accounting/invoices/', views.get_invoices, name='get_invoices'),
     path('accounting/invoices/customer', views.customer_invoices, name='customer_invoices'),
     path('accounting/invoices/vendor', views.vendor_invoices, name='vendor_invoices'),
     path('accounting/invoices/update/', views.invoice_update, name='invoice_update'),

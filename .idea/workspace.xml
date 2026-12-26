@@ -6,53 +6,17 @@
   <component name="ChangeListManager">
     <list default="true" id="45b7f3c0-8f21-4351-bbe9-0251d494e96a" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dockerfile" beforeDir="false" afterPath="$PROJECT_DIR$/Dockerfile" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/SM_SYSTEM/settings/base.py" beforeDir="false" afterPath="$PROJECT_DIR$/SM_SYSTEM/settings/base.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/SM_SYSTEM/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/SM_SYSTEM/urls.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounting/services/invoice/to_invoice_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/services/invoice/to_invoice_service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounting/static/accounting/js/credit-note.js" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/static/accounting/js/credit-note.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounting/templates/accounting/journals/partials/action_buttons.html" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/templates/accounting/journals/partials/action_buttons.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounting/templates/accounting/move_templates/partials/action_buttons.html" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/templates/accounting/move_templates/partials/action_buttons.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounting/templates/accounting/move_templates/partials/credit_note_modal.html" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/templates/accounting/move_templates/partials/credit_note_modal.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounting/templates/accounting/payments_templates/partials/action_buttons.html" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/templates/accounting/payments_templates/partials/action_buttons.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounting/templates/accounting/payments_templates/partials/payment_details_partial.html" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/templates/accounting/payments_templates/partials/payment_details_partial.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounting/templates/accounting/payments_templates/partials/payment_form_partial.html" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/templates/accounting/payments_templates/partials/payment_form_partial.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounting/templates/accounting/payments_templates/partials/payment_modal.html" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/templates/accounting/payments_templates/partials/payment_modal.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounting/views/payments/pre_payments.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/views/payments/pre_payments.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/services/document_service/core/document_orchestrator.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/services/document_service/core/document_orchestrator.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/services/document_service/core/payload_merge_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/services/document_service/core/payload_merge_service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/static/css/modal.css" beforeDir="false" afterPath="$PROJECT_DIR$/core/static/css/modal.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/static/js/general/row_listener.js" beforeDir="false" afterPath="$PROJECT_DIR$/core/static/js/general/row_listener.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/templates/data_exchange/import_partial.html" beforeDir="false" afterPath="$PROJECT_DIR$/data_exchange/templates/data_exchange/import_partial.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/forms/stock_operation_form.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/forms/stock_operation_form.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/models/stock_move.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/models/stock_move.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/models/stock_picking.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/models/stock_picking.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/services/stock_Picking/allocate_stock.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/services/stock_Picking/allocate_stock.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/services/stock_Picking/picking_state_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/services/stock_picking_document_service/picking_state_service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/services/stock_picking_document_service/core/picking_move_header_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/services/stock_picking_document_service/core/picking_move_header_service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/services/stock_picking_document_service/core/stock_move_item_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/services/stock_picking_document_service/core/stock_move_item_service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/services/stock_picking_document_service/core/stock_move_validation_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/services/stock_picking_document_service/core/stock_move_validation_service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/services/stock_picking_document_service/picking_document_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/services/stock_picking_document_service/picking_document_service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/static/js/pickings/return.js" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/static/js/pickings/return.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/base.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/pickings/partials/action_buttons.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/pickings/partials/action_buttons.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/pickings/partials/item_row.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/pickings/partials/item_row.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/pickings/partials/picking_details_partial.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/pickings/partials/picking_details_partial.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/pickings/partials/picking_form.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/pickings/partials/picking_form.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/pickings/partials/return_modal.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/pickings/partials/return_modal.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/accounting/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/urls.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/accounting/views/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/views/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/accounting/views/move_views/move_list.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/views/move_views/move_list.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/documents/templates/documents/_pdf_actions.html" beforeDir="false" afterPath="$PROJECT_DIR$/documents/templates/documents/_pdf_actions.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/inventory/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/urls.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/views/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/views/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/views/pickings/picking_details.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/views/pickings/picking_details.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/views/pickings/returns.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/views/pickings/returns.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/landed_cost/services/landed_cost_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/landed_cost/services/landed_cost_service.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/logs/core_events.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/core_events.log" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/logs/core_handlers.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/core_handlers.log" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/logs/sales_invoice.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/sales_invoice.log" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/purchases/forms/purchase_order_form.py" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/forms/purchase_order_form.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/purchases/templates/purchases/partials/action_buttons.html" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/templates/purchases/partials/action_buttons.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sales/templates/sales/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/sales/templates/sales/base.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/sales/templates/sales/partials/action_buttons.html" beforeDir="false" afterPath="$PROJECT_DIR$/sales/templates/sales/partials/action_buttons.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/factories/stock_quant_factory.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/factories/stock_quant_factory.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -96,20 +60,20 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "DefaultHtmlFileTemplate": "HTML File",
-    "Python.account.executor": "Debug",
-    "Python.admin.executor": "Run",
-    "Python.picking_state_service.executor": "Debug",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "git-widget-placeholder": "main",
-    "last_opened_file_path": "/home/kali11/PycharmProjects/DJANGO_ERP/documents",
-    "settings.editor.selected.configurable": "reference.settingsdialog.project.grazie"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
+    &quot;Python.account.executor&quot;: &quot;Debug&quot;,
+    &quot;Python.admin.executor&quot;: &quot;Run&quot;,
+    &quot;Python.picking_state_service.executor&quot;: &quot;Debug&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/home/kali11/PycharmProjects/DJANGO_ERP/documents&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;reference.settingsdialog.project.grazie&quot;
   }
-}]]></component>
+}</component>
   <component name="ReadonlyStatusHandler">
     <option name="SHOW_DIALOG" value="false" />
   </component>

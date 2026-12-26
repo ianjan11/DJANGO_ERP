@@ -2873,3 +2873,13 @@
 [INFO] 2026-12-26 11:13:01,069 core.events.system dispatch: Dispatching event: order.created
 [INFO] 2026-12-26 11:59:12,481 core.events.system dispatch: Dispatching event: order.created
 [INFO] 2026-12-26 12:16:33,677 core.events.system dispatch: Dispatching event: purchase.created
+[INFO] 2026-12-26 17:44:38,078 core.events.system dispatch: Dispatching event: invoice.created
+[INFO] 2026-12-26 17:45:04,406 core.events.system dispatch: Dispatching event: invoice.posted
+[INFO] 2026-12-26 17:55:56,218 core.events.system dispatch: Dispatching event: invoice.created
+[INFO] 2026-12-26 17:58:07,037 core.events.system dispatch: Dispatching event: invoice.created
+[INFO] 2026-12-26 18:05:15,197 core.events.system dispatch: Dispatching event: invoice.posted
+[INFO] 2026-12-26 18:08:54,485 core.events.system dispatch: Dispatching event: order.sent
+[INFO] 2026-12-26 18:08:57,166 core.events.system dispatch: Dispatching event: order.confirmed
+[INFO] 2026-12-26 18:09:07,319 core.events.system dispatch: Dispatching event: invoice.created
+[INFO] 2026-12-26 18:09:12,627 core.events.system dispatch: Dispatching event: picking.confirmed
+[INFO] 2026-12-26 18:09:22,310 core.events.system dispatch: Dispatching event: invoice.posted
