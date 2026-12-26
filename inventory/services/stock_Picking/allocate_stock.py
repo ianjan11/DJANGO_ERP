@@ -209,12 +209,16 @@ def allocate_stock_move(stock_move, *, allow_partial=True, allow_break=False, re
                 .filter(Q(pk__in=candidate_ids) | Q(package_id__in=package_ids))
                 .exclude(quantity=0).order_by('id'))
 
+    cap = move._chain_available()
+    target = demand if cap is None else min(demand, cap)
+
     plan, shortage, broke = build_plan(
-        rows=rows, candidate_ids=candidate_ids, demand=demand, tracking=tracking,
+        rows=rows, candidate_ids=candidate_ids, demand=target, tracking=tracking,
         strategy=resolve_removal_strategy(source), product_id=product.pk,
-        packaging_id=move.packaging_id, packaging_qty=move.packaging.qty if move.packaging_id else None,
+        packaging_id=move.packaging_id,
+        packaging_qty=move.packaging.qty if move.packaging_id else None,
         allow_break=allow_break)
-    return _finish(move, plan, shortage, allow_partial, broke)
+    return _finish(move, plan, shortage + (demand - target), allow_partial, broke)
 
 
 def _finish(move, plan, shortage, allow_partial, broke_package=False):

@@ -32,7 +32,6 @@ class DocumentSyncOrchestrator:
     # doc types go through the location-aware branch, and names the field
     # to check in header_result["fields"] for change detection.
     LOCATION_FIELD_BY_DOC_TYPE = {
-        "sales_order": "fulfillment_location",
     }
 
     def __init__(self):

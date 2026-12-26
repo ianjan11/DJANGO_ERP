@@ -122,6 +122,11 @@ def issue_return_view(request, picking_id):
                 request.user,
             )
 
+            return_url = reverse(
+                "inventory:picking_detail",
+                kwargs={"picking_id": return_picking.id},
+            )
+
     except Http404:
         raise
 
@@ -153,6 +158,6 @@ def issue_return_view(request, picking_id):
             f"Return {return_picking.name} created. "
             "Validate it to complete the return."
         ),
-        redirect_url=detail_url,
+        redirect_url=return_url,
         target="#inventory-display",
     )

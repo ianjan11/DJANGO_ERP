@@ -11,13 +11,10 @@ from inventory.models import (
     StockPicking,
     StockPickingType,
 )
+from inventory.services.stock_picking_document_service.picking_state_service import PickingStateService
 
 
-LOCKED_STATUSES = (
-    StockPicking.Status.COMPLETED,
-    StockPicking.Status.CANCELLED,
-)
-
+state_service = PickingStateService()
 
 def selectable_locations(company, keep=()):
     """
@@ -138,6 +135,11 @@ class StockPickingHeaderForm(forms.ModelForm):
 
 
 class StockMoveForm(forms.ModelForm):
+
+    quantity_done = forms.DecimalField(
+        required=False, min_value=0, max_digits=14, decimal_places=6,
+        widget=forms.NumberInput(attrs={"class": "form-control", "step": "any"}))
+
     class Meta:
         model = StockMove
         fields = ["id","product", "quantity","product_uom", "source_location", "dest_location"]
@@ -166,6 +168,8 @@ class StockMoveForm(forms.ModelForm):
         self.company = company
         self.picking = picking
 
+        move = self.instance
+
         for name in ("source_location", "dest_location"):
             self.fields[name].required = False   # blank -> model falls back to header
 
@@ -184,9 +188,27 @@ class StockMoveForm(forms.ModelForm):
             self.fields["source_location"].initial = picking.source_location_id
             self.fields["dest_location"].initial = picking.dest_location_id
 
-        if picking_status in LOCKED_STATUSES:
+        self.is_order_move = bool(
+            move.pk and (picking.sales_order_id or picking.purchase_order_id))
+
+        if self.is_order_move:
+            for name in ("product", "quantity", "product_uom"):
+                self.fields[name].disabled = True
+            lines = list(move.lines.all())
+            if move.picked or move.status == StockMove.Status.COMPLETED:
+                self.initial["quantity_done"] = sum((l.quantity for l in lines), Decimal("0"))
+            if len(lines) > 1:
+                self.fields["quantity_done"].disabled = True
+
+        if not state_service.is_editable(picking):
             for field in self.fields.values():
                 field.disabled = True
+
+            if self.is_order_move:
+                P = StockPicking.Status
+                self.fields["quantity_done"].disabled = (
+                        picking.status in (P.DRAFT, P.COMPLETED, P.CANCELLED)
+                        or (move._should_bypass_reservation and len(move.lines.all()) > 1))
 
     def clean(self):
         cleaned = super().clean()

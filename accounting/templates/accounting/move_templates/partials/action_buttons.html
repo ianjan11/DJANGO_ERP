@@ -69,9 +69,7 @@
         </button>
     {% endif %}
 
-
-
-
+    {% include "documents/_pdf_actions.html" with source="invoices" pk=invoice.pk  title=invoice.name %}
 
 </div>
 

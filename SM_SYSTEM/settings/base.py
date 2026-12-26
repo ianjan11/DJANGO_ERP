@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "purchases",
     "landed_cost",
     "data_exchange",
+    "documents",
 
 
 ]

@@ -8,6 +8,9 @@
         {% block content %}{% endblock %}
     </div>
 
+    {% include 'inventory/pickings/partials/backorder_modal.html' %}
+
+
 </div>
 {% endblock %}
 {% block scripts %}
@@ -20,10 +23,9 @@
     <script src="{% static 'js/pickings/autofill_row.js' %}?t={{ now|date:'U' }}"></script>
     <script src="{% static 'js/general/check_box_all.js' %}?v={{ now|date:'U' }}"></script>
     <script src="{% static 'js/pickings/return.js' %}?v={{ now|date:'U' }}"></script>
+    <script src="{% static 'js/pickings/backorder_modal.js' %}?v={{ now|date:'U' }}"></script>
     <script src="{% static 'js/general/taxes.js' %}?v={{ now|date:'U' }}"></script>
     <script src="{% static 'js/stock/Product_graphs_and_charts/dashboard_charts.js' %}?v=20261117a"></script>
     <script src="{% static 'js/stock/Product_graphs_and_charts/product_charts.js' %}?v=20261117a"></script>
-
-
 
 {% endblock %}

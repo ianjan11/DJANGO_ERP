@@ -3,7 +3,8 @@ from .pickings.picking import  (deliveries_view, returns_view, receipts_view,
 from .pickings.picking_details import (picking_create_or_detail_view, cancel_picking_view,
                                        confirm_picking_view, picking_item_row,
                                        picking_update, assign_picking_view,
-                                       validate_picking_view, get_next_picking_view, get_previous_picking_view)
+                                       validate_picking_view, get_next_picking_view, get_previous_picking_view,
+                                       picking_received_qty)
 
 from inventory.views.stock_package.product import (create_product_view, edit_product_view,
                                                    get_empty_product_form,product_detail_view)

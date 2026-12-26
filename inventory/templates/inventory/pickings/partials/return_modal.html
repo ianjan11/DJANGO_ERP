@@ -1,5 +1,5 @@
 <div
-    class="modal fade"
+    class="modal fade app-modal"
     id="ReturnModal"
     tabindex="-1"
     aria-labelledby="ReturnModalLabel"
@@ -7,7 +7,7 @@
 >
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
-            
+
             <!-- ================================================= -->
             <!-- Header -->
             <!-- ================================================= -->
@@ -31,20 +31,8 @@
 
             <div class="modal-body">
 
-                <!-- Error Box -->
-                <div
-                    id="form-error"
-                    style="
-                        display:none;
-                        padding:10px 14px;
-                        background:var(--color-card-white);
-                        color:#b91c1c;
-                        border:1px solid #b91c1c;
-                        border-radius:10px;
-                        font-size:13px;
-                        margin-bottom:12px;
-                    "
-                ></div>
+                <!-- Error Box (visibility toggled from return.js) -->
+                <div id="form-error" class="form-error" role="alert"></div>
 
                 <form id="return-form" method="post">
                     {% csrf_token %}
@@ -60,49 +48,40 @@
                     <!-- Product Selector Toolbar -->
                     <!-- ================================================= -->
 
-                    <div style="margin-bottom:var(--spacing-12);">
-                        <div
-                            class="toolbar"
-                            style="
-                                border-bottom:1px solid var(--color-mist);
-                                padding-bottom:var(--spacing-12);
-                            "
-                        >
-                            <div class="toolbar-search-wrap" style="flex:1;">
-                                <select
-                                    id="product-select"
-                                    class="toolbar-search"
-                                    style="padding-left:var(--spacing-12);"
-                                >
-                                    <option value="">
-                                        — Select a picking line to return —
-                                    </option>
-
-                                    {% for line in return_lines %}
-                                        <option
-                                            value="{{ line.move.id }}"
-                                            data-product-name="{{ line.move.product.name }}"
-                                            data-quantity="{{ line.delivered }}"
-                                            data-available-quantity="{{ line.remaining }}"
-                                            data-returned-quantity="{{ line.returned }}"
-                                            data-product-id="{{ line.move.product.id }}"
-                                            data-line-id="{{ line.move.id }}"
-                                        >
-                                            {{ line.move.product.name }} (Uom: {{ line.uom }}) — Qty: {{ line.delivered }}
-                                        </option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-
-                            <button
-                                type="button"
-                                class="btn btn-secondary"
-                                id="add-product-btn"
+                    <div class="modal-toolbar">
+                        <div class="toolbar-search-wrap">
+                            <select
+                                id="product-select"
+                                class="toolbar-search form-select"
                             >
-                                <i class="bi bi-plus"></i>
-                                Add Line
-                            </button>
+                                <option value="">
+                                    — Select a picking line to return —
+                                </option>
+
+                                {% for line in return_lines %}
+                                    <option
+                                        value="{{ line.move.id }}"
+                                        data-product-name="{{ line.move.product.name }}"
+                                        data-quantity="{{ line.delivered }}"
+                                        data-available-quantity="{{ line.remaining }}"
+                                        data-returned-quantity="{{ line.returned }}"
+                                        data-product-id="{{ line.move.product.id }}"
+                                        data-line-id="{{ line.move.id }}"
+                                    >
+                                        {{ line.move.product.name }} (Uom: {{ line.uom }}) — Qty: {{ line.delivered }}
+                                    </option>
+                                {% endfor %}
+                            </select>
                         </div>
+
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            id="add-product-btn"
+                        >
+                            <i class="bi bi-plus"></i>
+                            Add Line
+                        </button>
                     </div>
 
 

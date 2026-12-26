@@ -54,6 +54,7 @@ urlpatterns = [
     path("", include("purchases.urls")),
     path("", include("core.urls")),
     path("", include("data_exchange.urls")),
+    path("documents/", include("documents.urls")),
 
 ]
 

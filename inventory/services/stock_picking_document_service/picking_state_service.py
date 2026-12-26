@@ -57,6 +57,29 @@ class PickingStateService:
         """Check whether a workflow transition is allowed."""
         return new_state in self.ALLOWED_TRANSITIONS.get(current_state, [])
 
+    def is_editable(self, picking):
+        return (
+                picking.status == self.DRAFT
+                or (
+                        picking.picking_type
+                        and picking.picking_type.code == "incoming"
+                        and picking.status in {
+                            self.WAITING,
+                            self.CONFIRMED,
+                            self.ASSIGNED,
+                        }
+                )
+        )
+
+    def picking_source(self, picking: StockPicking):
+        order = (
+                getattr(picking, "sales_order", None)
+                or getattr(picking, "purchase_order", None)
+        )
+        return order
+
+
+
     # =========================================================
     # HELPERS
     # =========================================================
@@ -68,6 +91,8 @@ class PickingStateService:
         """{status: count} for the picking's moves, in a single query."""
         rows = picking.moves.values("status").annotate(n=Count("id"))
         return {row["status"]: row["n"] for row in rows}
+
+
 
     # =========================================================
     # PER-ACTION RULES (one implementation for all picking types)
@@ -94,7 +119,9 @@ class PickingStateService:
                                     f"{picking.get_status_display()}; confirm it first."]})
         S = StockMove.Status
         reservable = picking.moves.filter(
-            Q(status=S.CONFIRMED) | Q(status=S.WAITING, move_orig_ids__status=S.COMPLETED)
+            Q(status__in=[S.CONFIRMED, S.PARTIALLY_AVAILABLE])
+            | Q(status=S.WAITING, move_orig_ids__status=S.COMPLETED)
+
         ).exists()
         if not reservable:
             return fail({label: [f"nothing to reserve: no item of this {label} is waiting for availability"]})
@@ -145,6 +172,7 @@ class PickingStateService:
         if not self.can_transition(picking.status, self.CANCELLED):
             return fail({"status": [f"Cannot cancel a picking that is {picking.get_status_display()}."]})
         return self.can_cancel(picking, counts)
+
 
     # =========================================================
     # THE DECISION POINT
@@ -207,4 +235,5 @@ class PickingStateService:
             "can_validate": allowed("validate"),
             "can_cancel": allowed("cancel"),
             "locked": picking.status in (self.COMPLETED, self.CANCELLED),
+            "editable": self.is_editable(picking),
         }

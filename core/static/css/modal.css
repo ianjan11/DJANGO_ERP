@@ -1,18 +1,132 @@
-.modal input,
-.modal select {
-    border: 1px solid rgba(55, 65, 81, 0.3);
-    box-shadow: 0 1px 3px rgba(55, 65, 81, 0.08);
-    transition: all 0.15s;
+/* modal.css — depends on base.css tokens. Add .app-modal to the root .modal. */
+
+.modal-backdrop.show { opacity: .45; background-color: var(--color-deep-indigo); }
+
+.app-modal { --modal-gutter: var(--spacing-20); }
+.app-modal .modal-dialog { margin: var(--spacing-24) auto; }
+.app-modal .modal-content {
+  background: var(--surface-card);
+  border: 1px solid var(--color-mist);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xl);
+  color: var(--color-deep-ink);
+  font-family: var(--font-suisseintl);
+  overflow: hidden;
 }
 
-.modal input:hover,
-.modal select:hover {
-    border-color: rgba(55, 65, 81, 0.5);
-    box-shadow: 0 1px 4px rgba(55, 65, 81, 0.15);
+/* header / body / footer */
+.app-modal .modal-header { padding: var(--spacing-16) var(--modal-gutter); border-bottom: 1px solid var(--color-mist); }
+.app-modal .modal-title { margin: 0; font-size: var(--text-body); font-weight: var(--font-weight-semibold); letter-spacing: -0.2px; }
+.app-modal .btn-close { font-size: 11px; opacity: .5; }
+.app-modal .btn-close:hover { opacity: 1; }
+.app-modal .modal-body { padding: var(--modal-gutter); font-size: 13px; line-height: 1.5; color: var(--color-graphite); }
+.app-modal .modal-footer {
+  gap: var(--spacing-8);
+  padding: var(--spacing-12) var(--modal-gutter);
+  border-top: 1px solid var(--color-mist);
+  background: var(--surface-canvas);
 }
+.app-modal .modal-footer > * { margin: 0; }
+.app-modal .modal-footer > .me-auto { margin-right: auto; }
 
-.modal input:focus,
-.modal select:focus {
-    border-color: rgba(55, 65, 81, 0.6);
-    box-shadow: 0 0 0 2px rgba(55, 65, 81, 0.12);
+/* buttons: same language as the document action bar */
+.app-modal .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--color-graphite);
+  background: var(--surface-card);
+  border: 1px solid var(--color-mist);
+  border-radius: 6px;
+  transition: color .12s ease, background-color .12s ease, border-color .12s ease;
+}
+.app-modal .btn:hover { color: var(--color-deep-indigo); background: var(--color-paper-white); border-color: var(--color-fog); }
+.app-modal .btn-primary,
+.app-modal .btn-primary:hover { color: #fff; background: var(--color-deep-indigo); border-color: var(--color-deep-indigo); }
+.app-modal .btn-primary:hover { filter: brightness(1.18); }
+.app-modal .btn-outline-danger,
+.app-modal .btn-danger { color: var(--color-danger); border-color: var(--color-danger-border); }
+.app-modal .btn-outline-danger:hover,
+.app-modal .btn-danger:hover { color: var(--color-danger); background: var(--color-danger-bg); border-color: var(--color-danger); }
+.app-modal .btn-link,
+.app-modal .btn-link:hover { background: transparent; border-color: transparent; color: var(--color-slate); text-decoration: none; }
+.app-modal .btn-link:hover { color: var(--color-deep-ink); }
+.app-modal .btn-sm { height: 26px; padding: 0 8px; }
+.app-modal .btn:focus-visible { outline: 2px solid var(--color-sky-blue); outline-offset: 2px; }
+.app-modal .btn:disabled,
+.app-modal .btn.htmx-request { opacity: .55; pointer-events: none; }
+
+/* fields: soft fill, no border (as in forms.css) */
+.app-modal .form-control,
+.app-modal .form-select {
+  height: var(--form-control-height, 30px);
+  padding-top: 0;
+  padding-bottom: 0;
+  font-family: inherit;
+  font-size: var(--form-font-size, 13px);
+  color: var(--color-deep-ink);
+  background-color: var(--form-control-bg, var(--color-paper-white));
+  border: 1px solid transparent;
+  border-radius: 6px;
+  box-shadow: none;
+}
+.app-modal .form-control:hover,
+.app-modal .form-select:hover { background-color: var(--form-control-bg-hover, #eceef3); }
+.app-modal .form-control:focus,
+.app-modal .form-select:focus { background-color: var(--surface-card); border-color: var(--color-sky-blue); outline: none; box-shadow: none; }
+
+/* toolbar, error, table */
+.app-modal .modal-toolbar { display: flex; align-items: center; gap: var(--spacing-8); margin-bottom: var(--spacing-16); }
+.app-modal .toolbar-search-wrap { flex: 1; min-width: 0; }
+.app-modal .toolbar-search { width: 100%; }
+
+.app-modal .form-error {
+  display: none;
+  margin-bottom: var(--spacing-12);
+  padding: var(--spacing-8) var(--spacing-12);
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-lg);
+}
+.app-modal .form-error.visible { display: block; }
+
+.app-modal .inv-table-wrap { border: 1px solid var(--color-mist); border-radius: var(--radius-lg); overflow-x: auto; }
+.app-modal .inv-table { width: 100%; min-width: 520px; border-collapse: collapse; }
+.app-modal .inv-table th {
+  padding: var(--spacing-8) var(--spacing-12);
+  font-size: 11px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  text-align: left;
+  color: var(--color-slate);
+  background: var(--surface-canvas);
+  border-bottom: 1px solid var(--color-mist);
+}
+.app-modal .inv-table td { padding: var(--spacing-8) var(--spacing-12); border-bottom: 1px solid var(--color-mist); vertical-align: middle; }
+.app-modal .inv-table tr:last-child td { border-bottom: 0; }
+.app-modal .inv-table .col-right { text-align: right; font-variant-numeric: tabular-nums; }
+.app-modal .inv-table .col-center { text-align: center; }
+.app-modal .inv-table input[type="number"] { width: 100%; text-align: right; }
+
+.app-modal td.table-empty { padding: var(--spacing-32) var(--spacing-16); text-align: center; color: var(--color-slate); }
+.app-modal .table-empty-icon { font-size: 24px; color: var(--color-fog); }
+.app-modal .table-empty-title { font-weight: var(--font-weight-semibold); color: var(--color-deep-ink); }
+
+@media (max-width: 575px) {
+  .app-modal { --modal-gutter: var(--spacing-12); }
+  .app-modal .modal-dialog { margin: var(--spacing-8); }
+  .app-modal .modal-toolbar { flex-direction: column; align-items: stretch; }
+  .app-modal .modal-footer { flex-direction: column-reverse; align-items: stretch; }
+  .app-modal .modal-footer > .me-auto { margin-right: 0; }
+  .app-modal .btn { height: 34px; }
 }

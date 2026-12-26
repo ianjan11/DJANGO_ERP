@@ -9,7 +9,7 @@
  */
 (function () {
     const LINE_CONFIG = {
-        changeFields: ['product', 'quantity', 'price_unit', 'discount_percent',
+        changeFields: ['product', 'quantity', 'price_unit', 'discount_percent','fulfillment_location',
                        'taxes', 'account', 'product_uom', 'description', 'memo','narration','note', 'notes','ref','date',],
         typingFields: ['quantity', 'price_unit', 'discount_percent', 'description'],
         required: ['product', 'quantity'],          // let the server fill the rest

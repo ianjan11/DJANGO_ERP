@@ -1,0 +1,23 @@
+{# needs: items, doc (sales order, purchase order, invoice) #}
+<table class="lines">
+    <thead><tr>
+        <th>Sr.</th><th>Description</th>
+        <th>Uom</th>
+        <th class="num">Quantity</th><th class="num">Unit Price</th><th>Taxes</th><th class="num">Price</th>
+    </tr></thead>
+    <tbody>
+    {% for item in items %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ item.product }}{% if item.description %}<div class="sub">{{ item.description }}</div>{% endif %}</td>
+            <td> {{ item.product_uom }}</td>
+            <td class="num">{{ item.quantity|floatformat:"2g" }}</td>
+            <td class="num">{{ item.price_unit|floatformat:"2g" }}</td>
+            <td class="nowrap">{% for t in item.taxes.all %}{{ t }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+            <td class="num">{{ doc.currency.code }} {{ item.get_subtotal|floatformat:"2g" }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6">No items.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>

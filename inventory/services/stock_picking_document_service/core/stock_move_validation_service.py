@@ -10,8 +10,9 @@ from inventory.models import (
     StockPicking,
     StockPickingType,
 )
+from purchases.models import PurchaseOrderLine
 
-logger = logging.getLogger("inventory.stock_picking")
+logger = logging.getLogger("sales.invoice")
 
 ZERO = Decimal("0")
 
@@ -35,7 +36,6 @@ class StockPickingValidationService:
         }
     """
 
-    EDITABLE_STATUSES = {StockPicking.Status.DRAFT, "draft"}
 
     # =====================================================
     # PUBLIC ENTRY POINT
@@ -57,15 +57,13 @@ class StockPickingValidationService:
         # 1. Header Validation
         self._validate_header(picking, lines, errors, warnings)
 
-        # 2. Structural Line Validation
+        # 2. Line Validation (structure, over-receipt, returns)
         for idx, move in enumerate(lines):
-            line_errs = self._validate_line(move, picking)
+            line_errs = self._validate_line(move, picking, lines)
             if line_errs:
-                row_errors[idx] = line_errs
-
-        # 3. Return Validation (Prevent over-returning fulfilled demand)
-        if getattr(picking.picking_type, "code", None) == StockPickingType.Code.RETURN:
-            self._validate_returns(lines, row_errors)
+                # Same key as the formset rows ("items-0"), so the UI can place the error.
+                row_key = getattr(move, "row_key", None) or f"items-{idx}"
+                row_errors[row_key] = line_errs
 
         return {
             "errors": errors,
@@ -79,9 +77,6 @@ class StockPickingValidationService:
     # =====================================================
 
     def _validate_header(self, picking: StockPicking, lines, errors, warnings):
-        status = getattr(picking, "status", None)
-        if status and str(status) not in self.EDITABLE_STATUSES:
-            errors["status"] = [f"Picking '{picking}' is in status '{status}' and cannot be modified."]
 
         picking_type = getattr(picking, "picking_type", None)
         if picking_type is None:
@@ -115,7 +110,7 @@ class StockPickingValidationService:
     # 2. LINE VALIDATION
     # =====================================================
 
-    def _validate_line(self, move: StockMove, picking: StockPicking) -> dict:
+    def _validate_line(self, move: StockMove, picking: StockPicking, lines) -> dict:
         line_errors = {}
 
         product = getattr(move, "product", None)
@@ -155,48 +150,121 @@ class StockPickingValidationService:
         elif tracking == "none" and lot:
             line_errors["lot"] = [f"Product '{product.name}' is not tracked, so a lot/serial number cannot be assigned."]
 
+        self._validate_over_receipt(move, picking, lines, line_errors)
+        self._validate_return(move, picking, line_errors)
+
         return line_errors
 
     # =====================================================
-    # 3. RETURN VALIDATION
+    # 3. OVER-RECEIPT (INCOMING)
     # =====================================================
 
-    def _validate_returns(self, lines, row_errors):
-        """Validates return bounds against completed quantities on linked lines."""
-        for idx, move in enumerate(lines):
-            qty = getattr(move, "quantity", ZERO) or ZERO
-            if qty <= ZERO:
+    def _validate_over_receipt(self, move, picking, lines, line_errors):
+        """
+        Block receipts that would exceed the PO line quantity.
+
+            total = other vendor receipts (done + open, incl. backorders)
+                    - completed returns to the vendor
+                    + this picking's open rows for the same PO line
+
+        All quantities are compared in the product's storage UoM.
+        """
+        Status = StockMove.Status
+        Usage = StockLocation.Usage
+        closed = (Status.COMPLETED, Status.CANCELLED)
+
+        if getattr(picking.picking_type, "code", None) != StockPickingType.Code.INCOMING:
+            return
+        if not move.purchase_line_id or move.status in closed:
+            return
+        if "quantity" in line_errors or "product_uom" in line_errors:
+            return  # the quantity cannot be converted or compared
+
+        po_line = PurchaseOrderLine.objects.select_related("product__uom").get(pk=move.purchase_line_id)
+        product = po_line.product
+
+        if move.product_id != product.pk:
+            line_errors["product"] = [
+                f"This row belongs to a purchase order line for '{product.name}'; "
+                "the product cannot be changed."
+            ]
+            return
+
+        # Same UoM fallback as PurchaseOrder.confirm()
+        order_uom = getattr(po_line, "product_uom", None) or product.uom
+        ordered = order_uom.convert_to(Decimal(str(po_line.quantity)), product.uom)
+
+        others = (
+            StockMove.objects.filter(purchase_line_id=po_line.pk)
+            .exclude(status=Status.CANCELLED)
+            .select_related("product__uom", "product_uom", "source_location", "dest_location")
+        )
+        if picking.pk:
+            others = others.exclude(picking_id=picking.pk, status__in=StockMove.OPEN_STATUSES)
+
+        total = ZERO
+        for m in others:
+            # Only the vendor step counts, so internal steps are not counted twice.
+            if m.source_location.usage == Usage.SUPPLIER:
+                total += m.quantity_in_storage_uom
+            elif m.dest_location.usage == Usage.SUPPLIER and m.status == Status.COMPLETED:
+                total -= m.quantity_in_storage_uom
+
+        for m in lines:
+            if m.purchase_line_id != po_line.pk or m.status in closed or m.product_id != product.pk:
                 continue
+            uom = m.product_uom or product.uom
+            if uom.category_id == product.uom.category_id and (m.quantity or ZERO) > ZERO:
+                total += uom.convert_to(m.quantity, product.uom)
 
-            max_returnable = None
-            origin_ref = ""
+        excess = total - ordered
+        if excess < product.uom.rounding:  # ignore UoM conversion dust
+            return
 
-            if move.sale_line_id:
-                completed_qty = StockMove.objects.filter(
-                    sale_line_id=move.sale_line_id,
-                    status=StockMove.Status.COMPLETED,
-                ).aggregate(total=Sum("quantity"))["total"] or ZERO
+        line_errors["quantity"] = [
+            f"Cannot receive more than ordered for '{product.name}': ordered "
+            f"{self._fmt(ordered)} {product.uom}, total receipt would be {self._fmt(total)} "
+            f"(+{self._fmt(excess)}). Put the extra on a new purchase order."
+        ]
 
-                max_returnable = completed_qty
-                origin_ref = f"Sales Line #{move.sale_line_id}"
+    # =====================================================
+    # 4. RETURN VALIDATION
+    # =====================================================
 
-            elif move.purchase_line_id:
-                completed_qty = StockMove.objects.filter(
-                    purchase_line_id=move.purchase_line_id,
-                    status=StockMove.Status.COMPLETED,
-                ).aggregate(total=Sum("quantity"))["total"] or ZERO
+    def _validate_return(self, move, picking, line_errors):
+        """Validates return bounds against completed quantities on linked lines."""
+        if getattr(picking.picking_type, "code", None) != StockPickingType.Code.RETURN:
+            return
 
-                max_returnable = completed_qty
-                origin_ref = f"Purchase Line #{move.purchase_line_id}"
+        qty = getattr(move, "quantity", ZERO) or ZERO
+        if qty <= ZERO:
+            return
 
-            if max_returnable is not None and qty > max_returnable:
-                row_errors.setdefault(idx, {}).setdefault("quantity", []).append(
-                    f"Return quantity ({qty}) exceeds total completed quantity ({max_returnable}) for {origin_ref}."
-                )
+        if move.sale_line_id:
+            link = {"sale_line_id": move.sale_line_id}
+            origin_ref = f"Sales Line #{move.sale_line_id}"
+        elif move.purchase_line_id:
+            link = {"purchase_line_id": move.purchase_line_id}
+            origin_ref = f"Purchase Line #{move.purchase_line_id}"
+        else:
+            return
+
+        max_returnable = StockMove.objects.filter(
+            status=StockMove.Status.COMPLETED, **link
+        ).aggregate(total=Sum("quantity"))["total"] or ZERO
+
+        if qty > max_returnable:
+            line_errors.setdefault("quantity", []).append(
+                f"Return quantity ({qty}) exceeds total completed quantity ({max_returnable}) for {origin_ref}."
+            )
 
     # =====================================================
     # HELPERS
     # =====================================================
+
+    @staticmethod
+    def _fmt(qty):
+        return f"{qty.quantize(Decimal('0.000001')).normalize():f}"
 
     @staticmethod
     def _get_lines(picking: StockPicking):

@@ -82,14 +82,7 @@
       <div class="dx-modal__footer">
         <div class="dx-modal__footer-actions">
           {% if back_url %}
-            <button
-                type="button"
-                hx-post="{{ back_url }}?module={{module}}"
-                hx-target="closest .module-display"
-                hx-swap="innerHTML"
-                hx-push-url="true"
-                class="dx-btn dx-btn--secondary">
-                Cancel</button>
+              <a href="{{ back_url }}?module={{module}}" class="dx-btn dx-btn--secondary">Close</a>
             {% endif %}
 
           <button type="submit" class="dx-btn dx-btn--primary" id="ImportUploadButton">

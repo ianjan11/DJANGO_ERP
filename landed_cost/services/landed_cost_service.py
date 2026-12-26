@@ -29,8 +29,9 @@ from accounting.services.account_move_services.shared.account_utils import (
 from accounting.services.account_resolver import Role, resolve_account
 from core.services.currency_exchange_service import _get_rate
 from landed_cost.models import (                      # adjust: wherever these models are exported
-    LandedCost, LandedCostAllocations, Product, ProductCosting, StockMove, StockValuationLayer,
+    LandedCost, LandedCostAllocations,
 )
+from inventory.models import  Product, ProductCosting, StockMove, StockValuationLayer
 from inventory.services.cost_and_valuation import fifo_valuation as fifo
 from inventory.services.cost_and_valuation.move_valuation import (
     AVERAGE, FIFO, STANDARD, _qty, classify_move,

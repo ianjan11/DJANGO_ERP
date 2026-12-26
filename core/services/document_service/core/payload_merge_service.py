@@ -30,6 +30,7 @@ class DocumentPayloadMergeService:
             items     – merged item dicts ready for downstream sync.
             conflicts – list of conflict descriptors for UI feedback.
         """
+        print(items_data)
         deleted_ids   = set(reconciliation.get("deleted",     []))
         constraints   = reconciliation.get("constraints",     {})
 

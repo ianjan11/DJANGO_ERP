@@ -118,7 +118,6 @@ def to_invoice(origin_type, source, user):
         origin_reference=getattr(source, "reference", None) or str(source),
         origin_type=origin_type,
         origin_id=source.pk,
-        issue_date=source.issue_date,
     )
 
     _copy_lines(source, invoice, company)

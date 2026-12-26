@@ -1,0 +1,65 @@
+{% extends "documents/base.html" %}
+{% block party %}
+    {% if doc.payment_type == "TRANSFER" %}
+        <div class="party-label">Transfer:</div>
+        <div class="party-name">{{ doc.journal }} &rarr; {{ doc.destination_journal }}</div>
+    {% else %}
+        {% include "documents/_party.html" with label=party_heading partner=doc.partner %}
+    {% endif %}
+{% endblock %}
+{% block info_rows %}
+    <tr><td>Payment Date:</td><td>{{ doc.date|date:"d-m-y" }}</td></tr>
+    <tr><td>Method:</td><td>{{ doc.get_payment_method_display }}</td></tr>
+    <tr><td>Journal:</td><td>{{ doc.journal }}</td></tr>
+    {% if doc.ref %}<tr><td>Reference:</td><td>{{ doc.ref }}</td></tr>{% endif %}
+    {% if foreign_currency and doc.currency_rate %}<tr><td>Exchange Rate:</td><td>{{ doc.currency_rate|floatformat:"-6" }}</td></tr>{% endif %}
+    <tr><td>Status:</td><td>{{ doc.get_state_display }}</td></tr>
+{% endblock %}
+
+{% block content %}
+<div class="amount-panel">
+    <div class="amount-label">{{ amount_label }}</div>
+    <div class="amount-value">{{ doc.currency.code }} {{ doc.amount|floatformat:"2g" }}</div>
+</div>
+
+{% if allocations %}
+    <div class="section-title">Applied To</div>
+    <table class="lines">
+        <thead><tr>
+            <th>Sr.</th><th>Document</th><th>Date</th><th>Due Date</th>
+            <th class="num">Applied ({{ company_currency.code }})</th>
+        </tr></thead>
+        <tbody>
+        {% for a in allocations %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ a.move.name }}</td>
+                <td>{{ a.move.issue_date|date:"d-m-y" }}</td>
+                <td>{{ a.move.due_date|date:"d-m-y"|default:"—" }}</td>
+                <td class="num">{{ a.amount|floatformat:"2g" }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% elif doc.payment_type != "TRANSFER" and doc.state != "draft" %}
+    <p class="muted-note">Not applied to any invoice &mdash; held on account.</p>
+{% endif %}
+
+{% if unallocated is not None and doc.payment_type != "TRANSFER" %}
+<table class="totals">
+    {% if foreign_currency %}
+        <tr><td>Equivalent</td><td class="num">{{ company_currency.code }} {{ doc.amount_company_currency|floatformat:"2g" }}</td></tr>
+    {% endif %}
+    <tr><td>Applied to documents</td><td class="num">{{ company_currency.code }} {{ applied_total|floatformat:"2g" }}</td></tr>
+    <tr class="due"><td>Unallocated (on account)</td><td class="num">{{ company_currency.code }} {{ unallocated|floatformat:"2g" }}</td></tr>
+</table>
+{% endif %}
+
+<table class="layout signatures"><tr>
+    <td>{{ sig_left }}</td><td class="gap"></td><td>{{ sig_right }}</td>
+</tr></table>
+{% endblock %}
+
+{% block terms %}
+    {% if doc.memo %}<ul class="terms"><li><b>Memo:</b> {{ doc.memo|linebreaksbr }}</li></ul>{% endif %}
+{% endblock %}

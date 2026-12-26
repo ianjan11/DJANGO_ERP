@@ -1,9 +1,10 @@
 {% load humanize %}
 
 <div class="main-wrapper">
-  <div class="detail-card doc{% if flags.locked %} detail-card--locked{% endif %}">
 
-    {% if flags.locked %}
+    <div class="detail-card doc {% if  not flags.editable %}detail-card--locked{% endif %}">
+
+    {% if not flags.editable %}
       <div class="detail-lock-banner" role="status">
         <i class="bi bi-lock-fill" aria-hidden="true"></i>
         <div class="detail-lock-banner-text">
@@ -84,12 +85,14 @@
               <thead>
                 <tr>
                   <th class="col-hidden"></th>
-                  <th style="width:200px; min-width:200px">{{ formset.empty_form.product.label }}</th>
-                  <th style="width:100px; min-width:100px" class="col-right">Demand</th>
-                  <th style="width:120px; min-width:120px" class="col-right">{{ formset.empty_form.quantity.label }}</th>
-                  <th style="width:100px; min-width:100px">{{ formset.empty_form.product_uom.label }}</th>
-                  <th style="width:200px; min-width:200px">{{ formset.empty_form.source_location.label }}</th>
-                  <th style="width:200px; min-width:200px">{{ formset.empty_form.dest_location.label }}</th>
+                  <th style="width:200px; min-width:200px">Product</th>
+                  <th style="width:120px; min-width:120px" class="col-right">Demand</th>
+          {% if picking.shows_done %}
+          <th style="width:120px; min-width:120px" class="col-right">Done</th>
+          {% endif %}
+                  <th style="width:100px; min-width:100px">Uom</th>
+                  <th style="width:200px; min-width:200px">Source Location</th>
+                  <th style="width:200px; min-width:200px">Destination Location</th>
                   <th class="col-del" style="width:48px; min-width:48px"><span class="visually-hidden">Remove</span></th>
                 </tr>
               </thead>
@@ -101,7 +104,7 @@
             </table>
           </div>
 
-          {% if not flags.locked %}
+          {% if flags.editable %}
             <div class="doc-add">
               <button
                   id="row-btn"
@@ -157,3 +160,5 @@
     </form>
   </div>
 </div>
+
+

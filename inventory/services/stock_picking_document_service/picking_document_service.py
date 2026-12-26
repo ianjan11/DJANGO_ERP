@@ -13,6 +13,7 @@ from inventory.services.stock_picking_document_service.core.stock_move_item_serv
 from inventory.services.stock_picking_document_service.core.stock_move_validation_service import (
     StockPickingValidationService,
 )
+from inventory.services.stock_picking_document_service.picking_state_service import PickingStateService
 from inventory.services.stock_picking_document_service.presentation.picking_documentUIservice import DocumentUIService
 from inventory.services.stock_picking_document_service.presentation.picking_snapshot import StockPickingSnapshot
 
@@ -39,16 +40,11 @@ class DocumentService:
         self.item_service = StockMoveItemsService()
         self.validation_service = StockPickingValidationService()
         self.ui_service = DocumentUIService()
+        self.state_service = PickingStateService()
 
     # =========================================================
     # HELPERS
     # =========================================================
-
-    @staticmethod
-    def _is_editable(picking: StockPicking) -> bool:
-        """Determines if the transfer is in an editable state (e.g. PENDING or draft)."""
-        status = getattr(picking, "status", None)
-        return not status or str(status) in StockPickingValidationService.EDITABLE_STATUSES
 
     @staticmethod
     def _collect(target: dict, result: dict, key: str = "errors") -> None:
@@ -195,7 +191,7 @@ class DocumentService:
         row_warnings: dict = {}
 
         # 1. EDIT-LOCK GUARD
-        if not self._is_editable(picking):
+        if not self.state_service.is_editable(picking):
             return self._build_fail_payload(
                 picking, {"document": ["This transfer is locked and cannot be edited."]}
             )

@@ -1,0 +1,7 @@
+{# needs: label, partner #}
+<div class="party-label">{{ label }}</div>
+<div class="party-name">{{ partner|default:"—" }}</div>
+{% if partner.address %}<b class="line">Address:</b> {{ partner.address|linebreaksbr }}{% endif %}
+{% if partner.phone %}<div class="line"><b>Phone:</b> {{ partner.phone }}</div>{% endif %}
+{% if partner.email %}<div class="line"><b>Email:</b> {{ partner.email }}</div>{% endif %}
+{% if partner.tax_id %}<div class="line"><b>TIN:</b> {{ partner.tax_id }}</div>{% endif %}

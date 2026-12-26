@@ -1,0 +1,208 @@
+{% comment %}
+Share / Preview button that opens a modal with the PDF preview and every action.
+    {% include "documents/_pdf_actions.html" with source="sales_order" pk=order.pk title="SO-0001" %}
+Whether Share is offered follows "shareable" in documents/registry.py (hide_share=True forces it off):
+non-shareable sources get a "Preview PDF" button with preview, download, print and open.
+{% endcomment %}
+{% load document_tags %}
+{% pdf_can_share source hide_share as can_share %}
+{% url 'documents:generate_pdf' source pk as pdf_url %}
+<div class="pdf-actions"
+     data-pdf-url="{{ pdf_url }}"
+     data-share-url="{% if can_share %}{% url 'documents:share_link' source pk %}{% endif %}">
+
+    <button type="button" class="btn btn-secondary" data-pdf-open><i class="bi bi-share"></i>{% if can_share %}Share{% else %}Preview PDF{% endif %}</button>
+
+    <dialog class="pdf-modal" aria-label="Document preview">
+        <header class="pdf-modal__head">
+            <h3>{{ title|default:"PDF preview" }}</h3>
+            <button type="button" class="pdf-x" data-pdf-close aria-label="Close">&times;</button>
+        </header>
+
+        <div class="pdf-modal__body">
+            <section class="pdf-modal__preview">
+                <div class="pdf-loading">Generating preview…</div>
+                <iframe title="PDF preview"></iframe>
+                <div class="pdf-fallback" hidden>
+                    Your browser can't show PDFs inline.
+                    <a class="btn btn-secondary" href="{{ pdf_url }}" target="_blank" rel="noopener">Open PDF</a>
+                </div>
+            </section>
+
+            <aside class="pdf-modal__side">
+                <div class="pdf-side-title">Actions</div>
+                <a class="pdf-act" href="{{ pdf_url }}?download=1"><span class="pdf-ic"><i class="bi bi-download"></i></span>Download PDF</a>
+                <button type="button" class="pdf-act" data-pdf-print><span class="pdf-ic"><i class="bi bi-printer"></i></span>Print</button>
+                <a class="pdf-act" href="{{ pdf_url }}" target="_blank" rel="noopener"><span class="pdf-ic"><i class="bi bi-box-arrow-up-right"></i></span>Open in new tab</a>
+
+                {% if can_share %}
+                <div class="pdf-side-title">Share</div>
+                <div class="pdf-link-row">
+                    <input type="text" readonly placeholder="Creating link…" class="pdf-link">
+                    <button type="button" class="btn btn-secondary" data-pdf-copy disabled>Copy link</button>
+                </div>
+                <div class="pdf-note"></div>
+
+                <button type="button" class="pdf-act" data-pdf-native hidden><span class="pdf-ic">&#8942;</span>Share via device…</button>
+                <div class="pdf-social">
+                    <a data-net="whatsapp" target="_blank" rel="noopener" aria-disabled="true"><i style="background:#25d366">WA</i>WhatsApp</a>
+                    <a data-net="email" aria-disabled="true"><i style="background:#ea4335">&#9993;</i>Email</a>
+                    <a data-net="sms" aria-disabled="true"><i style="background:#44b48b">SMS</i>SMS</a>
+                    <a data-net="telegram" target="_blank" rel="noopener" aria-disabled="true"><i style="background:#229ed9">TG</i>Telegram</a>
+                    <a data-net="facebook" target="_blank" rel="noopener" aria-disabled="true"><i style="background:#1877f2">f</i>Facebook</a>
+                    <a data-net="x" target="_blank" rel="noopener" aria-disabled="true"><i style="background:#12161e">X</i>X</a>
+                </div>
+                {% endif %}
+            </aside>
+        </div>
+    </dialog>
+</div>
+
+<style>
+.pdf-actions { display: inline-flex; }
+
+dialog.pdf-modal {
+    width: min(1120px, 94vw); height: min(88vh, 840px); padding: 0; border: 0;
+    border-radius: var(--radius-xl, 12px); background: var(--color-card-white, #fff);
+    color: var(--color-deep-ink, #011821); box-shadow: var(--shadow-xl, 0 24px 60px rgba(0,0,0,.3));
+    overflow: hidden;
+}
+dialog.pdf-modal[open] { display: flex; flex-direction: column; }
+dialog.pdf-modal::backdrop { background: rgba(1, 24, 33, .55); }
+.pdf-modal__head { display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 20px; border-bottom: 1px solid var(--color-mist, #e3e4e8); }
+.pdf-modal__head h3 { margin: 0; font-size: var(--text-body-lg, 18px); font-weight: 500; }
+.pdf-x { font-size: 26px; line-height: 1; background: none; border: 0; cursor: pointer; color: var(--color-slate, #717276); }
+.pdf-modal__body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 310px; }
+.pdf-modal__preview { position: relative; background: var(--color-paper-white, #f6f6f8); min-height: 0; }
+.pdf-modal__preview iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+.pdf-loading, .pdf-fallback { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px;
+    align-items: center; justify-content: center; color: var(--color-slate, #717276); text-align: center; padding: 20px; }
+.pdf-fallback[hidden] { display: none; }
+.pdf-modal__side { padding: 18px 20px; overflow-y: auto; border-left: 1px solid var(--color-mist, #e3e4e8);
+    display: flex; flex-direction: column; gap: 8px; }
+.pdf-side-title { margin-top: 10px; font-size: var(--text-caption, 12px); text-transform: uppercase;
+    letter-spacing: .5px; color: var(--color-slate, #717276); }
+.pdf-side-title:first-child { margin-top: 0; }
+.pdf-act { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; font: inherit;
+    font-size: var(--text-body-sm, 14px); padding: 9px 12px; cursor: pointer; text-decoration: none;
+    color: inherit; background: var(--color-paper-white, #f6f6f8); border: 0; border-radius: var(--radius-lg, 8px); }
+.pdf-act:hover { background: var(--color-mist, #e3e4e8); }
+.pdf-act[hidden] { display: none; }
+.pdf-ic { width: 20px; text-align: center; color: var(--color-deep-indigo, #111a4a); }
+.pdf-link-row { display: flex; gap: 8px; }
+.pdf-link { flex: 1; min-width: 0; padding: 6px 10px; font-size: var(--text-caption, 12px);
+    border: 1px solid var(--color-mist, #e3e4e8); border-radius: var(--radius-inputs, 8px); }
+.pdf-note { font-size: var(--text-caption, 12px); color: var(--color-slate, #717276); min-height: 1em; }
+.pdf-social { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 4px; margin-top: 4px; }
+.pdf-social a { display: flex; flex-direction: column; align-items: center; gap: 6px; text-decoration: none;
+    font-size: var(--text-caption, 12px); color: inherit; }
+.pdf-social a[aria-disabled="true"] { opacity: .4; pointer-events: none; }
+.pdf-social i { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+    color: #fff; font-style: normal; font-weight: 600; font-size: 13px; }
+
+@media (max-width: 760px) {
+    dialog.pdf-modal { width: 100vw; height: 100dvh; max-width: 100vw; max-height: 100dvh; border-radius: 0; }
+    .pdf-modal__body { grid-template-columns: 1fr; grid-template-rows: 42% 1fr; }
+    .pdf-modal__side { border-left: 0; border-top: 1px solid var(--color-mist, #e3e4e8); }
+}
+</style>
+
+<script>
+(function () {
+    if (window.__pdfModalInit) return;
+    window.__pdfModalInit = true;
+
+    var NETS = {
+        whatsapp: function (u, t) { return 'https://wa.me/?text=' + encodeURIComponent(t + ' ' + u); },
+        email:    function (u, t) { return 'mailto:?subject=' + encodeURIComponent(t) + '&body=' + encodeURIComponent(t + '\n' + u); },
+        sms:      function (u, t) { return 'sms:?&body=' + encodeURIComponent(t + ' ' + u); },
+        telegram: function (u, t) { return 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(t); },
+        facebook: function (u)    { return 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(u); },
+        x:        function (u, t) { return 'https://twitter.com/intent/tweet?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(t); }
+    };
+
+    function loadPreview(box) {
+        var dlg = box.querySelector('dialog'), frame = dlg.querySelector('iframe');
+        var loading = dlg.querySelector('.pdf-loading'), fallback = dlg.querySelector('.pdf-fallback');
+        if (navigator.pdfViewerEnabled === false) {          // e.g. most mobile browsers
+            loading.hidden = true; fallback.hidden = false; return;
+        }
+        loading.hidden = false;
+        frame.onload = function () { loading.hidden = true; };
+        frame.src = box.dataset.pdfUrl + '#toolbar=0&navpanes=0&view=FitH';
+    }
+
+    async function loadShare(box) {
+        var url = box.dataset.shareUrl;
+        if (!url || box.__share) return;
+        var dlg = box.querySelector('dialog');
+        var input = dlg.querySelector('.pdf-link'), note = dlg.querySelector('.pdf-note');
+        try {
+            var r = await fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            if (!r.ok) { var e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
+            var d = await r.json();
+            box.__share = d;
+            input.value = d.url;
+            dlg.querySelector('[data-pdf-copy]').disabled = false;
+            note.textContent = 'Anyone with this link can view the PDF for ' + d.expires_days + ' days.';
+            dlg.querySelectorAll('.pdf-social a').forEach(function (a) {
+                a.href = NETS[a.dataset.net](d.url, d.title);
+                a.removeAttribute('aria-disabled');
+            });
+            if (navigator.share) dlg.querySelector('[data-pdf-native]').hidden = false;
+        } catch (err) {
+            input.placeholder = 'Could not create link';
+            note.textContent = err && err.status === 403 ? 'You do not have permission to share this document.'
+                : err && err.status === 404 ? 'This document type cannot be shared.'
+                : 'Sharing is unavailable right now. You can still download or print.';
+        }
+    }
+
+    document.addEventListener('click', async function (e) {
+        var t = e.target;
+        var dlgHit = t.tagName === 'DIALOG' && t.classList.contains('pdf-modal');
+        if (dlgHit) { t.close(); return; }                                  // backdrop click
+
+        var open = t.closest('[data-pdf-open]');
+        if (open) {
+            var box = open.closest('.pdf-actions');
+            box.querySelector('dialog').showModal();
+            loadPreview(box);
+            loadShare(box);
+            return;
+        }
+        if (t.closest('[data-pdf-close]')) { t.closest('dialog').close(); return; }
+
+        var print = t.closest('[data-pdf-print]');
+        if (print) {
+            var b = print.closest('.pdf-actions'), f = b.querySelector('iframe');
+            try { f.contentWindow.focus(); f.contentWindow.print(); }
+            catch (_) { window.open(b.dataset.pdfUrl, '_blank'); }
+            return;
+        }
+
+        var copy = t.closest('[data-pdf-copy]');
+        if (copy) {
+            var inp = copy.closest('.pdf-actions').querySelector('.pdf-link');
+            try { await navigator.clipboard.writeText(inp.value); } catch (_) { inp.select(); document.execCommand('copy'); }
+            var old = copy.textContent; copy.textContent = 'Copied';
+            setTimeout(function () { copy.textContent = old; }, 1500);
+            return;
+        }
+
+        var nat = t.closest('[data-pdf-native]');
+        if (nat) {
+            var s = nat.closest('.pdf-actions').__share;
+            if (s) { try { await navigator.share({ title: s.title, text: s.title, url: s.url }); } catch (_) {} }
+        }
+    });
+
+    // free memory when closed
+    document.addEventListener('close', function (e) {
+        if (e.target.classList && e.target.classList.contains('pdf-modal')) {
+            var f = e.target.querySelector('iframe'); if (f) f.src = 'about:blank';
+        }
+    }, true);
+})();
+</script>

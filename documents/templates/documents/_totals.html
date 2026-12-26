@@ -1,0 +1,22 @@
+{# needs: totals (doc.tax_summary), doc.currency. Optional: show_paid (invoices) #}
+<table class="totals">
+    <tr><td>Total untaxed</td><td class="num">{{ doc.currency.code }} {{ totals.total_untaxed|floatformat:"2g" }}</td></tr>
+
+    {% for group in totals.tax_groups %}
+        <tr><td>{{ group.tax.name }}</td><td class="num">{{ doc.currency.code }} {{ group.amount|floatformat:"2g" }}</td></tr>
+    {% endfor %}
+
+    {% if totals.tax_groups|length > 1 %}
+        <tr class="tax-total"><td>Total tax</td><td class="num">{{ doc.currency.code }} {{ totals.total_tax|floatformat:"2g" }}</td></tr>
+    {% endif %}
+
+    <tr class="grand"><td>Total (tax-inclusive)</td><td class="num">{{ doc.currency.code }} {{ totals.total_gross|floatformat:"2g" }}</td></tr>
+
+</table>
+
+{% if show_paid %}
+<table class="totals totals--settle">
+    <tr><td>Paid</td><td class="num">{{ doc.currency.code }} {{ doc.paid_amount|floatformat:"2g" }}</td></tr>
+    <tr class="due"><td>Amount Due</td><td class="num">{{ doc.currency.code }} {{ doc.amount_residual|floatformat:"2g" }}</td></tr>
+</table>
+{% endif %}

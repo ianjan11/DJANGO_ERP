@@ -6,8 +6,9 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Q
 from django.http import Http404, HttpResponse, HttpResponseBadRequest
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -24,7 +25,7 @@ from inventory.models import StockPickingType
 from inventory.models.procurement_group import ProcurementException
 
 from inventory.services.stock_Picking.picking_loader import load_picking
-from inventory.services.stock_Picking.picking_state_service import PickingStateService
+from inventory.services.stock_picking_document_service.picking_state_service import PickingStateService
 from inventory.services.stock_Picking.picking_chain import chain_context
 from inventory.services.stock_Picking.returns_service import get_returnable_lines
 from inventory.services.stock_Picking.picking_service import create_stock_picking
@@ -47,11 +48,21 @@ from inventory.utils.permissions import (
 from sales.events.order_events import create_event
 
 from .picking import PICKING_LIST_URLS, PICKING_TYPE_MAPPING
+from django import forms
 
 
 logger = logging.getLogger("sales.invoice")
 
 picking_state = PickingStateService()
+
+
+PICKING_LABELS = {
+    "incoming": "receipt",
+    "outgoing": "delivery order",
+    "internal": "internal transfer",
+}
+
+
 
 
 # ==========================================================
@@ -128,6 +139,8 @@ def _build_context(request, picking):
         code,
         ("inventory:receipt_list", "Receipts"),
     )
+
+
 
     return {
         "picking": picking,
@@ -291,10 +304,26 @@ def picking_item_row(request, picking_id):
         picking_id,
         request,
     )
-    _check(
-        picking,
-        "confirm"
+
+    result = picking_state.is_editable(
+        picking
     )
+
+    if not result:
+        label = PICKING_LABELS.get(picking.picking_type.code, "picking")
+        message = f"This {label} can no longer be edited in its current state."
+
+        return htmx_error(
+            message=message,
+            request=request,
+        )
+
+    if  picking_state.picking_source(picking):
+        return htmx_error(
+            request,
+            message="Cannot add lines to a transfer originated from an order."
+        )
+
 
     prefix = request.GET.get("prefix", "items")
 
@@ -362,7 +391,18 @@ def picking_update(request):
                 for_update=True,
             )
 
-            _check(picking,"confirm")
+            result = picking_state.is_editable(
+                picking
+            )
+
+            if not result:
+                label = PICKING_LABELS.get(picking.picking_type.code, "picking")
+                message = f"This {label} can no longer be edited in its current state."
+
+                return htmx_error(
+                    message=message,
+                    request=request,
+                )
 
             context = DocumentService().apply_state(
                 picking=picking,
@@ -559,6 +599,10 @@ def assign_picking_view(request, picking_id):
 # ==========================================================
 # VALIDATE PICKING
 # ==========================================================
+# POSTed "backorder" value -> create_backorder. Anything else = not chosen yet.
+BACKORDER_CHOICES = {"create": True, "no_backorder": False}
+
+
 @login_required
 @require_POST
 def validate_picking_view(request, picking_id):
@@ -573,6 +617,8 @@ def validate_picking_view(request, picking_id):
         kwargs={"picking_id": picking_id},
     )
 
+    choice = BACKORDER_CHOICES.get(request.POST.get("backorder"))
+
     try:
         with transaction.atomic():
 
@@ -584,7 +630,28 @@ def validate_picking_view(request, picking_id):
 
             _check(picking, "validate")
 
-            backorder = picking.validate(user=request.user)
+            has_shortfall = picking.needs_backorder()
+
+            if has_shortfall and choice is None:
+                # Nothing is written; the modal posts back with the choice.
+                return htmx_success(
+                    request,
+                    message="Picking needs backorder choice",
+                    trigger={
+                        "BackorderChoice": {
+                            "message": (
+                                "Requirements were not fulfilled. Would you "
+                                "prefer to create a backorder?"
+                            ),
+                            "url": request.path,
+                        }
+                    },
+                )
+
+            backorder = picking.validate(
+                create_backorder=choice,
+                user=request.user,
+            )
 
             # Validation may create a backorder.
             # If the user lacks that permission, raising here
@@ -627,9 +694,6 @@ def validate_picking_view(request, picking_id):
             detail_url,
         )
 
-
-
-
     except ProcurementException as e:
         return htmx_error(
             request,
@@ -654,6 +718,8 @@ def validate_picking_view(request, picking_id):
             f"Picking partially validated. Backorder {backorder.name} "
             "was created for items that could not be fulfilled."
         )
+    elif has_shortfall:
+        message = "Picking validated. The remaining quantities were cancelled."
     else:
         message = "Picking validated successfully."
 
@@ -663,7 +729,6 @@ def validate_picking_view(request, picking_id):
         redirect_url=detail_url,
         target="#inventory-display",
     )
-
 # ==========================================================
 # CANCEL PICKING
 # ==========================================================
@@ -818,3 +883,27 @@ def get_previous_picking_view(request, picking_id):
         "inventory:picking_detail",
         picking_id=previous_picking.pk,
     )
+
+
+@login_required
+@require_POST
+def picking_received_qty(request, picking_id, move_id):
+    require_inventory_permission(request, "inventory.change_stockpicking")
+    prefix = request.POST.get("row_prefix", "")
+    try:
+        qty = forms.DecimalField(
+            required=False, min_value=0, max_digits=14, decimal_places=6
+        ).clean(request.POST.get(f"{prefix}-quantity_done"))   # blank -> None
+        with transaction.atomic():
+
+            picking = load_picking(picking_id, request, for_update=True)
+            if not picking.shows_done:
+                raise ValidationError("Done quantity applies only to order transfers.")
+            move = get_object_or_404(picking.moves, pk=move_id)
+
+            move.set_done_quantity(qty)
+    except ValidationError as e:
+        return htmx_error(request, "; ".join(e.messages))
+    return HttpResponse(status=204)
+
+

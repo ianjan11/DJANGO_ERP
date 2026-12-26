@@ -1,0 +1,38 @@
+{% extends "documents/base.html" %}
+{% block party %}{% include "documents/_party.html" with label="Partner:" partner=doc.partner %}{% endblock %}
+{% block info_rows %}
+    <tr><td>Scheduled:</td><td>{{ doc.scheduled_date|date:"d-m-y"|default:"—" }}</td></tr>
+    <tr><td>Source Doc:</td><td>{{ doc.origin|default:"—" }}</td></tr>
+    <tr><td>From:</td><td>{{ doc.source_location }}</td></tr>
+    <tr><td>To:</td><td>{{ doc.dest_location }}</td></tr>
+    <tr><td>Status:</td><td>{{ doc.get_status_display }}</td></tr>
+    {% include "documents/_connected_rows.html" %}
+{% endblock %}
+{% block content %}
+<table class="lines">
+    <thead><tr><th>Sr.</th><th>Product</th><th>Uom</th><th class="num">Quantity</th> </tr></thead>
+    <tbody>
+    {% for move in items %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ move.product }}</td>
+            <td>{{ move.product_uom }}</td>
+            <td class="num">{{ move.quantity|floatformat:"2g" }}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="4">No moves.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+<table class="layout signatures"><tr>
+    <td>Prepared by</td><td class="gap"></td><td>Received by (name, signature, date)</td>
+</tr></table>
+{% endblock %}
+{% block terms %}
+    {% if doc.reason or doc.note %}
+    <ul class="terms">
+        {% if doc.reason %}<li><b>Reason:</b> {{ doc.reason }}</li>{% endif %}
+        {% if doc.note %}<li><b>Comment:</b> {{ doc.note|linebreaksbr }}</li>{% endif %}
+    </ul>
+    {% endif %}
+{% endblock %}

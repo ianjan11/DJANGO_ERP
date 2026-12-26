@@ -2,6 +2,11 @@ from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.utils import timezone
 from inventory.models import StockMove
+from django.db.models import Q
+from django.utils.functional import cached_property
+
+from inventory.services.stock_Picking.order_status import sync_order_status
+
 
 class StockPickingType(models.Model):
     """A kind of transfer for one warehouse (Odoo: stock.picking.type).
@@ -181,6 +186,30 @@ class StockPicking(models.Model):
             self.save(update_fields=changed)
         return self.status
 
+    @staticmethod
+    def _partition_moves(open_moves):
+        """(to complete, left over)"""
+        any_picked = any(m.picked for m in open_moves)
+        ready, leftover = [], []
+        for m in open_moves:
+            has_lines = m.lines.exists()
+            if m.status == StockMove.Status.WAITING or (any_picked and not m.picked):
+                leftover.append(m)
+            elif has_lines or (m._should_bypass_reservation and not m.picked):
+                ready.append(m)
+            else:
+                leftover.append(m)  # includes "received 0"
+        return ready, leftover
+
+    def needs_backorder(self):
+        S = StockMove.Status
+        ready, leftover = self._partition_moves(
+            list(self.moves.exclude(status__in=[S.COMPLETED, S.CANCELLED])))
+        return bool(leftover) or any(
+            m.lines.exists()
+            and m.quantity_in_storage_uom - m._available_qty() >= m.product.uom.rounding
+            for m in ready)
+
     # ------------------------------------------------------------------ actions (Odoo names in brackets)
     @transaction.atomic
     def action_confirm(self):
@@ -204,9 +233,10 @@ class StockPicking(models.Model):
             move.cancel()
         self.refresh_from_db()
         self._recompute()
+        sync_order_status(self)
 
     @transaction.atomic
-    def validate(self, create_backorder=False, user=None):
+    def validate(self, create_backorder=None, user=None):
         """[button_validate] Complete every move that is not waiting, for what its lines actually moved.
         Moves still waiting for another operation and the remainders of partly fulfilled moves go on a
         new backorder picking (create_backorder=True) or are cancelled ("no backorder"; a waiting move
@@ -219,24 +249,16 @@ class StockPicking(models.Model):
         if picking.status == self.Status.DRAFT:
             picking.action_confirm()
         open_moves = picking.moves.select_for_update().exclude(status__in=[S.COMPLETED, S.CANCELLED])
-        waiting = list(open_moves.filter(status=S.WAITING))
 
-        # A move is ready only if it has lines (reserved or entered by hand), or its source is virtual
-        # (vendor receipt, inventory adjustment), where there is nothing to reserve.
-        moves, unreserved = [], []
-        for m in open_moves.exclude(status=S.WAITING):
-            if m._should_bypass_reservation or m.lines.exists():
-                moves.append(m)
-            else:
-                unreserved.append(m)
-
+        moves, leftover = self._partition_moves(list(open_moves))
         if not moves:
-            raise ValidationError(f'"{picking}" has nothing reserved; reserve stock before validating.')
+            raise ValidationError(f'"{picking}" has nothing received or reserved to validate.')
 
-        leftover = waiting + unreserved
-        if leftover and not create_backorder:
-            raise ValidationError(f'"{picking}" has moves that are waiting or have nothing reserved; '
-                                  'validate with a backorder instead.')
+        if create_backorder is None and picking.needs_backorder():
+            raise ValidationError("Choose whether to create a backorder.")
+
+        if create_backorder is False and any(m.status == S.WAITING for m in leftover):
+            raise ValidationError("A waiting line cannot be cancelled here; create a backorder instead.")
 
         remainders = [r for r in (m.complete() for m in moves) if r] + leftover
 
@@ -249,7 +271,8 @@ class StockPicking(models.Model):
                 sales_order=picking.sales_order, purchase_order=picking.purchase_order,
                 group=picking.group, move_type=picking.move_type,
             )
-            StockMove.objects.filter(pk__in=[r.pk for r in remainders]).update(picking=backorder)
+            StockMove.objects.filter(pk__in=[r.pk for r in remainders]).update(
+                picking=backorder, picked=False)
             backorder._recompute()
         else:
             for r in remainders:
@@ -263,6 +286,7 @@ class StockPicking(models.Model):
 
         if picking.status == self.Status.COMPLETED:
             picking._post_valuation(user)
+            sync_order_status(picking)
 
 
         self.status, self.date_done = picking.status, picking.date_done
@@ -374,5 +398,10 @@ class StockPicking(models.Model):
                 .exclude(status=self.Status.CANCELLED)
                 .distinct()
                 .order_by('id'))
+
+
+    @property
+    def shows_done(self):
+        return bool(self.sales_order_id or self.purchase_order_id)
 
 

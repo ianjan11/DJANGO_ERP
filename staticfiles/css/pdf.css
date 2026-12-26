@@ -1,0 +1,108 @@
+/* Print layer on top of base.css tokens (loaded AFTER base.css). Odoo-style document layout. */
+
+:root {
+  --pdf-accent: var(--color-deep-indigo);
+  --pdf-accent-2: var(--color-ember-orange);
+  --pdf-tint: #f3f5fa;        /* header rows, amount panel */
+  --pdf-rule: #d5d8e0;        /* hairlines that still show on office printers */
+  --pdf-muted: #5c5f66;       /* secondary text, readable in greyscale */
+}
+
+@page {
+  size: A4;
+  margin: 14mm 14mm 22mm 14mm;
+  /* literals in margin boxes: var() is unreliable there */
+  @bottom-left   { content: ""; width: 20mm; border-top: 0.5pt solid #d5d8e0; }
+  @bottom-center { content: element(footer-center); width: 142mm; text-align: center; font-size: 7pt; color: #3b3e47; vertical-align: top; border-top: 0.5pt solid #d5d8e0; padding-top: 2mm; }
+  @bottom-right  { content: "Page " counter(page) " / " counter(pages); width: 20mm; text-align: right; font-size: 7pt; color: #3b3e47; vertical-align: top; border-top: 0.5pt solid #d5d8e0; padding-top: 2mm; }
+}
+
+html, body {
+  display: block; min-height: 0; background: #fff;
+  color: var(--color-deep-ink);
+  font-family: 'SuisseIntl', 'Inter', 'DejaVu Sans', sans-serif;
+  font-size: 9pt; line-height: 1.4;
+  font-variant-numeric: tabular-nums;      /* digits line up in every column */
+  orphans: 3; widows: 3;
+}
+
+.running-footer { position: running(footer-center); text-align: center; white-space: nowrap; }
+.running-footer .gen { color: var(--pdf-muted); margin-top: 2px; }
+
+table.layout { width: 100%; border-collapse: collapse; }
+table.layout td { padding: 0; border: 0; vertical-align: top; }
+
+/* Header */
+.header { margin-bottom: 8mm; }
+.company-block { width: 36%; padding-right: 4mm; }
+.header td.company-contact { width: 34%; vertical-align: bottom; }
+.header td.doc-heading { width: 30%; text-align: right; font-size: 17pt; font-weight: 700; color: var(--color-graphite); }
+.top-bar { height: 1.5mm; background: var(--pdf-accent-2); margin-bottom: 6mm; }
+.company-name { font-weight: 700; font-size: 15pt; letter-spacing: -0.3px; color: var(--color-deep-ink); margin-bottom: 1.5mm; }
+.company-block .line, .party .line { font-size: 8pt; color: var(--color-graphite); }
+.company-block b { font-weight: 700; }
+.logo { display: block; max-height: 16mm; max-width: 55mm; margin-bottom: 3mm; }
+
+/* Party (left) + document info (right) */
+table.parties { margin-bottom: 8mm; background: var(--pdf-tint); }
+table.parties td.party, table.parties td.details { width: 50%; padding: 4mm; }
+.party-label { font-size: 7pt; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--pdf-muted); margin-bottom: 1mm; }
+.party-name { font-weight: 700; font-size: 11pt; margin-bottom: 0.5mm; }
+
+table.info { width: 100%; border-collapse: collapse; }
+table.info td { padding: 1.5px 0; font-size: 8pt; }
+table.info td:first-child { width: 42%; white-space: nowrap; color: var(--pdf-muted); }
+table.info td:last-child { font-weight: 600; }
+table.info tr.info-head td { font-size: 9pt; font-weight: 700; color: var(--color-deep-ink); padding-bottom: 4px; }
+
+/* Lines */
+table.lines { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 2mm; }
+table.lines thead { display: table-header-group; }
+table.lines th {
+  font-size: 7.5pt; font-weight: 600; text-align: left; text-transform: uppercase; letter-spacing: 0.5px;
+  padding: 6px 8px; color: var(--pdf-muted); background: var(--pdf-tint);
+}
+table.lines td { padding: 8px; vertical-align: top; border-bottom: 0.5pt solid var(--pdf-rule); overflow-wrap: break-word; }
+table.lines tbody tr:last-child td { border-bottom: 0.5pt solid var(--pdf-rule); }
+table.lines tr { break-inside: avoid; }
+table.lines th.num, table.lines td.num, .num { text-align: right; white-space: nowrap; }
+.nowrap { white-space: nowrap; }
+.sub { color: var(--pdf-muted); font-size: 7.5pt; }
+
+/* Journal footer: accounting total = single rule above, double rule below */
+table.lines tfoot { display: table-row-group; }          /* don't repeat on every page */
+table.lines tr.foot td { font-weight: 700; background: var(--pdf-tint); color: var(--pdf-muted); padding: 6px; border-top: 1pt solid var(--color-deep-ink); border-bottom: 3pt double var(--color-deep-ink); }
+table.lines tr.foot-diff td { color: var(--color-danger, #9b2626); font-weight: 700; border: 0; }
+
+/* Totals */
+table.totals { width: 46%; margin-left: auto; margin-top: 4mm; border-collapse: collapse; break-inside: avoid; }
+table.totals td { padding: 5px 8px; }
+table.totals td:last-child { text-align: right; white-space: nowrap; }
+table.totals tr.tax-total td { border-top: 0.5pt solid var(--pdf-rule); }
+table.totals tr.grand td { font-weight: 700; font-size: 11pt; background: var(--pdf-tint); color: var(--pdf-muted); padding: 8px; }
+table.totals--settle { margin-top: 3mm; }
+table.totals--settle tr.due td { border-bottom: 0; border-top: 1.2pt solid var(--pdf-accent-2); padding-top: 6px; font-size: 10.5pt; }
+table.totals tr.due td { color: var(--pdf-accent-2); font-weight: 700; }
+
+/* Payment receipt: headline amount */
+.amount-panel { margin: 0 0 7mm; padding: 5mm 6mm; background: var(--pdf-tint); break-inside: avoid; }
+.amount-label { font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.6px; color: var(--pdf-muted); }
+.amount-value { font-size: 19pt; font-weight: 700; color: var(--pdf-accent); margin-top: 1mm; }
+.muted-note { color: var(--pdf-muted); margin: 4mm 0; }
+
+/* Sections (Payment History, terms) */
+.section-title { font-weight: 700; font-size: 10pt; margin: 8mm 0 2mm; color: var(--color-deep-ink); break-after: avoid; }
+ul.terms { margin: 7mm 0 0; padding-left: 5mm; font-size: 8pt; }
+ul.terms li { margin-bottom: 1.5mm; break-inside: avoid; }
+ul.terms b { font-weight: 700; color: var(--pdf-accent); }
+ul.terms li::marker { color: var(--pdf-accent-2); }
+
+.signatures { margin-top: 22mm; break-inside: avoid; }
+.signatures td { width: 45%; padding-top: 4px; border-top: 0.75pt solid var(--color-slate); font-size: 8pt; color: var(--pdf-muted); }
+.signatures td.gap { width: 10%; border: 0; }
+
+.watermark {
+  position: fixed; top: 105mm; left: 0; right: 0; text-align: center;
+  font-size: 70pt; font-weight: 600; letter-spacing: 8px;
+  color: rgba(17, 26, 74, 0.06); transform: rotate(-30deg); z-index: -1;
+}

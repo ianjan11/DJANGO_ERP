@@ -27,8 +27,10 @@ urlpatterns = [
    path("inventory/pickings/<int:picking_id>/next/", views.get_next_picking_view, name="get_next_picking"),
    path("inventory/pickings/<int:picking_id>/previous/", views.get_previous_picking_view, name="get_previous_picking"),
    path("inventory/pickings/<int:picking_id>/return/", views.issue_return_view, name="issue_return"),
+    path("inventory/pickings/<int:picking_id>/moves/<int:move_id>/received/", views.picking_received_qty,
+         name="picking_received_qty"),
 
-   path('inventory/stock/', views.stock_view, name='view_stock'),
+    path('inventory/stock/', views.stock_view, name='view_stock'),
    path('inventory/product/<int:product_id>/', views.product_detail_view, name='stock_detail'),
    path('inventory/product/new/', views.get_empty_product_form, name='new_product'),
    path('inventory/product/create/', views.create_product_view, name='create_product'),
@@ -77,6 +79,7 @@ urlpatterns = [
    path( "inventory/opening-stock/", views.opening_stock_view,name="opening_stock",),
    path("inventory,opening-stock/empty-form/",views.get_empty_form,name="opening_stock_empty_form",),
    path("inventory/opening-stock/create/",views.create_opening_stock,name="create_opening_stock",),
+
 
 ]
 

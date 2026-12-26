@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>{{ doc_title }} {{ doc_number }}</title>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {# company contact details are stored on company.partner #}
+    <div class="running-footer">
+        <div>
+            {% if company.partner.phone %}Phone: {{ company.partner.phone }}{% endif %}
+            {% if company.partner.email %}{% if company.partner.phone %} | {% endif %}Email: {{ company.partner.email }}{% endif %}
+            {% if not company.partner.phone and not company.partner.email %}{{ company.name }}{% endif %}
+        </div>
+        <div class="gen">Generated {{ generated_at|date:"Y-m-d H:i" }}</div>
+    </div>
+    {% if watermark %}<div class="watermark">{{ watermark }}</div>{% endif %}
+
+    <div class="top-bar"></div>
+
+    <table class="layout header">
+        <tr>
+            <td class="company-block">
+                {% block brand %}
+                    {% if company.logo %}<img class="logo" src="{{ company.logo.url }}" alt="">{% endif %}
+                    <div class="company-name">{{ company.name }}</div>
+                    {% if company.partner.address %}<div class="line">{{ company.partner.address|linebreaksbr }}</div>{% endif %}
+                    {% if company.partner.city or company.partner.country %}
+                        <div class="line">{{ company.partner.city }}{% if company.partner.city and company.partner.country %}, {% endif %}{{ company.partner.country|default_if_none:"" }}</div>
+                    {% endif %}
+                {% endblock %}
+            </td>
+            <td class="company-contact">
+                {% if company.partner.phone %}<div class="line"><b>Phone:</b> {{ company.partner.phone }}</div>{% endif %}
+                {% if company.partner.email %}<div class="line"><b>Email:</b> {{ company.partner.email }}</div>{% endif %}
+                {% if company.partner.tax_id %}<div class="line"><b>TIN:</b> {{ company.partner.tax_id }}</div>{% endif %}
+            </td>
+            <td class="doc-heading">{{ doc_title }}</td>
+        </tr>
+    </table>
+
+    <table class="layout parties">
+        <tr>
+            <td class="party">{% block party %}{% endblock %}</td>
+            <td class="details">
+                <table class="info">
+                    <tr class="info-head"><td>{{ doc_title }} No: </td><td>{{ doc_number }}</td></tr>
+                    {% block info_rows %}{% endblock %}
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    {% block content %}{% endblock %}
+    {% block terms %}{% endblock %}
+</body>
+</html>

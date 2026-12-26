@@ -313,3 +313,5 @@ class StockMoveItemsService:
             raise ValidationError(
                 {"product_uom": ["The selected UoM is incompatible with the product."]}
             )
+
+

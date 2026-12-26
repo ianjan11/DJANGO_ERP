@@ -1,13 +1,13 @@
 <div
-    class="modal fade"
+    class="modal fade app-modal"
     id="CreditNoteModal"
     tabindex="-1"
     aria-labelledby="creditModalLabel"
     aria-hidden="true" >
-    
+
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
-            
+
             <!-- ================================================= -->
             <!-- Header -->
             <!-- ================================================= -->
@@ -39,19 +39,7 @@
 
 
                 <!-- Error -->
-                <div
-                    id="form-error"
-                    style="
-                        display:none;
-                        padding:10px 14px;
-                        background:var(--color-card-white);
-                        color:#b91c1c;
-                        border:1px solid #b91c1c;
-                        border-radius:10px;
-                        font-size:13px;
-                        margin-bottom:12px;
-                    "
-                ></div>
+                <div id="form-error" class="form-error" role="alert"></div>
 
 
                 <form
@@ -74,31 +62,11 @@
                     <!-- Product / Invoice Line Selector -->
                     <!-- ================================================= -->
 
-                    <div
-                        style="
-                            margin-bottom:var(--spacing-12);
-                        "
-                    >
-
-                        <div
-                            class="toolbar"
-                            style="
-                                border-bottom:1px solid var(--color-mist);
-                                padding-bottom:var(--spacing-12);
-                            "
-                        >
-
-                            <div
-                                class="toolbar-search-wrap"
-                                style="flex:1;"
-                            >
-
-                                <select
+                    <div class="modal-toolbar">
+                        <div class="toolbar-search-wrap">
+                            <select
                                     id="product-select"
-                                    class="toolbar-search"
-                                    style="
-                                        padding-left:var(--spacing-12);
-                                    "
+                                    class="toolbar-search form-select"
                                 >
 
                                     <option value="">
@@ -137,11 +105,8 @@
                                     {% endfor %}
 
                                 </select>
-
-                            </div>
-
-
-                            <button
+                        </div>
+                        <button
                                 type="button"
                                 class="btn btn-secondary"
                                 id="add-product-btn"
@@ -152,9 +117,6 @@
                                 Add Line
 
                             </button>
-
-                        </div>
-
                     </div>
 
 

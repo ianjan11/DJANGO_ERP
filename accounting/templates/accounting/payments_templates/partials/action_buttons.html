@@ -42,6 +42,9 @@
         </button>
     {% endif %}
 
+    {% include "documents/_pdf_actions.html" with source="payment" pk=payment.pk title=payment.reference %}
+
+
 </div>
 
 <div class="detail-header-group">

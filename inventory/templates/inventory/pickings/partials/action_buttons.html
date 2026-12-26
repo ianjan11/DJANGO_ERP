@@ -64,6 +64,10 @@
         </button>
     {% endif %}
 
+
+        {% include "documents/_pdf_actions.html" with source="inventory" pk=picking.pk  title=picking.name %}
+
+
 </div>
 
 

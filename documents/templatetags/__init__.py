@@ -1,0 +1,1 @@
+from .document_tags import pdf_can_share

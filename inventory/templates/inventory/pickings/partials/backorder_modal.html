@@ -1,0 +1,24 @@
+{# Include ONCE in the base template, outside #inventory-display, after Bootstrap and HTMX. #}
+<div class="modal fade app-modal" id="backorder-modal" tabindex="-1"
+     aria-labelledby="backorder-modal-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="backorder-modal-title">Create a backorder?</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p id="backorder-modal-message"></p>
+        <p class="mb-0 text-muted small">
+          A backorder keeps the remaining quantities open.
+          No backorder cancels them; the order and invoices are not changed.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-link me-auto" data-bs-dismiss="modal">Discard</button>
+        <button type="button" class="btn btn-outline-danger" data-backorder="no_backorder">No backorder</button>
+        <button type="button" class="btn btn-primary" data-backorder="create">Create backorder</button>
+      </div>
+    </div>
+  </div>
+</div>

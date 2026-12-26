@@ -41,7 +41,7 @@ class PurchaseOrderForm(forms.ModelForm):
                 }),
             'fulfillment_location': forms.Select(attrs={
                 'id': 'location-select',
-                'class': 'form-select form-select-sm select2-widget order-header-field',
+                'class': 'form-select form-select-sm select2-widget purchase-header-field',
             }),
             'partner': forms.Select(attrs={
                 'id': 'partner-select',

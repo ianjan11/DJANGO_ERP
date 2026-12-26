@@ -9,7 +9,9 @@ from inventory.models import StockPicking
 
 class HeaderService:
 
-    VALID_STATUSES = {StockPicking.Status.DRAFT}
+    VALID_STATUSES = {StockPicking.Status.DRAFT, StockPicking.Status.ASSIGNED,
+                      StockPicking.Status.WAITING, StockPicking.Status.CONFIRMED
+                    }
 
     # =====================================================
     # PUBLIC

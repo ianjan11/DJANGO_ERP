@@ -1,0 +1,35 @@
+{% extends "documents/base.html" %}
+{% block party %}{% include "documents/_party.html" with label=party_heading partner=doc.partner %}{% endblock %}
+{% block info_rows %}
+    <tr><td>{{ doc_title }} Date:</td><td>{{ doc.issue_date|date:"d-m-y" }}</td></tr>
+    {% if doc.origin_reference %}<tr><td>Source:</td><td>{{ doc.origin_reference }}</td></tr>{% endif %}
+    {% if doc.ref %}<tr><td>Reference:</td><td>{{ doc.ref }}</td></tr>{% endif %}
+    <tr><td>Due Date:</td><td>{{ doc.due_date|date:"d-m-y"|default:"—" }}</td></tr>
+    <tr><td>Payment Term:</td><td>{{ doc.payment_term|default:"—" }}</td></tr>
+    {% include "documents/_connected_rows.html" %}
+{% endblock %}
+{% block content %}
+    {% include "documents/_priced_lines.html" %}
+    {% include "documents/_totals.html" with show_paid=show_paid %}
+
+    {% if payments %}
+        <div class="section-title">Payment History</div>
+        <table class="lines">
+            <thead><tr><th>Sr.</th><th>Date</th><th>Method</th><th>Ref.</th><th class="num">Amount</th></tr></thead>
+            <tbody>
+            {% for p in payments %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ p.date|date:"d-m-y" }}</td>
+                    <td>{{ p.method }}</td>
+                    <td>{{ p.ref }}</td>
+                    <td class="num">{{ doc.currency.code }} {{ p.amount|floatformat:"2g" }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+{% endblock %}
+{% block terms %}
+    {% if doc.narration %}<ul class="terms"><li><b>Comment:</b> {{ doc.narration|linebreaksbr }}</li></ul>{% endif %}
+{% endblock %}

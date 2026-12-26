@@ -1,8 +1,10 @@
 (() => {
+    "use strict";
+
     let errorTimeout = null;
 
     // ============================================================
-    // Helpers
+    // DOM HELPERS
     // ============================================================
 
     function getModal() {
@@ -23,8 +25,10 @@
 
     function getRows() {
         const tableBody = getTableBody();
-        if (!tableBody) return [];
-        return tableBody.querySelectorAll("tr[data-line-id]");
+
+        return tableBody
+            ? tableBody.querySelectorAll("tr[data-line-id]")
+            : [];
     }
 
     function hasRows() {
@@ -33,20 +37,35 @@
 
     function rowExists(lineId) {
         const tableBody = getTableBody();
+
         if (!tableBody) return false;
-        return !!tableBody.querySelector(`tr[data-line-id="${CSS.escape(String(lineId))}"]`);
+
+        return !!tableBody.querySelector(
+            `tr[data-line-id="${CSS.escape(String(lineId))}"]`
+        );
+    }
+
+    function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
     }
 
     // ============================================================
-    // Error handling
+    // ERROR HANDLING
     // ============================================================
 
     function showError(message) {
         const errorBox = getErrorBox();
+
         if (!errorBox) return;
 
         errorBox.textContent = message;
-        errorBox.style.display = "block";
+        errorBox.classList.add("visible");
 
         if (errorTimeout) {
             clearTimeout(errorTimeout);
@@ -59,24 +78,29 @@
 
     function clearError() {
         const errorBox = getErrorBox();
-        if (!errorBox) return;
 
         if (errorTimeout) {
             clearTimeout(errorTimeout);
             errorTimeout = null;
         }
 
+        if (!errorBox) return;
+
         errorBox.textContent = "";
-        errorBox.style.display = "none";
+        errorBox.classList.remove("visible");
     }
 
     // ============================================================
-    // Formatting
+    // FORMATTING
     // ============================================================
 
     function formatAmount(value) {
         const number = Number(value);
-        if (!Number.isFinite(number)) return "0.00";
+
+        if (!Number.isFinite(number)) {
+            return "0.00";
+        }
+
         return number.toLocaleString(undefined, {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2
@@ -84,40 +108,12 @@
     }
 
     // ============================================================
-    // Error response formatting
-    // ============================================================
-
-    function formatErrors(errors) {
-        if (errors === null || errors === undefined) return "Unknown error";
-        if (typeof errors === "string") return errors;
-
-        if (Array.isArray(errors)) {
-            return errors.map(entry => {
-                if (entry && typeof entry === "object" && "line" in entry && "error" in entry) {
-                    return `Line ${entry.line}: ${formatErrors(entry.error)}`;
-                }
-                return formatErrors(entry);
-            }).join(" | ");
-        }
-
-        if (typeof errors === "object") {
-            return Object.entries(errors).map(([field, messages]) => {
-                if (Array.isArray(messages)) {
-                    return `${field}: ${messages.join(", ")}`;
-                }
-                return `${field}: ${formatErrors(messages)}`;
-            }).join(" | ");
-        }
-
-        return String(errors);
-    }
-
-    // ============================================================
-    // Empty table
+    // TABLE RESET
     // ============================================================
 
     function resetItemsTable() {
         const tableBody = getTableBody();
+
         if (!tableBody) return;
 
         tableBody.innerHTML = `
@@ -126,9 +122,11 @@
                     <div class="table-empty-icon">
                         <i class="bi bi-inbox"></i>
                     </div>
+
                     <div class="table-empty-title">
                         No products added yet
                     </div>
+
                     <div class="table-empty-desc">
                         Select a picking line above and click Add Line.
                     </div>
@@ -137,39 +135,80 @@
         `;
     }
 
-    // ============================================================
-    // Reset form
-    // ============================================================
-
     function resetReturnForm() {
         resetItemsTable();
         clearError();
+
         const productSelect = getProductSelect();
+
         if (productSelect) {
             productSelect.value = "";
         }
     }
 
     // ============================================================
-    // Validate return quantity
+    // MODAL CLEANUP
+    // ============================================================
+
+    function cleanupReturnModal() {
+        const modalElement = getModal();
+
+        if (!modalElement) return;
+
+        if (!window.bootstrap) {
+            console.error("Bootstrap is not available.");
+            return;
+        }
+
+        const modalInstance =
+            bootstrap.Modal.getOrCreateInstance(modalElement);
+
+        // Allow Bootstrap to finish its hide transition and backdrop
+        // cleanup before disposing or removing the modal element.
+        if (modalElement.classList.contains("show")) {
+
+            modalElement.addEventListener(
+                "hidden.bs.modal",
+                function () {
+                    modalInstance.dispose();
+                    modalElement.remove();
+                },
+                { once: true }
+            );
+
+            modalInstance.hide();
+            return;
+        }
+
+        // Already hidden: safe to dispose and remove.
+        modalInstance.dispose();
+        modalElement.remove();
+    }
+
+    // ============================================================
+    // RETURN QUANTITY VALIDATION
     // ============================================================
 
     function validateReturnQuantity(input) {
         if (!input) return false;
+
         const value = Number(input.value);
         const max = Number(input.dataset.maxAmount);
 
-        if (!Number.isFinite(value) || !Number.isFinite(max)) return false;
-        if (value <= 0 || value > max) return false;
-        return true;
+        if (!Number.isFinite(value) || !Number.isFinite(max)) {
+            return false;
+        }
+
+        return value > 0 && value <= max;
     }
 
     // ============================================================
-    // Add picking line
+    // ADD PICKING LINE
     // ============================================================
 
     document.addEventListener("click", function (e) {
         const addButton = e.target.closest("#add-product-btn");
+
         if (!addButton) return;
 
         const productSelect = getProductSelect();
@@ -178,47 +217,78 @@
         if (!productSelect || !tableBody) return;
 
         const option = productSelect.selectedOptions[0];
+
         if (!option || !option.value) {
             showError("Please select a picking line.");
             return;
         }
 
         const lineId = option.value;
+
         if (rowExists(lineId)) {
             showError("This picking line has already been added.");
             return;
         }
 
-        const productName = option.dataset.productName || "Unknown product";
+        const productName =
+            option.dataset.productName || "Unknown product";
+
         const deliveredQty = Number(option.dataset.quantity || 0);
-        const availableAmount = Number(option.dataset.availableQuantity || 0);
+        const availableAmount =
+            Number(option.dataset.availableQuantity || 0);
+
         const productId = option.dataset.productId || "";
 
-        if (!Number.isFinite(availableAmount) || availableAmount <= 0) {
-            showError(`${productName} has no remaining quantity available for return.`);
+        if (
+            !Number.isFinite(availableAmount) ||
+            availableAmount <= 0
+        ) {
+            showError(
+                `${productName} has no remaining quantity available for return.`
+            );
             return;
         }
 
-        const noItemsRow = document.getElementById("no-items-row");
+        const noItemsRow =
+            document.getElementById("no-items-row");
+
         if (noItemsRow) {
             noItemsRow.remove();
         }
 
+        const safeLineId = escapeHtml(lineId);
+        const safeProductId = escapeHtml(productId);
+        const safeProductName = escapeHtml(productName);
+
         const row = document.createElement("tr");
+
         row.dataset.lineId = lineId;
 
         row.innerHTML = `
             <td>
-                <strong>${productName}</strong>
-                <input type="hidden" name="line_id_${lineId}" value="${lineId}">
-                <input type="hidden" name="product_id_${lineId}" value="${productId}">
-                <div class="text-muted small">Delivered: ${deliveredQty}</div>
+                <strong>${safeProductName}</strong>
+
+                <input
+                    type="hidden"
+                    name="line_id_${safeLineId}"
+                    value="${safeLineId}"
+                >
+
+                <input
+                    type="hidden"
+                    name="product_id_${safeLineId}"
+                    value="${safeProductId}"
+                >
+
+                <div class="text-muted small">
+                    Delivered: ${formatAmount(deliveredQty)}
+                </div>
             </td>
 
             <td class="col-right">
                 <input
                     type="number"
-                    name="return_qty_${lineId}"
+                    name="return_qty_${safeLineId}"
                     class="form-control return-qty"
                     min="1"
                     max="${availableAmount}"
@@ -227,30 +297,41 @@
                     data-max-amount="${availableAmount}"
                     required
                 >
-                <small class="text-muted">Max: ${formatAmount(availableAmount)}</small>
+
+                <small class="text-muted">
+                    Max: ${formatAmount(availableAmount)}
+                </small>
             </td>
 
             <td class="col-center">
-                <button type="button" class="btn btn-sm btn-danger remove-return-row">
+                <button
+                    type="button"
+                    class="btn btn-sm btn-danger remove-return-row"
+                >
                     Remove
                 </button>
             </td>
         `;
 
         tableBody.appendChild(row);
+
         productSelect.value = "";
+
         clearError();
     }, true);
 
     // ============================================================
-    // Remove picking line
+    // REMOVE PICKING LINE
     // ============================================================
 
     document.addEventListener("click", function (e) {
-        const removeButton = e.target.closest(".remove-return-row");
+        const removeButton =
+            e.target.closest(".remove-return-row");
+
         if (!removeButton) return;
 
         const row = removeButton.closest("tr");
+
         if (!row) return;
 
         row.remove();
@@ -263,15 +344,16 @@
     }, true);
 
     // ============================================================
-    // Return quantity input validation
+    // QUANTITY INPUT VALIDATION
     // ============================================================
 
     document.addEventListener("input", function (e) {
         const input = e.target.closest(".return-qty");
+
         if (!input) return;
 
         const max = Number(input.dataset.maxAmount);
-        let value = Number(input.value);
+        const value = Number(input.value);
 
         if (!Number.isFinite(value)) return;
 
@@ -282,7 +364,11 @@
 
         if (value > max) {
             input.value = max.toFixed(2);
-            showError(`Return quantity cannot exceed ${formatAmount(max)}.`);
+
+            showError(
+                `Return quantity cannot exceed ${formatAmount(max)}.`
+            );
+
             return;
         }
 
@@ -290,80 +376,121 @@
     });
 
     // ============================================================
-    // Validate all lines before HTMX request
+    // VALIDATE BEFORE HTMX REQUEST
     // ============================================================
 
-    document.body.addEventListener("htmx:beforeRequest", function (e) {
-        const modal = e.target.closest("#ReturnModal");
-        if (!modal) return;
+    document.body.addEventListener(
+        "htmx:before:request",
+        function (e) {
 
-        if (!hasRows()) {
-            e.preventDefault();
-            showError("Add at least one line to return.");
-            return;
-        }
+            const source = e.detail.ctx.sourceElement;
+            const modal = source?.closest("#ReturnModal");
 
-        let valid = true;
-        getRows().forEach(row => {
-            const input = row.querySelector(".return-qty");
-            if (!validateReturnQuantity(input)) {
-                valid = false;
+            if (!modal) return;
+
+            if (!hasRows()) {
+                e.preventDefault();
+
+                showError(
+                    "Add at least one line to return."
+                );
+
+                return;
             }
-        });
 
-        if (!valid) {
-            e.preventDefault();
-            showError("Please enter a valid return quantity for every line.");
-            return;
+            let valid = true;
+
+            getRows().forEach(row => {
+                const input = row.querySelector(".return-qty");
+
+                if (!validateReturnQuantity(input)) {
+                    valid = false;
+                }
+            });
+
+            if (!valid) {
+                e.preventDefault();
+
+                showError(
+                    "Please enter a valid return quantity for every line."
+                );
+
+                return;
+            }
+
+            clearError();
         }
-
-        clearError();
-    });
+    );
 
     // ============================================================
-    // HTMX response
+    // HTMX RESPONSE
     // ============================================================
 
-    document.body.addEventListener("htmx:afterRequest", function (e) {
-        const modal = e.target.closest("#ReturnModal");
-        if (!modal) return;
+    document.body.addEventListener(
+        "htmx:after:request",
+        function (e) {
 
-        if (!e.detail.successful) {
-            showError("An error occurred while processing the return.");
-            return;
-        }
+            const ctx = e.detail.ctx;
+            const source = ctx.sourceElement;
 
-        let data;
-        try {
-            data = JSON.parse(e.detail.xhr.responseText);
-        } catch (error) {
-            showError("Unexpected response from server.");
-            return;
-        }
+            const modal = source?.closest("#ReturnModal");
 
-        if (!data.success) {
-            showError(formatErrors(data.errors));
-            return;
-        }
+            if (!modal) return;
 
-        if (typeof notify === "function") {
-            notify(data.message || "Return processed successfully.", "success");
-        }
+            const response = ctx.response?.raw;
 
-        const modalElement = getModal();
-        if (modalElement && window.bootstrap) {
-            const modalInstance = bootstrap.Modal.getOrCreateInstance(modalElement);
-            modalInstance.hide();
+            if (!response) return;
+
+            // The Django helpers return 204 for both success and
+            // application errors. The HX-Trigger header distinguishes
+            // the notification level.
+            const triggerHeader =
+                response.headers.get("HX-Trigger");
+
+            if (!triggerHeader) return;
+
+            let triggerData;
+
+            try {
+                triggerData = JSON.parse(triggerHeader);
+            } catch (error) {
+                console.error(
+                    "Could not parse HX-Trigger response header:",
+                    error
+                );
+                return;
+            }
+
+            const notification =
+                triggerData.showNotification;
+
+            if (!notification) return;
+
+            // Django already triggers the global notification.
+            // Do not call notify() again here.
+            if (notification.level === "success") {
+                cleanupReturnModal();
+            }
         }
-    });
+    );
 
     // ============================================================
-    // Reset when modal closes
+    // RESET WHEN MODAL IS CLOSED
     // ============================================================
 
-    document.addEventListener("hidden.bs.modal", function (e) {
-        if (e.target?.id !== "ReturnModal") return;
-        resetReturnForm();
-    });
+    document.addEventListener(
+        "hidden.bs.modal",
+        function (e) {
+
+            if (
+                !e.target ||
+                e.target.id !== "ReturnModal"
+            ) {
+                return;
+            }
+
+            resetReturnForm();
+        }
+    );
 
 })();

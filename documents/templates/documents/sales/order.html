@@ -1,0 +1,16 @@
+{% extends "documents/base.html" %}
+{% block party %}{% include "documents/_party.html" with label="Customer:" partner=doc.partner %}{% endblock %}
+{% block info_rows %}
+    <tr><td>Order Date:</td><td>{{ doc.issue_date|date:"d-m-y" }}</td></tr>
+    <tr><td>Status:</td><td>{{ doc.get_status_display }}</td></tr>
+    <tr><td>Warehouse:</td><td>{{ doc.fulfillment_location }}</td></tr>
+    <tr><td>Payment Term:</td><td>{{ doc.payment_term|default:"—" }}</td></tr>
+    {% include "documents/_connected_rows.html" %}
+{% endblock %}
+{% block content %}
+    {% include "documents/_priced_lines.html" %}
+    {% include "documents/_totals.html" %}
+{% endblock %}
+{% block terms %}
+    {% if doc.notes %}<ul class="terms"><li><b>Comment:</b> {{ doc.notes|linebreaksbr }}</li></ul>{% endif %}
+{% endblock %}

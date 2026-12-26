@@ -29,6 +29,9 @@
     {% endif %}
 
 
+
+
+
     {% if flags.can_mark_done %}
         <button
             type="button"
@@ -79,6 +82,7 @@
     {% endif %}
 
 
+{% include "documents/_pdf_actions.html" with source="sales_order" pk=order.pk title=order.order_number %}
 
 </div>
 

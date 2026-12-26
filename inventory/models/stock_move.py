@@ -132,7 +132,8 @@ class StockMoveQuerySet(models.QuerySet):
             arrived = move.status == S.WAITING and move.move_orig_ids.filter(status=S.COMPLETED).exists()
             if move.status not in (S.CONFIRMED, S.PARTIALLY_AVAILABLE) and not arrived:
                 continue
-            if not move._should_bypass_reservation and not move.lines.exists():
+            if (not move._should_bypass_reservation and not move.picked
+                        and not move.lines.filter(reserved=False).exists()):
                 result = allocate_stock_move(move, allow_break=allow_break)
                 if result.shortage > 0:
                     short[move] = result.shortage
@@ -209,7 +210,7 @@ class StockMove(models.Model):
     created_at = models.DateTimeField(default=timezone.now)
     date = models.DateTimeField(default=timezone.now, help_text='Scheduled date: when the move should happen.')
     completed_at = models.DateTimeField(null=True, blank=True, editable=False)
-
+    picked = models.BooleanField(default=False)
     # Required + PROTECT: a move with no source/destination is meaningless, and
     # deleting a location must never erase where stock went.
     source_location = models.ForeignKey(StockLocation, on_delete=models.PROTECT, related_name='out_moves')
@@ -660,15 +661,77 @@ class StockMove(models.Model):
         self._set_status(S.CANCELLED)
 
         for dest in list(self.move_dest_ids.exclude(status__in=[S.COMPLETED, S.CANCELLED])):
-            siblings = dest.move_orig_ids.exclude(pk=self.pk)
-            if self.propagate_cancel:
-                if not siblings.exclude(status=S.CANCELLED).exists():
-                    dest.cancel()
-            elif not siblings.exclude(status__in=[S.COMPLETED, S.CANCELLED]).exists():
-                dest.procure_method = self.ProcureMethod.MAKE_TO_STOCK
-                dest.save(update_fields=['procure_method'])
-                dest.move_orig_ids.remove(self)
-                dest._recompute_state()
+            if not dest.move_orig_ids.exclude(status=S.CANCELLED).exists():
+                dest.cancel()  # nothing left to supply it; recurses downstream
+            else:
+                dest._recompute_state()  # another feeder is open or done
+
+    @transaction.atomic
+    def set_done_quantity(move, qty):
+        """qty is in the move's UoM; None means not entered. Demand is never touched."""
+        from inventory.services.stock_Picking.allocate_stock import allocate_stock_move
+        move = StockMove.objects.select_for_update().get(pk=move.pk)
+        S = StockMove.Status
+        if move.status in (S.DRAFT, S.COMPLETED, S.CANCELLED):
+            raise ValidationError("Done quantity can only be entered on an open, confirmed item.")
+        if qty is not None and not 0 <= qty <= move.quantity:
+            raise ValidationError(f"Done quantity must be between 0 and {move.quantity}.")
+
+        if move._should_bypass_reservation:  # receipt
+            if move.lines.count() > 1:
+                raise ValidationError("This item has several lot lines; edit those instead.")
+            move.lines.all().delete()
+            if qty:
+                StockMoveLine.objects.create(move=move, lot=move.lot, quantity=qty,
+                                             product_uom=move.product_uom)
+        else:  # delivery
+            if move.status == S.WAITING and not move.move_orig_ids.filter(status=S.COMPLETED).exists():
+                raise ValidationError("This item is waiting for another operation.")
+            allocate_stock_move(move, allow_break=True)  # release, then reserve afresh
+            if qty is not None:
+                move._trim_reservation(qty)
+
+        move.refresh_from_db()  # line saves changed the status
+        move.picked = qty is not None
+        move.save(update_fields=["picked"])
+        move._recompute_state()
+
+    def _trim_reservation(self, qty):
+        from inventory.models import StockQuant
+        uom = self.product_uom or self.product.uom
+        target = keep = self._round_storage(uom.convert_to(qty, self.product.uom))
+        for line in self.lines.all():
+            have = line.quantity_in_storage_uom
+            if have <= keep:
+                keep -= have
+                continue
+            StockQuant.release(line.product_id, line.source_location, have - keep,
+                               lot=line.lot, package=line.package)
+            if keep > 0:
+                line.quantity, line.product_uom = keep, self.product.uom
+                line.result_package = None  # package is now opened
+                line.save()
+                keep = Decimal("0")
+            else:
+                line.delete()
+        if keep >= self.product.uom.rounding:
+            raise ValidationError(f"Only {target - keep} {self.product.uom} can be reserved.")
+
+    def _chain_available(self):
+        """Storage-UoM quantity delivered by feeding moves and not yet taken.
+        None means the move isn't chained."""
+        if not self.move_orig_ids.exists():
+            return None
+        S = StockMove.Status
+        origins = self.move_orig_ids.filter(status=S.COMPLETED)
+        others = (StockMove.objects.filter(move_orig_ids__in=origins)
+                  .exclude(pk=self.pk).exclude(status=S.CANCELLED).distinct())
+
+        def total(moves):
+            return sum((l.quantity_in_storage_uom for m in moves for l in m.lines.all()),
+                       Decimal("0"))
+
+        return max(total(origins) - total(others), Decimal("0"))
 
 
 class StockMoveLine(models.Model):

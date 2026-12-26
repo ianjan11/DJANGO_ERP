@@ -19,26 +19,31 @@
     {% endif %}
   </td>
 
-  {# 3 · demand (read-only, from the source document line) #}
-  <td class="col-right">
-    {% if form.instance.sale_line.quantity %}
-      {{ form.instance.sale_line.quantity }}
-    {% elif form.instance.purchase_line.quantity %}
-      {{ form.instance.purchase_line.quantity }}
-    {% elif form.instance.account_move_line.quantity %}
-      {{ form.instance.account_move_line.quantity }}
-    {% else %}
-      {{ form.instance.quantity }}
-    {% endif %}
-  </td>
 
-  {# 4 · quantity #}
-  <td class="col-right">
-    {{ form.quantity }}
-    {% if form.quantity.errors %}
-      <div class="invalid-feedback d-block mt-1">{{ form.quantity.errors.0 }}</div>
-    {% endif %}
-  </td>
+
+  {# 3 · demand = StockMove.quantity #}
+<td class="col-right">
+  {{ form.quantity }}
+  {% if form.quantity.errors %}
+    <div class="invalid-feedback d-block">{{ form.quantity.errors.0 }}</div>
+  {% endif %}
+</td>
+
+{# 4 · done, form-only #}
+{% if picking.shows_done %}
+<td class="col-right">
+  {% if form.is_order_move %}
+    <span hx-post="{% url 'inventory:picking_received_qty' picking.pk form.instance.pk %}"
+          hx-trigger="change"
+          hx-include="this"
+          hx-vals='{"row_prefix": "{{ form.prefix }}"}'
+          hx-sync="closest form:queue all"
+          hx-swap="none">
+      {{ form.quantity_done }}
+    </span>
+  {% endif %}
+</td>
+{% endif %}
 
   {# 5 · uom #}
   <td>

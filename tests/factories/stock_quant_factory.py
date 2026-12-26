@@ -25,6 +25,7 @@ class StockQuantFactory:
         reserved_quantity=0,
         company=None,
         warehouse=None,
+        in_date=None,
     ):
         if product is not None and company is None:
             company = product.company

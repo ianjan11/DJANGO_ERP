@@ -1,0 +1,44 @@
+{% extends "documents/base.html" %}
+{% block party %}{% include "documents/_party.html" with label="Partner:" partner=doc.partner %}{% endblock %}
+{% block info_rows %}
+    <tr><td>Date:</td><td>{{ doc.issue_date|date:"d-m-y" }}</td></tr>
+    <tr><td>Journal:</td><td>{{ doc.journal }}</td></tr>
+    {% if doc.ref %}<tr><td>Reference:</td><td>{{ doc.ref }}</td></tr>{% endif %}
+    <tr><td>Currency:</td><td>{{ doc.currency.code }}</td></tr>
+    <tr><td>Status:</td><td>{{ doc.get_state_display }}</td></tr>
+{% endblock %}
+{% block content %}
+<table class="lines">
+    <thead><tr><th>Sr.</th><th>Account</th><th>Partner</th><th>Label</th><th class="num">Debit</th><th class="num">Credit</th></tr></thead>
+    <tbody>
+    {% for line in journal_lines %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ line.account }}</td>
+            <td>{{ line.partner|default:"" }}</td>
+            <td>{{ line.memo|default:line.description }}</td>
+            <td class="num">{% if line.debit %}{{ line.debit|floatformat:"2g" }}{% endif %}</td>
+            <td class="num">{% if line.credit %}{{ line.credit|floatformat:"2g" }}{% endif %}</td>
+        </tr>
+    {% empty %}
+        <tr><td colspan="6">No journal lines.</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot>
+        <tr class="foot">
+            <td colspan="4" class="num">Total</td>
+            <td class="num">{{ total_debit|floatformat:"2g" }}</td>
+            <td class="num">{{ total_credit|floatformat:"2g" }}</td>
+        </tr>
+        {% if difference %}
+        <tr class="foot-diff">
+            <td colspan="4" class="num">Out of balance by</td>
+            <td colspan="2" class="num">{{ difference|floatformat:"2g" }}</td>
+        </tr>
+        {% endif %}
+    </tfoot>
+</table>
+{% endblock %}
+{% block terms %}
+    {% if doc.narration %}<ul class="terms"><li><b>Narration:</b> {{ doc.narration|linebreaksbr }}</li></ul>{% endif %}
+{% endblock %}

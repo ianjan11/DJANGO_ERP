@@ -2,5 +2,47 @@
 {% load humanize %}
 
 
-{% include "accounting/payments_templates/partials/payment_form_partial.html" %}
+<div class="main-wrapper">
+  <div class="detail-card doc{% if flags.locked %} detail-card--locked{% endif %}">
 
+    {% if flags.locked and payment.pk %}
+      <div class="detail-lock-banner" role="status">
+        <i class="bi bi-lock-fill" aria-hidden="true"></i>
+        <div class="detail-lock-banner-text">
+          <span class="detail-lock-banner-title">This record is locked.</span>
+          <span class="detail-lock-banner-reason">{{ lock_reason }}</span>
+        </div>
+      </div>
+    {% endif %}
+
+    {# ── Card title + breadcrumbs ── #}
+    <div class="table-toolbar">
+      <h5 class="table-toolbar-title">
+        {% if payment and payment.payment_number %}{{ payment.payment_number }}{% else %}New Payment{% endif %}
+      </h5>
+      {% if payment.pk %}
+        {% include "core/bread_crumbs.html" %}
+      {% endif %}
+    </div>
+
+    {# ── Actions (left) + status stepper (right) ── #}
+    {% if payment.pk %}
+      <div class="doc-bar">
+        <div class="doc-bar__actions">
+          {% include "accounting/payments_templates/partials/action_buttons.html" %}
+        </div>
+
+        {% if payment.state == "cancelled" %}
+          <span class="badge badge--cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
+        {% else %}
+          <ol class="doc-steps">
+            <li class="doc-step {% if payment.state == 'draft' %}active{% else %}done{% endif %}">Draft</li>
+            <li class="doc-step {% if payment.state == 'posted' %}active{% elif payment.state == 'reconciled' %}done{% endif %}">Posted</li>
+            <li class="doc-step {% if payment.state == 'reconciled' %}active{% endif %}">Reconciled</li>
+          </ol>
+        {% endif %}
+      </div>
+    {% endif %}
+        {% include "accounting/payments_templates/partials/payment_form_partial.html" %}
+  </div>
+</div>

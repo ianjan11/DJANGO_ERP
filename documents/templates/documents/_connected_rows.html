@@ -1,0 +1,2 @@
+{# rows for the info box: related pickings / invoices. needs: connected #}
+{% for c in connected %}<tr><td>{{ c.label }}</td><td>{% for i in c.items %}{{ i }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</td></tr>{% endfor %}

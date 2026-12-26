@@ -53,7 +53,7 @@ def get_empty_payment_form(request):
     if request.headers.get("HX-Request"):
         return render(
             request,
-            "accounting/payments_templates/partials/payment_form_partial.html",
+            "accounting/payments_templates/partials/payment_details_partial.html",
             context,
         )
 
