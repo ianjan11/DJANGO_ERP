@@ -4,20 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="45b7f3c0-8f21-4351-bbe9-0251d494e96a" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounting/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/urls.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounting/views/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/views/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounting/views/move_views/move_list.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/views/move_views/move_list.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/documents/templates/documents/_pdf_actions.html" beforeDir="false" afterPath="$PROJECT_DIR$/documents/templates/documents/_pdf_actions.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/urls.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/logs/core_events.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/core_events.log" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/logs/core_handlers.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/core_handlers.log" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/logs/sales_invoice.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/sales_invoice.log" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/purchases/templates/purchases/partials/action_buttons.html" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/templates/purchases/partials/action_buttons.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sales/templates/sales/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/sales/templates/sales/base.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sales/templates/sales/partials/action_buttons.html" beforeDir="false" afterPath="$PROJECT_DIR$/sales/templates/sales/partials/action_buttons.html" afterDir="false" />
-    </list>
+    <list default="true" id="45b7f3c0-8f21-4351-bbe9-0251d494e96a" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
