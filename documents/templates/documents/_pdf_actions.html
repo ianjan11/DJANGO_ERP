@@ -11,7 +11,11 @@ non-shareable sources get a "Preview PDF" button with preview, download, print a
      data-pdf-url="{{ pdf_url }}"
      data-share-url="{% if can_share %}{% url 'documents:share_link' source pk %}{% endif %}">
 
-    <button type="button" class="btn btn-secondary" data-pdf-open><i class="bi bi-share"></i>{% if can_share %}Share{% else %}Preview PDF{% endif %}</button>
+    <button type="button" class="btn btn-secondary" data-pdf-open><i class="bi bi-share"></i><span class="pdf-label-wide">{% if can_share %}Share{% else %}Preview PDF{% endif %}</span><span class="pdf-label-small">PDF</span></button>
+
+    {% if can_share %}
+    <button type="button" class="btn btn-secondary pdf-share-small" data-pdf-share><i class="bi bi-share"></i><span>Share</span></button>
+    {% endif %}
 
     <dialog class="pdf-modal" aria-label="Document preview">
         <header class="pdf-modal__head">
@@ -101,35 +105,13 @@ dialog.pdf-modal::backdrop { background: rgba(1, 24, 33, .55); }
 .pdf-social i { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
     color: #fff; font-style: normal; font-weight: 600; font-size: 13px; }
 
+.pdf-label-small { display: none; }
+.pdf-actions .btn.pdf-share-small { display: none; }     /* beats .doc-bar .btn */
 @media (max-width: 760px) {
-    dialog.pdf-modal {
-        position: fixed;
-        inset: 0;
-        margin: 0;
-        padding: 0;
-        width: 100%;
-        height: 100%;
-        max-width: none;
-        max-height: none;
-        border: 0;
-        border-radius: 0;
-    }
-
-    .pdf-modal__body {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-rows: minmax(0, 1fr) auto;
-        height: 100%;
-        min-height: 0;
-        overflow: hidden;
-    }
-
-    .pdf-modal__side {
-        border-left: 0;
-        border-top: 1px solid var(--color-mist, #e3e4e8);
-        max-height: 30dvh;
-        overflow-y: auto;
-    }
+    .pdf-label-wide { display: none; }
+    .pdf-label-small { display: inline; }
+    .pdf-actions { gap: 8px; }
+    .pdf-actions .btn.pdf-share-small { display: inline-flex; }
 }
 </style>
 
@@ -184,6 +166,33 @@ dialog.pdf-modal::backdrop { background: rgba(1, 24, 33, .55); }
         }
     }
 
+    // phones: the device's own share menu (WhatsApp, email, ...)
+    async function shareFromPhone(box, button) {
+        var label = button.querySelector('span');
+        label.textContent = 'Share';
+        try {
+            if (!box.__link) {
+                button.disabled = true;
+                var r = await fetch(box.dataset.shareUrl, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                box.__link = await r.json();
+            }
+        } catch (_) {
+            label.textContent = 'Share failed';
+            return;
+        } finally {
+            button.disabled = false;
+        }
+        var d = box.__link;
+        var note = 'Anyone with this link can view the PDF for ' + d.expires_days + ' days.';
+        if (!navigator.share) { window.prompt(note + ' Copy it:', d.url); return; }   // e.g. plain HTTP
+        try {
+            await navigator.share({ title: d.title, text: d.title, url: d.url });
+        } catch (err) {
+            if (err.name === 'NotAllowedError') label.textContent = 'Tap to share';   // link is ready now
+        }
+    }
+
     document.addEventListener('click', async function (e) {
         var t = e.target;
         var dlgHit = t.tagName === 'DIALOG' && t.classList.contains('pdf-modal');
@@ -192,11 +201,18 @@ dialog.pdf-modal::backdrop { background: rgba(1, 24, 33, .55); }
         var open = t.closest('[data-pdf-open]');
         if (open) {
             var box = open.closest('.pdf-actions');
+            if (window.matchMedia('(max-width: 760px)').matches) {          // phones: no popup
+                window.open(box.dataset.pdfUrl, '_blank', 'noopener');      // browser previews or downloads
+                return;
+            }
             box.querySelector('dialog').showModal();
             loadPreview(box);
             loadShare(box);
             return;
         }
+        var share = t.closest('[data-pdf-share]');
+        if (share) { shareFromPhone(share.closest('.pdf-actions'), share); return; }
+
         if (t.closest('[data-pdf-close]')) { t.closest('dialog').close(); return; }
 
         var print = t.closest('[data-pdf-print]');

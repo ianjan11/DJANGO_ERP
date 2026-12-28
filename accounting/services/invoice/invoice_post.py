@@ -82,28 +82,53 @@ def post_invoice(invoice, user):
 
 
 @transaction.atomic
-def mark_qty_invoiced(invoice):
+def mark_qty_invoiced(invoice, sign=1):
     """
-    Increment qty_invoiced on each source order line for every product
-    line on this invoice. Called at posting time, for every invoice type.
+    Update qty_invoiced on each source order line for every product line on
+    this move (sign=1 invoice/bill, sign=-1 credit note), then refresh the
+    invoice_status of the affected orders. Called at posting time.
     """
-    for line in invoice.lines.filter(line_type=AccountMoveLine.LineType.PRODUCT).select_related('source_line_type'):
-        order_line = line.source_line
+    from core.services.order_invoice_status import refresh_invoice_status
 
-        if order_line is None:
+    orders = {}
+    for line in invoice.lines.filter(line_type=AccountMoveLine.LineType.PRODUCT).select_related('source_line_type'):
+        source = line.source_line
+        if source is None:
             continue  # manually-added line with no source order line
 
-        new_qty_invoiced = order_line.qty_invoiced + line.quantity
+        # Return-based credit notes may point at a stock move: follow it to the order line.
+        order_line = (getattr(source, "sale_line", None)
+                      or getattr(source, "purchase_line", None)
+                      or source)
+        if not hasattr(order_line, "qty_invoiced"):
+            continue
 
-        if new_qty_invoiced > order_line.invoice_target_quantity:
+        # Re-read so two move lines on the same order line accumulate correctly.
+        order_line.refresh_from_db(fields=["qty_invoiced"])
+        new_qty_invoiced = order_line.qty_invoiced + sign * line.quantity
+
+        if sign > 0 and new_qty_invoiced > order_line.invoice_target_quantity:
             raise ValidationError(
                 f"Cannot post: line {order_line.id} would have "
                 f"qty_invoiced={new_qty_invoiced}, exceeding its "
                 f"invoiceable target of {order_line.invoice_target_quantity}."
             )
+        if new_qty_invoiced < 0:
+            raise ValidationError(
+                f"Cannot post: credit note quantity exceeds the invoiced "
+                f"quantity on line {order_line.id}."
+            )
 
         order_line.qty_invoiced = new_qty_invoiced
         order_line.save(update_fields=['qty_invoiced'])
+
+        order = (getattr(order_line, "sales_order", None)
+                 or getattr(order_line, "purchase_order", None))
+        if order is not None:
+            orders[(order._meta.label, order.pk)] = order
+
+    for order in orders.values():
+        refresh_invoice_status(order)
 
 
 @transaction.atomic
@@ -176,5 +201,7 @@ def post_refund_invoices(invoice, user):
     invoice.save(update_fields=['amount_residual', 'currency_rate', 'payment_state'])
 
     invoice.post(user)   # sets state=POSTED, posted_by, posted_at (name already assigned above)
+
+    mark_qty_invoiced(invoice, sign=-1)
 
     return invoice

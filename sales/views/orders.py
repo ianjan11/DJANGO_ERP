@@ -56,10 +56,7 @@ def _build_context(request, orders):
             filter=Q(status='CONFIRMED')
         ),
 
-        completed_count=Count(
-            'id',
-            filter=Q(status='SENT')
-        ),
+
 
         cancelled_count=Count(
             'id',

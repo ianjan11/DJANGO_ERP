@@ -12,7 +12,6 @@ from sales.models import SalesOrder, SalesOrderLine
 LOCKED_STATUSES = (
     "DONE",
     "CANCELLED",
-    "SENT",
     "CONFIRMED",
 )
 

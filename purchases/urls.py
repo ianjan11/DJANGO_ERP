@@ -17,7 +17,6 @@ urlpatterns = [
    path('purchases/<int:purchase_id>/confirm/', views.confirm_purchase, name='confirm_purchase'),
    path('purchases/<int:purchase_id>/delete/', views.delete_purchase, name='delete_purchase'),
    path('purchases/<int:purchase_id>/cancel/', views.cancel_purchase, name='cancel_purchase'),
-   path('purchases/<int:purchase_id>/send/', views.send_purchase, name='send_purchase'),
    path('purchases/<int:purchase_id>/approve/', views.approve_purchase, name='approve_purchase'),
    path('purchases/<int:purchase_id>/reset/', views.reset_purchase, name='reset_purchase'),
 

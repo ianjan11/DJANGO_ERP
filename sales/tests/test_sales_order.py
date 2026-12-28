@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 
+from core.services.order_invoice_status import refresh_invoice_status
 from inventory.models import StockLocation, StockPicking
 from sales.models import SalesOrder, SalesOrderLine
 from tests.base.stock_test_case import StockTestCase
@@ -53,7 +54,8 @@ class SalesOrderCreationTests(StockTestCase):
 
     def test_invoice_status_is_nothing_to_invoice_before_invoicing(self):
         order = self.make()
-        order._compute_invoice_status()
+        refresh_invoice_status(order)
+        order.refresh_from_db()
         self.assertEqual(order.invoice_status, "no")
 
     def test_order_number_unique_per_company(self):

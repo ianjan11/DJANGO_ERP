@@ -46,7 +46,6 @@
                   <select id="f-order-status" name="order_status" class="toolbar-select">
                     <option value="">All orders</option>
                     <option value="DRAFT"     {% if request.GET.order_status == "DRAFT" %}selected{% endif %}>Draft</option>
-                    <option value="SENT"      {% if request.GET.order_status == "SENT" %}selected{% endif %}>Sent</option>
                     <option value="CONFIRMED" {% if request.GET.order_status == "CONFIRMED" %}selected{% endif %}>Confirmed</option>
                     <option value="DONE"      {% if request.GET.order_status == "DONE" %}selected{% endif %}>Done</option>
                     <option value="CANCELLED" {% if request.GET.order_status == "CANCELLED" %}selected{% endif %}>Cancelled</option>
@@ -79,6 +78,8 @@
             <th><i class="bi bi-calendar3"></i>Date</th>
             <th class="col-right"><i class="bi bi-cash-stack"></i>Amount</th>
             <th class="col-center"><i class="bi bi-circle-half"></i>Status</th>
+              <th class="col-center"><i class="bi bi-truck"></i> Delivery Status </th>
+
           </tr>
         </thead>
 
@@ -97,8 +98,6 @@
             <td class="col-center">
                 {% if order.status == "DRAFT" %}
           <span class="badge badge--draft"><i class="bi bi-pencil-square"></i> Quotation</span>
-        {% elif order.status == "SENT" %}
-          <span class="badge badge--posted"><i class="bi bi-send-fill"></i> Quotation Sent</span>
         {% elif order.status == "CONFIRMED" %}
           <span class="badge badge--completed"><i class="bi bi-check-circle-fill"></i> Confirmed</span>
         {% elif order.status == "CANCELLED" %}
@@ -107,6 +106,21 @@
           <span class="badge">{{ order.status }}</span>
         {% endif %}
             </td>
+
+              <td class="col-center">
+                {% if order.delivery_status == "NOT_DELIVERED" %}
+          <span class="badge badge--pending"><i class="bi bi-clock"></i> Not Delivered</span>
+        {% elif order.delivery_status == "PARTIALLY_DELIVERED" %}
+          <span class="badge badge--posted"><i class="bi bi-hourglass-split"></i> Partially Delivered</span>
+        {% elif order.delivery_status == "DELIVERED" %}
+          <span class="badge badge--completed"><i class="bi bi-check-circle-fill"></i> Delivered</span>
+        {% elif order.delivery_status == "CANCELLED" %}
+          <span class="badge badge--cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
+        {% else %}
+          <span class="badge">{{ order.delivery_status }}</span>
+        {% endif %}
+            </td>
+
           </tr>
           {% empty %}
           <tr>

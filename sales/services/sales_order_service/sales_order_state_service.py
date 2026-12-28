@@ -30,24 +30,18 @@ class SalesOrdersStateService:
     # =========================================================
 
     DRAFT = "DRAFT"
-    SENT = "SENT"
     CONFIRMED = "CONFIRMED"
-    DONE = "DONE"
     CANCELLED = "CANCELLED"
 
     STATUS = (
         (DRAFT, "Quotation"),
-        (SENT, "Quotation Sent"),
         (CONFIRMED, "Sales Order"),
-        (DONE, "Locked/Done"),
         (CANCELLED, "Cancelled"),
     )
 
     ALLOWED_TRANSITIONS = {
-        DRAFT: [SENT, CANCELLED],  # must be sent before confirming
-        SENT: [CONFIRMED, CANCELLED, DRAFT],
-        CONFIRMED: [DONE, CANCELLED, DRAFT],
-        DONE: [],
+        DRAFT: [CONFIRMED, CANCELLED],
+        CONFIRMED: [CANCELLED, DRAFT],
         CANCELLED: [],
     }
 
@@ -102,23 +96,8 @@ class SalesOrdersStateService:
     # TRANSITION VALIDATION
     # =========================================================
 
-    def can_send(self, order):
-        """Validate DRAFT -> SENT."""
-        errors = {}
-
-        if not order.partner_id:
-            errors["partner"] = [
-                "Order requires a customer before it can be sent."
-            ]
-        if not order.lines.exists():
-            errors["lines"] = [
-                "Order requires at least one line item before it can be sent."
-            ]
-
-        return fail(errors=errors) if errors else ok()
-
     def can_confirm(self, order):
-        """Validate SENT -> CONFIRMED."""
+        """Validate DRAFT -> CONFIRMED."""
         errors = {}
 
         if not order.partner_id:
@@ -128,31 +107,17 @@ class SalesOrdersStateService:
 
         return fail(errors=errors) if errors else ok()
 
-    def can_mark_done(self, order):
-        """Validate CONFIRMED -> DONE (the locked/final state)."""
-        errors = {}
-
-        if getattr(order, "amount_residual", 0) > 0:
-            errors["payment"] = [
-                "Sales Order still has an outstanding balance."
-            ]
-
-        return fail(errors=errors) if errors else ok()
-
     def can_cancel(self, order):
         """
         Validate cancelling a Sales Order.
 
-        Blocked by: DONE status, payment allocations, completed
+        Blocked by: payment allocations, completed
         deliveries (use returns instead) and non-cancelled invoices.
 
         Does NOT cancel deliveries, reverse accounting, save the order
         or check user permissions.
         """
         errors = {}
-
-        if order.status == self.DONE:
-            errors["status"] = ["Locked/Done orders cannot be cancelled."]
 
         if self._has_payment_allocation(order):
             errors["payment"] = [
@@ -175,7 +140,7 @@ class SalesOrdersStateService:
 
     def can_reset_to_draft(self, order):
         """
-        Validate SENT/CONFIRMED -> DRAFT.
+        Validate CONFIRMED -> DRAFT.
 
         Blocked by payment allocations, completed deliveries and
         non-cancelled invoices. Pending deliveries are not a blocker;
@@ -236,9 +201,7 @@ class SalesOrdersStateService:
             )
 
         validators = {
-            self.SENT: self.can_send,
             self.CONFIRMED: self.can_confirm,
-            self.DONE: self.can_mark_done,
             self.CANCELLED: self.can_cancel,
             self.DRAFT: self.can_reset_to_draft,
         }
@@ -269,11 +232,12 @@ class SalesOrdersStateService:
         return {
             "editable": self.is_editable(order),
             "can_delete": self.can_delete(order),
-            "can_send": can(self.SENT),
             "can_confirm": can(self.CONFIRMED),
-            "can_mark_done": can(self.DONE),
             "can_cancel": can(self.CANCELLED),
             "can_reset_to_draft": can(self.DRAFT),
-            "locked": order.status in (self.DONE, self.CANCELLED, self.CONFIRMED),
-            "can_create_invoice": order.status == self.DONE,
+            "locked": order.status in (self.CANCELLED, self.CONFIRMED),
+            "can_create_invoice": (
+                order.status == self.CONFIRMED
+                and order.invoice_status == "to_invoice"
+            ),
         }

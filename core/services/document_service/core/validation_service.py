@@ -53,7 +53,7 @@ class DocumentValidationService:
         },
     }
 
-    DRAFT_STATUSES = {"draft", "DRAFT", "quotation", "sent", "SENT"}
+    DRAFT_STATUSES = {"draft", "DRAFT", "quotation"}
 
     # origin_type values that mean "this document was generated from another one"
     SOURCE_ORIGIN_LABELS = {

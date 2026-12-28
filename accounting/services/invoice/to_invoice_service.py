@@ -65,13 +65,16 @@ def _fulfilled_from_moves(line):
             total -= qty
     return max(total, Decimal("0"))
 
+def invoice_target(line):
+    """Quantity invoiceable in total, according to the product's invoice policy."""
+    if line.invoice_policy in ("delivery", "receive"):
+        return _fulfilled_from_moves(line)
+    return line.quantity
+
 def get_usable_lines(lines):
     usable_lines = []
     for line in lines:
-        if line.invoice_policy in ("delivery", "receive"):
-            target = _fulfilled_from_moves(line)
-        else:
-            target = line.quantity
+        target = invoice_target(line)
 
         # Over-invoiced (e.g. after a return): needs a credit note, not an error.
         if line.qty_invoiced > target:
@@ -122,6 +125,11 @@ def to_invoice(origin_type, source, user):
 
     _copy_lines(source, invoice, company)
     _set_draft_totals(invoice)
+
+    # Draft invoices count as invoiced (Odoo), so refresh the order now.
+    if origin_type in ("sales_order", "purchase_order"):
+        from core.services.order_invoice_status import refresh_invoice_status
+        refresh_invoice_status(source)
     return invoice
 
 

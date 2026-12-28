@@ -54,3 +54,9 @@ def sync_order_status(picking):
             po.shipment_status = {"full": "RECEIVED", "partial": "PARTIALLY_RECEIVED",
                                   "none": "NOT_RECEIVED", "cancelled": "CANCELLED"}[result]
             po.save(update_fields=["shipment_status", "updated_at"])
+
+    # Deliveries, receipts and returns change what is left to invoice.
+    from core.services.order_invoice_status import refresh_invoice_status
+    for order in (so, po):
+        if order:
+            refresh_invoice_status(order)

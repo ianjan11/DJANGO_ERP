@@ -157,6 +157,8 @@
             <th class="col-center">
               <i class="bi bi-circle-half"></i> Status
             </th>
+            <th class="col-center"><i class="bi bi-truck"></i> Receipt Status </th>
+
           </tr>
         </thead>
 
@@ -208,21 +210,30 @@
             <td class="col-center">
         {% if purchase.status == "DRAFT" %}
           <span class="badge badge--draft"><i class="bi bi-pencil-square"></i> RFQ</span>
-        {% elif purchase.status == "SENT" %}
-          <span class="badge badge-posted"><i class="bi bi-send-fill"></i> RFQ Sent</span>
         {% elif purchase.status == "TO_APPROVE" %}
           <span class="badge badge--completed"><i class="bi bi-x-check-fill"></i> To approve</span>
         {% elif purchase.status == "CANCELLED" %}
           <span class="badge badge--cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
         {% elif purchase.status == "PURCHASE" %}
           <span class="badge badge--partial"><i class="bi bi-circle-half"></i> Purchase</span>
-        {% elif purchase.status == "DONE" %}
-          <span class="badge badge--partial"><i class="bi bi-circle-half"></i> Locked/Done</span>
         {% else %}
           <span class="badge">{{ purchase.status }}</span>
         {% endif %}
+        </td>
 
-            </td>
+        <td class="col-center">
+                {% if purchase.shipment_status == "NOT_RECEIVED" %}
+          <span class="badge badge--pending"><i class="bi bi-clock"></i> Not Received</span>
+        {% elif purchase.shipment_status == "PARTIALLY_RECEIVED" %}
+          <span class="badge badge--posted"><i class="bi bi-hourglass-split"></i> Partially Received</span>
+        {% elif purchase.shipment_status == "RECEIVED" %}
+          <span class="badge badge--completed"><i class="bi bi-check-circle-fill"></i> Received</span>
+        {% elif purchase.shipment_status == "CANCELLED" %}
+          <span class="badge badge--cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
+        {% else %}
+          <span class="badge">{{purchase.shipment_status}}</span>
+        {% endif %}
+        </td>
 
           </tr>
 

@@ -340,10 +340,7 @@ def purchases_view_charts(request):
                 "id",
                 filter=Q(status="DRAFT"),
             ),
-            sent=Count(
-                "id",
-                filter=Q(status="SENT"),
-            ),
+
             to_approve=Count(
                 "id",
                 filter=Q(status="TO_APPROVE"),
@@ -361,14 +358,12 @@ def purchases_view_charts(request):
         return {
             "labels": [
                 "RFQ",
-                "RFQ Sent",
                 "To Approve",
                 "Purchase Order",
                 "Cancelled",
             ],
             "series": [
                 counts["draft"],
-                counts["sent"],
                 counts["to_approve"],
                 counts["purchase"],
                 counts["cancelled"],

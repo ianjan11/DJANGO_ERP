@@ -15,9 +15,7 @@ from inventory.models import StockQuant
 class SalesOrder(models.Model):
     STATUS = (
         ('DRAFT', 'Quotation'),
-        ('SENT', 'Quotation Sent'),
         ('CONFIRMED', 'Sales Order'),
-        ('DONE', 'Locked/Done'),
         ('CANCELLED', 'Cancelled'),
     )
     DELIVERY_STATUS = (
@@ -103,7 +101,6 @@ class SalesOrder(models.Model):
             # Sales order lifecycle
             ("can_confirm_sale", "Can confirm quotations into sales orders"),
             ("can_cancel_sale", "Can cancel confirmed sales orders"),
-            ("can_lock_sale", "Can lock completed sales orders"),
             ("can_view_all_sales_orders", "Can view all sales orders"),
 
             # Pricing and discounts
@@ -183,56 +180,6 @@ class SalesOrder(models.Model):
             (item.profit() for item in self.lines.all() if item.profit() is not None),
             Decimal('0.00'),
         )
-
-    # ---- Delivery status rollup ----
-
-    @transaction.atomic
-    def try_complete_from_delivery(self):
-        if self.delivery_status in ('DELIVERED', 'CANCELLED'):
-            return  # terminal states
-
-        all_statuses = set(self.pickings.values_list('status', flat=True))
-        if not all_statuses:
-            return  # no deliveries at all yet
-
-        active_statuses = all_statuses - {'CANCELLED'}
-
-        if not active_statuses:
-            new_status = 'CANCELLED'  # every delivery on this order was cancelled
-        elif active_statuses in {'WAITING', "READY"}:
-            return  # nothing to report yet
-        elif 'WAITING' in active_statuses and 'CONFIRMED' in active_statuses:
-            new_status = 'PARTIALLY_DELIVERED'
-        else:
-            new_status = 'DELIVERED'  # only COMPLETED left among active deliveries
-
-        if new_status == self.delivery_status:
-            return
-
-        self.delivery_status = new_status
-        update_fields = ['delivery_status']
-        if new_status == 'DELIVERED':
-            self.delivered_at = timezone.now()
-            update_fields.append('delivered_at')
-
-        self.save(update_fields=update_fields)
-
-    # ---- Confirmation ----
-
-
-    def _compute_invoice_status(self):
-        line_states = [
-            "invoiced" if l.qty_invoiced >= l.quantity
-            else "to_invoice" if l.qty_invoiced > 0
-            else "no"
-            for l in self.lines.all()
-        ]
-        if all(s == "invoiced" for s in line_states):
-            self.invoice_status = "invoiced"
-        elif any(s in ("to_invoice", "invoiced") for s in line_states):
-            self.invoice_status = "to_invoice"
-        else:
-            self.invoice_status = "no"
 
 
 class SalesOrderLine(AbstractOrderLine, InvoiceableOrderLineMixin):
@@ -314,6 +261,3 @@ class SalesOrderLine(AbstractOrderLine, InvoiceableOrderLineMixin):
     @property
     def _invoice_policy_field(self):
         return "sales_invoicing_method"
-
-
-

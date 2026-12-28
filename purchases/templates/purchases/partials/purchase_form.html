@@ -19,32 +19,32 @@
       <h5 class="table-toolbar-title">
         {% if purchase and purchase.reference %}{{ purchase.reference }}{% else %}New Purchase Order{% endif %}
       </h5>
+
       {% include "core/bread_crumbs.html" %}
     </div>
 
     {# ── Actions (left) + status stepper (right) ── #}
-    <div class="doc-bar">
-      <div class="doc-bar__actions">
-        {% include "purchases/partials/action_buttons.html" %}
-      </div>
+<div class="doc-bar">
+  <div class="doc-bar__actions">
+    {% include "purchases/partials/action_buttons.html" %}
+  </div>
 
-      {% if purchase.status == "CANCELLED" %}
-        <span class="badge badge--cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
-      {% else %}
-        <div class="doc-bar__status">
-          <ol class="doc-steps">
-            <li class="doc-step {% if purchase.status == 'DRAFT' or not purchase.status %}active{% else %}done{% endif %}">RFQ</li>
-            <li class="doc-step {% if purchase.status == 'SENT' %}active{% elif purchase.status == 'TO_APPROVE' or purchase.status == 'PURCHASE' or purchase.status == 'DONE' %}done{% endif %}">RFQ Sent</li>
-            <li class="doc-step {% if purchase.status == 'PURCHASE' %}active{% elif purchase.status == 'DONE' %}done{% endif %}">Purchase Order</li>
-            <li class="doc-step {% if purchase.status == 'DONE' %}active{% endif %}">Done</li>
-          </ol>
-          {% if purchase.status == "TO_APPROVE" %}
-            <span class="badge badge--completed"><i class="bi bi-hourglass-split"></i> To approve</span>
-          {% endif %}
-        </div>
+  {% if purchase.status == "CANCELLED" %}
+    <span class="badge badge--cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
+  {% else %}
+    <div class="doc-bar__status">
+
+      <ol class="doc-steps">
+        <li class="doc-step {% if purchase.status == 'DRAFT' or not purchase.status %}active{% else %}done{% endif %}">RFQ</li>
+        <li class="doc-step {% if purchase.status == 'PURCHASE' %}active{% endif %}">Purchase Order</li>
+      </ol>
+
+      {% if purchase.status == "TO_APPROVE" %}
+        <span class="badge badge--completed"><i class="bi bi-hourglass-split"></i> To approve</span>
       {% endif %}
     </div>
-
+  {% endif %}
+</div>
     <form id="purchase-header-form"
       hx-post="{% url 'purchases:purchase_update' %}"
       hx-trigger="change[event.target.classList.contains('purchase-header-field')] delay:300ms"

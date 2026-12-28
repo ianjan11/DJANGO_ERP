@@ -10,7 +10,7 @@ class PurchaseOrdersStateService:
     - state transitions
     - workflow locks
     - edit permissions
-    - send/approval guards
+    - approval guards
     - cancellation rules
     - reset-to-draft rules
 
@@ -28,27 +28,21 @@ class PurchaseOrdersStateService:
     # =========================================================
 
     DRAFT = "DRAFT"
-    SENT = "SENT"
     TO_APPROVE = "TO_APPROVE"
     PURCHASE = "PURCHASE"
-    DONE = "DONE"
     CANCELLED = "CANCELLED"
 
     STATUS_CHOICES = (
         (DRAFT, "RFQ"),
-        (SENT, "RFQ Sent"),
         (TO_APPROVE, "To Approve"),
         (PURCHASE, "Purchase Order"),
-        (DONE, "Locked/Done"),
         (CANCELLED, "Cancelled"),
     )
 
     ALLOWED_TRANSITIONS = {
-        DRAFT: [SENT, TO_APPROVE, PURCHASE, CANCELLED],
-        SENT: [TO_APPROVE, PURCHASE, CANCELLED, DRAFT],
+        DRAFT: [TO_APPROVE, PURCHASE, CANCELLED],
         TO_APPROVE: [PURCHASE, CANCELLED, DRAFT],
-        PURCHASE: [DONE, CANCELLED, DRAFT],
-        DONE: [],
+        PURCHASE: [CANCELLED, DRAFT],
         CANCELLED: [],
     }
 
@@ -113,53 +107,22 @@ class PurchaseOrdersStateService:
     # TRANSITION VALIDATION
     # =========================================================
 
-    def can_send(self, order):
-        """Validate DRAFT -> SENT."""
-        errors = {}
-
-        if not order.partner_id:
-            errors["partner"] = [
-                "RFQ requires a vendor before it can be sent."
-            ]
-        if not order.lines.exists():
-            errors["lines"] = [
-                "RFQ requires at least one line item before it can be sent."
-            ]
-
-        return fail(errors=errors) if errors else ok()
-
     def can_request_approval(self, order):
-        """Validate DRAFT/SENT -> TO_APPROVE."""
+        """Validate DRAFT -> TO_APPROVE."""
         return self._validate_vendor_and_lines(order)
 
     def can_confirm(self, order):
-        """Validate DRAFT/SENT/TO_APPROVE -> PURCHASE."""
+        """Validate DRAFT/TO_APPROVE -> PURCHASE."""
         return self._validate_vendor_and_lines(order)
-
-    def can_mark_done(self, order):
-        """Validate PURCHASE -> DONE (permanently locks the order)."""
-        errors = {}
-
-        if getattr(order, "amount_residual", 0) > 0:
-            errors["payment"] = [
-                "Purchase Order still has an outstanding balance."
-            ]
-
-        return fail(errors=errors) if errors else ok()
 
     def can_cancel(self, order):
         """
         Validate cancelling a purchase order.
 
-        Blocked by: DONE status, completed receipts (use returns
+        Blocked by: completed receipts (use returns
         instead), payment allocations and non-cancelled vendor bills.
         """
         errors = {}
-
-        if order.status == self.DONE:
-            errors["status"] = [
-                "Locked/Done purchase orders cannot be cancelled."
-            ]
 
         if self._has_receipt_progress(order):
             errors["receipt"] = [
@@ -184,7 +147,7 @@ class PurchaseOrdersStateService:
 
     def can_reset_to_draft(self, order):
         """
-        Validate SENT/TO_APPROVE/PURCHASE -> DRAFT.
+        Validate TO_APPROVE/PURCHASE -> DRAFT.
 
         Blocked by payment allocations, completed receipts and
         non-cancelled vendor bills.
@@ -244,10 +207,8 @@ class PurchaseOrdersStateService:
             )
 
         validators = {
-            self.SENT: self.can_send,
             self.TO_APPROVE: self.can_request_approval,
             self.PURCHASE: self.can_confirm,
-            self.DONE: self.can_mark_done,
             self.CANCELLED: self.can_cancel,
             self.DRAFT: self.can_reset_to_draft,
         }
@@ -280,13 +241,11 @@ class PurchaseOrdersStateService:
         return {
             "editable": s == self.DRAFT,
             "can_delete": s == self.DRAFT,
-            "can_send": s == self.DRAFT,
-            "can_request_approval": s == self.SENT,
-            "can_confirm": s in (self.SENT, self.TO_APPROVE),
-            "can_mark_done": s == self.PURCHASE,
+            "can_request_approval": s == self.DRAFT,
+            "can_confirm": s in (self.DRAFT, self.TO_APPROVE),
             "can_cancel": s in (
-                self.DRAFT, self.SENT, self.TO_APPROVE, self.PURCHASE,
+                self.DRAFT, self.TO_APPROVE, self.PURCHASE,
             ),
-            "can_reset": s in (self.SENT, self.TO_APPROVE, self.PURCHASE),
-            "locked": s in (self.DONE, self.CANCELLED, self.PURCHASE),
+            "can_reset": s in (self.TO_APPROVE, self.PURCHASE),
+            "locked": s in (self.CANCELLED, self.PURCHASE),
         }

@@ -386,52 +386,6 @@ def delete_purchase(request, purchase_id):
 
     )
 
-@login_required
-def send_purchase(request, purchase_id):
-    require_purchase_permission(request, "purchases.can_send_purchase_order")
-
-    detail_url = reverse("purchases:purchase_create_or_detail", kwargs={"purchase_id": purchase_id})
-
-    try:
-        with transaction.atomic():
-            purchase = _load_accessible_purchase_order(purchase_id=purchase_id, request=request, for_update=True)
-
-            result = state_service.transition(purchase, state_service.SENT)
-
-            if not result.get("success"):
-                raise ValidationError(
-                    result.get("errors") or "This purchase order cannot be send right now."
-                )
-
-            purchase.save(update_fields=["status"])
-
-            event = create_event(
-                event_type=PurchaseEventType.PURCHASE_SENT,
-                payload={
-                    "purchase_id": purchase.pk,
-                    "reference": purchase.reference,
-                    "supplier_id": purchase.partner_id,
-                    "status": purchase.status,
-                },
-                user_id=request.user.pk,
-                source="htmx" if request.headers.get("HX-Request") else "web",
-            )
-            transaction.on_commit(lambda: dispatch(event))
-
-    except ValidationError as e:
-        return htmx_error(request, e.message if hasattr(e, 'message') else str(e), detail_url)
-    except (Http404, PermissionDenied):
-        raise
-    except Exception:
-        logger.exception("Failed to send purchase order %s", purchase_id)
-        return htmx_error(request, "Something went wrong. Please try again.", detail_url)
-
-    return htmx_success(
-        request,
-        message="Purchase Order Sent Successfully",
-        redirect_url=detail_url,
-        target="#purchases-display",
-    )
 
 @login_required
 def approve_purchase(request, purchase_id):

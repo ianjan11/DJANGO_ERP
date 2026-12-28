@@ -32,7 +32,6 @@
       {% else %}
         <ol class="doc-steps">
           <li class="doc-step {% if order.status == 'DRAFT' or not order.status %}active{% else %}done{% endif %}">Quotation</li>
-          <li class="doc-step {% if order.status == 'SENT' %}active{% elif order.status == 'CONFIRMED' %}done{% endif %}">Quotation Sent</li>
           <li class="doc-step {% if order.status == 'CONFIRMED' %}active{% endif %}">Confirmed</li>
         </ol>
       {% endif %}

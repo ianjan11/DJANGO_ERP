@@ -23,13 +23,16 @@ class PurchaseOrderFactory:
     @classmethod
     def create(cls, company, lines=None, partner=None, warehouse=None, user=None,
                state="draft", **overrides):
+        if state not in ("draft", "confirmed"):
+            raise ValueError(f"state must be draft or confirmed, got {state!r}")
+
         data = {
             "company": company,
             "partner": partner or PartnerFactory.create(company),
             "fulfillment_location": warehouse or get_warehouse(company),
             "currency": company.currency,
             "payment_term": get_payment_term(company),
-            "created_by": user or UserFactory.create(),   # NOT NULL on the model
+            "created_by": user or UserFactory.create(),  # NOT NULL on the model
         }
         data.update(overrides)
         order = PurchaseOrder.objects.create(**data)
@@ -40,6 +43,7 @@ class PurchaseOrderFactory:
         if state == "confirmed":
             order.confirm()
             order.refresh_from_db()
+
         return order
 
     @classmethod

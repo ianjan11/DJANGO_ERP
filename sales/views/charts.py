@@ -326,10 +326,7 @@ def sales_view_charts(request):
                 "id",
                 filter=Q(status="DRAFT"),
             ),
-            sent=Count(
-                "id",
-                filter=Q(status="SENT"),
-            ),
+
             confirmed=Count(
                 "id",
                 filter=Q(status="CONFIRMED"),
@@ -343,13 +340,11 @@ def sales_view_charts(request):
         return {
             "labels": [
                 "Quotation",
-                "Quotation Sent",
                 "Confirmed",
                 "Cancelled",
             ],
             "series": [
                 counts["draft"],
-                counts["sent"],
                 counts["confirmed"],
                 counts["cancelled"],
             ],

@@ -15,7 +15,7 @@ class SalesOrderFactory:
             state="confirmed",              # "draft" | "sent" | "confirmed"
         )
 
-    The sales state machine is DRAFT -> SENT -> CONFIRMED, so "confirmed" sends the order first
+    The sales state machine is DRAFT -> CONFIRMED, so "confirmed" sends the order first
     (exactly what send_order_view does) and then calls confirm_sales_order().
 
     Line price defaults to product.default_price; line.product_cost is copied from
@@ -25,6 +25,9 @@ class SalesOrderFactory:
     @classmethod
     def create(cls, company, lines=None, partner=None, warehouse=None, user=None,
                state="draft", **overrides):
+        if state not in ("draft", "confirmed"):
+            raise ValueError(f"state must be draft or confirmed, got {state!r}")
+
         data = {
             "company": company,
             "partner": partner or PartnerFactory.create(company),
@@ -39,28 +42,17 @@ class SalesOrderFactory:
         for item in lines or []:
             cls.add_line(order, item)
 
-        if state not in ("draft", "sent", "confirmed"):
-            raise ValueError(f"state must be draft, sent or confirmed, got {state!r}")
-
-        if state in ("sent", "confirmed"):
-            cls._send(order)
         if state == "confirmed":
             from sales.services.sales_order_service.sales_order_confirm import confirm_sales_order
             confirm_sales_order(order)
 
         order.refresh_from_db()
+
+        if state == "confirmed" and order.status != "CONFIRMED":
+            raise AssertionError(f"Order was not confirmed, status is {order.status!r}")
+
         return order
 
-    @staticmethod
-    def _send(order):
-        """DRAFT -> SENT through the state service, persisted like send_order_view does."""
-        from sales.services.sales_order_service.sales_order_state_service import (
-            SalesOrdersStateService)
-        state_service = SalesOrdersStateService()
-        result = state_service.transition(order, state_service.SENT)
-        if not result.get("success"):
-            raise ValueError(f"Cannot send the sales order: {result.get('errors')}")
-        order.save(update_fields=["status", "updated_at"])
 
     @classmethod
     def add_line(cls, order, item):

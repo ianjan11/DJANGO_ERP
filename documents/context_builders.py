@@ -56,7 +56,7 @@ def sales_order_context(company, doc, items):
 
 
 def purchase_order_context(company, doc, items):
-    rfq = doc.status in ("DRAFT", "SENT", "TO_APPROVE")
+    rfq = doc.status in ("DRAFT", "TO_APPROVE")
     return {
         "doc_title": "Request for Quotation" if rfq else "Purchase Order",
         "doc_number": doc.reference or "Draft",

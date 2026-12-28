@@ -1,21 +1,9 @@
-
 {% load group_tags %}
 {% load humanize %}
 
 {# ── Purchase workflow actions ── #}
 <div class="detail-header-group">
 
-    {% if flags.can_send %}
-        <button
-            type="button"
-            class="btn btn-secondary js-loading-button"
-            hx-post="{% url 'purchases:send_purchase' purchase.id %}"
-            hx-target="#purchases-display"
-            hx-swap="innerHTML"
-            hx-confirm="Send this Purchase?">
-            <i class="bi bi-send"></i> Send
-        </button>
-    {% endif %}
 
     {% if flags.can_request_approval %}
         <button
@@ -41,8 +29,8 @@
         </button>
     {% endif %}
 
-    {% if flags.can_mark_done %}
-        <button
+    {% if purchase.status == "PURCHASE" and purchase.invoice_status == "to_invoice" %}
+            <button
             type="button"
             class="btn btn-primary js-loading-button"
             hx-post="{% url 'purchases:purchase_to_invoice' purchase_id=purchase.id %}"
@@ -52,6 +40,8 @@
             <i class="bi bi-receipt"></i> Generate Bill
         </button>
     {% endif %}
+
+
 
     {% if flags.can_reset %}
         <button

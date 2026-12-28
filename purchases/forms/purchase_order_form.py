@@ -11,7 +11,6 @@ from purchases.models import PurchaseOrder, PurchaseOrderLine
 LOCKED_STATUSES = (
     "DONE",
     "CANCELLED",
-    "SENT",
     "TO_APPROVE",
     "PURCHASE"
 )

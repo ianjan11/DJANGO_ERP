@@ -15,16 +15,14 @@ from core.services.tax_engine import TaxCalculatorService
 class PurchaseOrder(models.Model):
     """
     Mirrors Odoo's purchase.order state machine:
-    draft -> sent -> (to_approve) -> purchase -> done
+    draft -> sent -> (to_approve) -> purchase
                                    \\-> cancel
     """
 
     STATUS_CHOICES = (
         ("DRAFT", "RFQ"),
-        ("SENT", "RFQ Sent"),
         ("TO_APPROVE", "To Approve"),   # optional, matches Odoo's double-validation flow
         ("PURCHASE", "Purchase Order"), # Odoo's "CONFIRMED" is actually state='purchase'
-        ("DONE", "Locked/Done"),
         ("CANCELLED", "Cancelled"),
     )
 
@@ -115,11 +113,9 @@ class PurchaseOrder(models.Model):
 
             ("can_view_all_purchase_orders", "Can view all purchase orders"),
             # Purchase order lifecycle
-            ("can_send_purchase_order", "Can send purchase orders to suppliers"),
             ("can_confirm_purchase_order", "Can confirm purchase orders"),
             ("can_approve_purchase_order", "Can approve purchase orders requiring approval"),
             ("can_cancel_purchase_order", "Can cancel purchase orders"),
-            ("can_lock_purchase_order", "Can lock completed purchase orders"),
 
             # Commercial controls
             ("can_change_purchase_vendor", "Can change the supplier on purchase orders"),
@@ -206,7 +202,7 @@ class PurchaseOrder(models.Model):
         type(self).objects.select_for_update().get(pk=self.pk)
         self.refresh_from_db(fields=["status"])
 
-        if self.status not in ("DRAFT", "SENT", "TO_APPROVE"):
+        if self.status not in ("DRAFT",  "TO_APPROVE"):
             raise ValidationError("This purchase order has already been confirmed or closed.")
 
         if not self.has_items():
@@ -219,6 +215,9 @@ class PurchaseOrder(models.Model):
         self.status = "PURCHASE"
         self.updated_at = timezone.now()
         self.save(update_fields=["status", "reference", "updated_at"])
+
+        from core.services.order_invoice_status import refresh_invoice_status
+        refresh_invoice_status(self)
 
         from inventory.services.stock_Picking.procurement_engine import ReceiptLine, receive_purchase
 
@@ -262,26 +261,6 @@ class PurchaseOrder(models.Model):
         )
 
         return self
-
-
-    def recompute_invoice_status(self, save=True):
-        """
-        Header-level invoice_status, aggregated from each line's invoice_state
-        (which itself branches on the line's product.invoice_policy).
-        Call this after receiving stock or posting a vendor bill.
-        """
-        line_states = [line.invoice_state for line in self.lines.all()]
-
-        if not line_states or all(s == "no" for s in line_states):
-            self.invoice_status = "no"
-        elif all(s == "invoiced" for s in line_states):
-            self.invoice_status = "invoiced"
-        else:
-            self.invoice_status = "to_invoice"
-
-        if save:
-            self.save(update_fields=["invoice_status", "updated_at"])
-        return self.invoice_status
 
 
 class PurchaseOrderLine(AbstractOrderLine, InvoiceableOrderLineMixin):
