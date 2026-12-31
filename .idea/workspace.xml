@@ -4,43 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="45b7f3c0-8f21-4351-bbe9-0251d494e96a" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounting/services/invoice/invoice_post.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/services/invoice/invoice_post.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/accounting/services/invoice/to_invoice_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/accounting/services/invoice/to_invoice_service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/services/document_service/core/validation_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/services/document_service/core/validation_service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/core/services/document_service/presentation/documentUIservice.py" beforeDir="false" afterPath="$PROJECT_DIR$/core/services/document_service/presentation/documentUIservice.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/documents/context_builders.py" beforeDir="false" afterPath="$PROJECT_DIR$/documents/context_builders.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/documents/templates/documents/_pdf_actions.html" beforeDir="false" afterPath="$PROJECT_DIR$/documents/templates/documents/_pdf_actions.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/inventory/services/stock_Picking/order_status.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/services/stock_Picking/order_status.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/logs/core_events.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/core_events.log" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/logs/core_handlers.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/core_handlers.log" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/logs/sales_invoice.log" beforeDir="false" afterPath="$PROJECT_DIR$/logs/sales_invoice.log" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/purchases/forms/purchase_order_form.py" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/forms/purchase_order_form.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/purchases/models/purchase_order.py" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/models/purchase_order.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/purchases/services/purchase_state_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/services/purchase_state_service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/purchases/templates/purchases/partials/action_buttons.html" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/templates/purchases/partials/action_buttons.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/purchases/templates/purchases/partials/purchase_form.html" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/templates/purchases/partials/purchase_form.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/purchases/templates/purchases/partials/purchases_table.html" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/templates/purchases/partials/purchases_table.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/purchases/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/urls.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/purchases/views/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/views/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/purchases/views/charts.py" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/views/charts.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/purchases/views/purchase_updates.py" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/views/purchase_updates.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sales/forms/sales_order_form.py" beforeDir="false" afterPath="$PROJECT_DIR$/sales/forms/sales_order_form.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sales/models/sales_order.py" beforeDir="false" afterPath="$PROJECT_DIR$/sales/models/sales_order.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sales/services/sales_order_service/sales_order_state_service.py" beforeDir="false" afterPath="$PROJECT_DIR$/sales/services/sales_order_service/sales_order_state_service.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sales/templates/sales/partials/action_buttons.html" beforeDir="false" afterPath="$PROJECT_DIR$/sales/templates/sales/partials/action_buttons.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sales/templates/sales/partials/order_form.html" beforeDir="false" afterPath="$PROJECT_DIR$/sales/templates/sales/partials/order_form.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sales/templates/sales/partials/orders_table.html" beforeDir="false" afterPath="$PROJECT_DIR$/sales/templates/sales/partials/orders_table.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sales/tests/test_sales_order.py" beforeDir="false" afterPath="$PROJECT_DIR$/sales/tests/test_sales_order.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sales/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/sales/urls.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sales/views/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/sales/views/__init__.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sales/views/charts.py" beforeDir="false" afterPath="$PROJECT_DIR$/sales/views/charts.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sales/views/orders.py" beforeDir="false" afterPath="$PROJECT_DIR$/sales/views/orders.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/sales/views/orders_updates.py" beforeDir="false" afterPath="$PROJECT_DIR$/sales/views/orders_updates.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/factories/purchase_order_factory.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/factories/purchase_order_factory.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tests/factories/sales_order_factory.py" beforeDir="false" afterPath="$PROJECT_DIR$/tests/factories/sales_order_factory.py" afterDir="false" />
-    </list>
+    <list default="true" id="45b7f3c0-8f21-4351-bbe9-0251d494e96a" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />

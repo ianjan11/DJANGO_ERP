@@ -176,11 +176,13 @@
 
         {% if line_page.paginator.num_pages > 1 %}
         <div class="dx-lines__pager">
-          <button type="button" class="dx-btn dx-btn--ghost" {% if not line_page.has_previous %}disabled{% endif %}
-                  hx-get="{{ map_url }}?filter={{ line_filter }}&page={{ line_page.previous_page_number|default:1 }}" hx-target="closest .module-display" hx-swap="innerHTML">Previous</button>
+          <button type="button" class="dx-btn dx-btn--ghost" {% if line_page.has_previous %}
+                  hx-get="{{ map_url }}?filter={{ line_filter }}&page={{ line_page.previous_page_number }}" hx-target="closest .module-display" hx-swap="innerHTML"
+                  {% else %}disabled{% endif %}>Previous</button>
           <span class="dx-hint">Page {{ line_page.number }} of {{ line_page.paginator.num_pages }}</span>
-          <button type="button" class="dx-btn dx-btn--ghost" {% if not line_page.has_next %}disabled{% endif %}
-                  hx-get="{{ map_url }}?filter={{ line_filter }}&page={{ line_page.next_page_number|default:1 }}" hx-target="closest .module-display" hx-swap="innerHTML">Next</button>
+          <button type="button" class="dx-btn dx-btn--ghost" {% if line_page.has_next %}
+                  hx-get="{{ map_url }}?filter={{ line_filter }}&page={{ line_page.next_page_number }}" hx-target="closest .module-display" hx-swap="innerHTML"
+                  {% else %}disabled{% endif %}>Next</button>
         </div>
         {% endif %}
         <p class="dx-hint">Your edits change only this import — the uploaded file is kept as is. Any change means the import must be tested again.</p>
