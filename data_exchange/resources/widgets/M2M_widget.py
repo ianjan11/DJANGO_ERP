@@ -39,8 +39,11 @@ class CompanyManyToManyWidget(ManyToManyWidget):
 
         found = {
             str(getattr(obj, self.field)).lower(): obj
-            for obj in self.get_queryset(value, row)
+            for obj in self.get_queryset(value, row).filter(
+                **{f"{self.field}__in": wanted}
+            )
         }
+
         missing = [w for w in wanted if w.lower() not in found]
         if missing:
             raise ValueError(f"Unknown tax name(s): {', '.join(missing)}")

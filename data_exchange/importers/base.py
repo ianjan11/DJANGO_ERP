@@ -51,6 +51,7 @@ class BaseImporter:
         self.resource = resource
         self.engine = MappingEngine()
         self._perm_cache = {}
+        self._fields_cache = None
 
     # ── fields & mapping ──────────────────────────────────────────────
     # new helpers + get_fields
@@ -70,22 +71,21 @@ class BaseImporter:
         except FieldDoesNotExist:
             return None
 
-
     def can_import_field(self, name):
-        perm = self.FIELD_PERMISSIONS.get(name)
-        return perm is None or has_company_permission(
-            user=self.user, company=self.company, permission=perm
-        )
+        return self._can(self.FIELD_PERMISSIONS.get(name))
 
     def get_fields(self):
-        return {
-            name: cfg
-            for name, cfg in self.FIELD_MAPPINGS.items()
-            if name in self.resource.fields
-            and not cfg.get("readonly", False)
-            and name not in self.EXCLUDED_FIELDS
-            and self.can_import_field(name)
-        }
+        if self._fields_cache is None:
+            self._fields_cache = {
+                name: cfg
+                for name, cfg in self.FIELD_MAPPINGS.items()
+                if name in self.resource.fields
+                   and not cfg.get("readonly", False)
+                   and name not in self.EXCLUDED_FIELDS
+                   and self.can_import_field(name)
+            }
+
+        return self._fields_cache
 
     def map_fields(self, headers):
         return self.engine.suggest(headers, self.get_fields())
