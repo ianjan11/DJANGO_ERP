@@ -1,0 +1,149 @@
+{% load humanize %}
+
+<div class="main-wrapper">
+    <div class="doc-card">
+
+        <form data-toolbar
+              id="purchase-filters"
+              class="doc-form"
+              hx-get="{% url 'purchases:purchases_list' %}"
+              hx-trigger="input changed delay:300ms from:.toolbar-search,
+                          change from:.toolbar-select,
+                          change from:.date-select-input,
+                          filters:changed"
+              hx-target="#list-display"
+              hx-swap="outerHTML"
+              hx-replace-url="true">
+
+            <input type="hidden" name="source" value="search">
+
+            <div class="doc-toolbar">
+
+                <h5 class="doc-toolbar__title">
+                    Purchases
+                </h5>
+
+                <div class="doc-toolbar__actions">
+
+                    <span class="doc-toolbar__sep"></span>
+
+                    {# Search #}
+                    <div class="doc-search">
+                        <i class="bi bi-search doc-search__icon"></i>
+
+                        <input type="text"
+                               class="doc-search__input toolbar-search"
+                               name="search_purchase"
+                               placeholder="Search purchases…"
+                               value="{{ request.GET.search_purchase }}"
+                               autocomplete="off">
+
+                        <button type="button"
+                                class="toolbar-search-clear"
+                                aria-label="Clear search">
+                            <i class="ti ti-x"></i>
+                        </button>
+                    </div>
+
+                    {# Filters #}
+                    <details class="doc-filter">
+
+                        <summary class="doc-filter__btn"
+                                 aria-label="Filters"
+                                 title="Filters">
+                            <i class="bi bi-funnel"></i>
+                            <span class="doc-filter__count" hidden></span>
+                        </summary>
+
+                        <div class="doc-filter__panel">
+
+                            <div class="doc-filter__head">
+                                Filters
+                            </div>
+
+                            <div class="doc-filter__body">
+
+                                {# Date filter #}
+                                <div class="doc-filter__group">
+                                    <span class="doc-filter__label">
+                                        Date
+                                    </span>
+
+                                    {% include "core/date_filters.html" %}
+                                </div>
+
+                                {# Status filter #}
+                                <div class="doc-filter__group">
+
+                                    <label class="doc-filter__label"
+                                           for="f-purchase-status">
+                                        Status
+                                    </label>
+
+                                    <select id="f-purchase-status"
+                                            name="purchase_status"
+                                            class="toolbar-select">
+
+                                        <option value="">All purchases</option>
+
+                                        <option value="DRAFT"
+                                            {% if request.GET.purchase_status == "DRAFT" %}selected{% endif %}>
+                                            Draft
+                                        </option>
+
+                                        <option value="CONFIRMED"
+                                            {% if request.GET.purchase_status == "CONFIRMED" %}selected{% endif %}>
+                                            Confirmed
+                                        </option>
+
+                                        <option value="PARTIALLY_RECEIVED"
+                                            {% if request.GET.purchase_status == "PARTIALLY_RECEIVED" %}selected{% endif %}>
+                                            Partially Received
+                                        </option>
+
+                                        <option value="RECEIVED"
+                                            {% if request.GET.purchase_status == "RECEIVED" %}selected{% endif %}>
+                                            Received
+                                        </option>
+
+                                        <option value="CANCELLED"
+                                            {% if request.GET.purchase_status == "CANCELLED" %}selected{% endif %}>
+                                            Cancelled
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+                            <div class="doc-filter__foot">
+                                <button type="button"
+                                        class="doc-filter__reset toolbar-clear-btn">
+                                    <i class="ti ti-x"></i>
+                                    Clear filters
+                                </button>
+                            </div>
+
+                        </div>
+                    </details>
+
+                    {# New Purchase #}
+                    <button type="button"
+                            class="btn btn-primary btn-sm js-loading-button"
+                            hx-get="{% url 'purchases:purchase_create_or_detail' %}"
+                            hx-target="#purchases-display"
+                            hx-push-url="true">
+
+                        <i class="bi bi-plus-lg"></i>
+                        New
+                    </button>
+
+                </div>
+            </div>
+        </form>
+
+        {% include 'purchases/partials/purchases_table.html' %}
+
+    </div>
+</div>

@@ -1,18 +1,5 @@
 {% extends 'sales/base.html' %}
-{% load static %}
 
 {% block content %}
-
-
-{# ── INVOICE TABLE (partial) ───────────────────── #}
-        {% include 'sales/partials/orders_table.html' %}
+    {% include 'sales/partials/orders_partial.html' %}
 {% endblock %}
-
-
-{% block scripts %}
-
-
-{{block.super}}
-{% endblock %}
-
-

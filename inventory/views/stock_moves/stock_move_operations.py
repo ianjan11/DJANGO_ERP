@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 
+from core.utils.template_resolver import resolve_template
 from inventory.models import StockMoveLine, StockPicking
 from inventory.utils.permissions import require_inventory_permission
 
@@ -112,19 +113,12 @@ def stock_move_operations(request, picking_id):
     # RESPONSE
     # --------------------------------------------------
 
-    if request.headers.get("HX-Request"):
-        template = (
-            "inventory/move_operations/partials/"
-            "move_operations_partial.html"
-        )
-    else:
-        template = (
-            "inventory/move_operations/"
-            "move_operations.html"
-        )
-
-    return render(
+    template = resolve_template(
         request,
-        template,
-        context,
+        search_template="inventory/move_operations/partials/move_operations_table.html",
+        partial_template="inventory/move_operations/partials/move_operations_partial.html",
+        main_template="inventory/move_operations/move_operations.html",
     )
+
+    return render(request, template, context)
+

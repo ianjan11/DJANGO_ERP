@@ -1,0 +1,158 @@
+{% load humanize %}
+{% load querystring %}
+
+<div class="main-wrapper">
+    <div class="doc-card">
+
+        <form data-toolbar
+              id="picking-filters"
+              class="doc-form"
+              hx-get="{{ filter_url }}"
+              hx-trigger="input changed delay:300ms from:.toolbar-search,
+                          change from:.toolbar-select,
+                          change from:.date-select-input,
+                          filters:changed"
+              hx-target="#list-display"
+              hx-swap="outerHTML"
+              hx-replace-url="true">
+
+            <input type="hidden" name="source" value="search">
+
+            <input type="hidden"
+                   name="picking_type"
+                   id="picking_type"
+                   value="{{ picking_type }}">
+
+            <div class="doc-toolbar">
+
+                <h5 class="doc-toolbar__title">
+                    {% if picking_type == 'incoming' %}
+                        Receipts
+                    {% elif picking_type == 'outgoing' %}
+                        Deliveries
+                    {% elif picking_type == 'return' %}
+                        Customer/Vendor Returns
+                    {% elif picking_type == 'internal' %}
+                        Internal Transfers
+                    {% else %}
+                        Order Pickings
+                    {% endif %}
+                </h5>
+
+                <div class="doc-toolbar__actions">
+
+                    <span class="doc-toolbar__sep"></span>
+
+                    <div class="doc-search">
+                        <i class="bi bi-search doc-search__icon"></i>
+
+                        <input type="text"
+                               class="doc-search__input toolbar-search"
+                               name="search_pickings"
+                               placeholder="Search pickings…"
+                               value="{{ request.GET.search_pickings }}"
+                               autocomplete="off">
+
+                        <button type="button"
+                                class="toolbar-search-clear"
+                                aria-label="Clear search">
+                            <i class="ti ti-x"></i>
+                        </button>
+                    </div>
+
+                    <details class="doc-filter">
+
+                        <summary class="doc-filter__btn"
+                                 aria-label="Filters"
+                                 title="Filters">
+                            <i class="bi bi-funnel"></i>
+                            <span class="doc-filter__count" hidden></span>
+                        </summary>
+
+                        <div class="doc-filter__panel">
+
+                            <div class="doc-filter__head">
+                                Filters
+                            </div>
+
+                            <div class="doc-filter__body">
+
+                                <div class="doc-filter__group">
+                                    <span class="doc-filter__label">Date</span>
+                                    {% include "core/date_filters.html" %}
+                                </div>
+
+                                <div class="doc-filter__group">
+                                    <label class="doc-filter__label"
+                                           for="f-picking-status">
+                                        Status
+                                    </label>
+
+                                    <select id="f-picking-status"
+                                            name="picking_status"
+                                            class="toolbar-select">
+                                        <option value="">All statuses</option>
+
+                                        {% for value, label in status_choices %}
+                                            <option value="{{ value }}"
+                                                {% if request.GET.picking_status == value %}selected{% endif %}>
+                                                {{ label }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                {% if picking_type == 'return' %}
+                                    <div class="doc-filter__group">
+                                        <label class="doc-filter__label"
+                                               for="f-return-direction">
+                                            Return Direction
+                                        </label>
+
+                                        <select id="f-return-direction"
+                                                name="return_direction"
+                                                class="toolbar-select">
+                                            <option value="">All Returns</option>
+
+                                            <option value="customer"
+                                                {% if request.GET.return_direction == "customer" %}selected{% endif %}>
+                                                Customer Returns
+                                            </option>
+
+                                            <option value="vendor"
+                                                {% if request.GET.return_direction == "vendor" %}selected{% endif %}>
+                                                Vendor Returns
+                                            </option>
+                                        </select>
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                            <div class="doc-filter__foot">
+                                <button type="button"
+                                        class="doc-filter__reset toolbar-clear-btn">
+                                    <i class="ti ti-x"></i> Clear filters
+                                </button>
+                            </div>
+
+                        </div>
+                    </details>
+
+                    <button type="button"
+                            class="btn btn-primary btn-sm js-loading-button"
+                            hx-get="{% url 'inventory:picking_create' %}"
+                            hx-target="#inventory-display"
+                            hx-include="#picking_type"
+                            hx-push-url="true">
+                        <i class="bi bi-plus-lg"></i> New
+                    </button>
+
+                </div>
+            </div>
+        </form>
+
+        {% include 'inventory/pickings/partials/pickings_table.html' %}
+
+    </div>
+</div>

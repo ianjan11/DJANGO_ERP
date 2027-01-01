@@ -11,6 +11,7 @@ from django.utils import timezone
 
 from core.services.tax_engine import TaxCalculatorService
 from core.utils.company_roles import has_company_permission
+from core.utils.template_resolver import resolve_template
 from purchases.models import PurchaseOrder
 from purchases.utils.permissions import (
     require_purchase_permission,
@@ -201,15 +202,13 @@ def purchases_list(request):
     # RESPONSE
     # --------------------------------------------------------
 
-    if request.headers.get("HX-Request"):
-        return render(
-            request,
-            "purchases/partials/purchases_table.html",
-            context,
-        )
-
-    return render(
+    template = resolve_template(
         request,
-        "purchases/purchases_list.html",
-        context,
+        search_template="purchases/partials/purchases_table.html",
+        partial_template="purchases/partials/purchases_partial.html",
+        main_template="purchases/purchases_list.html",
     )
+
+    return render(request, template, context)
+
+

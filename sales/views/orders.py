@@ -10,6 +10,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from core.utils.company_roles import has_company_permission
+from core.utils.template_resolver import resolve_template
 from sales.models import SalesOrder
 from sales.utils.permissions import (
     require_sales_permission,
@@ -195,15 +196,11 @@ def sales_orders_list(request):
     # RESPONSE
     # --------------------------------------------------
 
-    if request.headers.get('HX-Request'):
-        return render(
-            request,
-            'sales/partials/orders_table.html',
-            context
-        )
-
-    return render(
+    template = resolve_template(
         request,
-        'sales/orders_list.html',
-        context
+        search_template="sales/partials/orders_table.html",
+        partial_template="sales/partials/orders_partial.html",
+        main_template="sales/orders_list.html",
     )
+
+    return render(request, template, context)

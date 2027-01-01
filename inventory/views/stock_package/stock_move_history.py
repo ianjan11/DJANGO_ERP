@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
+from core.utils.template_resolver import resolve_template
 from inventory.models import StockMove, Product
 from inventory.utils.permissions import (
     require_inventory_permission,
@@ -76,6 +77,10 @@ def stock_move_history(request, product_id):
         stock_moves = stock_moves.filter(
             Q(product__name__icontains=search)
             | Q(product__sku__icontains=search)
+            | Q(picking_type__name__icontains=search)
+            | Q(lot__name__icontains=search)
+            | Q(product_uom__name__icontains=search)
+
         )
 
     # ---------------------------------------------------------
@@ -210,15 +215,11 @@ def stock_move_history(request, product_id):
     # ---------------------------------------------------------
     # RESPONSE
     # ---------------------------------------------------------
-    if request.headers.get("HX-Request"):
-        return render(
-            request,
-            "inventory/stock/partials/stock_move_history_partial.html",
-            context,
-        )
-
-    return render(
+    template = resolve_template(
         request,
-        "inventory/stock/stock_move_history.html",
-        context,
+        search_template="inventory/stock/partials/stock_move_history_table.html",
+        partial_template="inventory/stock/partials/stock_move_history_partial.html",
+        main_template="inventory/stock/stock_move_history.html",
     )
+
+    return render(request, template, context)

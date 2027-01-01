@@ -1,552 +1,315 @@
 {% load humanize %}
 {% load querystring %}
 
-<div class="main-wrapper">
+<div class="doc-scroll" id="list-display">
 
-  <div class="doc-card">
-
-    {# ── Header: title + search · filter · New ── #}
-    <form data-toolbar id="picking-filters" class="doc-form"
-          hx-get="{{ filter_url }}"
-          hx-trigger="input changed delay:500ms from:.toolbar-search,
-                      change from:.toolbar-select,change from:.date-select-input,
-                      filters:changed"
-          hx-target="#inventory-display"
-          hx-replace-url="true">
-
-      <input type="hidden"
-             name="picking_type"
-             id="picking_type"
-             value="{{ picking_type }}">
-
-      <div class="doc-toolbar">
-
-        <h5 class="doc-toolbar__title">
-
-          {% if picking_type == 'incoming' %}
-            Receipts
-          {% elif picking_type == 'outgoing' %}
-            Deliveries
-          {% elif picking_type == 'return' %}
-            Customer/Vendor Returns
-          {% elif picking_type == 'internal' %}
-            Internal Transfers
-          {% else %}
-            Order Pickings
-          {% endif %}
-
-
-        </h5>
-
-        <div class="doc-toolbar__actions">
-
-                  <span class="doc-toolbar__sep"></span>
-
-          {# Search #}
-          <div class="doc-search">
-
-            <i class="bi bi-search doc-search__icon"></i>
-
-            <input type="text"
-                   class="doc-search__input toolbar-search"
-                   name="search_pickings"
-                   placeholder="Search pickings…"
-                   value="{{ request.GET.search_pickings }}"
-                   autocomplete="off">
-
-            <button type="button"
-                    class="toolbar-search-clear"
-                    aria-label="Clear search">
-              <i class="ti ti-x"></i>
-            </button>
-
-          </div>
-
-
-          {# Filters #}
-          <details class="doc-filter">
-
-            <summary class="doc-filter__btn"
-                     aria-label="Filters"
-                     title="Filters">
-
-              <i class="bi bi-funnel"></i>
-              <span class="doc-filter__count" hidden></span>
-
-            </summary>
-
-            <div class="doc-filter__panel">
-
-              <div class="doc-filter__head">
-                Filters
-              </div>
-
-              <div class="doc-filter__body">
-
-                {# Date #}
-                <div class="doc-filter__group">
-
-                  <span class="doc-filter__label">
-                    Date
-                  </span>
-
-                  {% include "core/date_filters.html" %}
-
-                </div>
-
-
-                {# Status #}
-                <div class="doc-filter__group">
-
-                  <label class="doc-filter__label"
-                         for="f-picking-status">
-                    Status
-                  </label>
-
-                  <select id="f-picking-status"
-                          name="picking_status"
-                          class="toolbar-select">
-
-                    <option value="">All statuses</option>
-
-                    <option value="DRAFT"
-                      {% if request.GET.picking_status == "DRAFT" %}selected{% endif %}>
-                      Draft
-                    </option>
-
-                    <option value="WAITING"
-                      {% if request.GET.picking_status == "WAITING" %}selected{% endif %}>
-                      Waiting Another Operation
-                    </option>
-
-                    <option value="CONFIRMED"
-                      {% if request.GET.picking_status == "CONFIRMED" %}selected{% endif %}>
-                      Waiting
-                    </option>
-
-                    <option value="ASSIGNED"
-                      {% if request.GET.picking_status == "ASSIGNED" %}selected{% endif %}>
-                      Ready
-                    </option>
-
-                    <option value="COMPLETED"
-                      {% if request.GET.picking_status == "COMPLETED" %}selected{% endif %}>
-                      Completed
-                    </option>
-
-                    <option value="CANCELLED"
-                      {% if request.GET.picking_status == "CANCELLED" %}selected{% endif %}>
-                      Cancelled
-                    </option>
-
-                  </select>
-
-                </div>
-
-                {# return status #}
-                <div class="doc-filter__group">
-
-  <label class="doc-filter__label"
-         for="f-return-direction">
-    Return Direction
-  </label>
-
-  <select id="f-return-direction"
-          name="return_direction"
-          class="toolbar-select">
-
-    <option value="">All Returns</option>
-
-    <option value="customer"
-      {% if request.GET.return_direction == "customer" %}selected{% endif %}>
-      Customer Returns
-    </option>
-
-    <option value="vendor"
-      {% if request.GET.return_direction == "vendor" %}selected{% endif %}>
-      Vendor Returns
-    </option>
-
-  </select>
-
-</div>
-
-              </div>
-
-                <div class="doc-filter__foot">
-                <button type="button" class="doc-filter__reset toolbar-clear-btn">
-                  <i class="ti ti-x"></i> Clear filters
-                </button>
-              </div>
-
-
-            </div>
-
-          </details>
-
-
-          {# New Picking #}
-          <button type="button"
-                  class="btn btn-primary btn-sm js-loading-button"
-                  hx-get="{% url 'inventory:picking_create' %}"
-                  hx-target="#inventory-display"
-                  hx-include="#picking_type"
-                  hx-push-url="true">
-
-            <i class="bi bi-plus-lg"></i> New
-
-          </button>
-
-        </div>
-
-      </div>
-
-    </form>
-
-
-    {# ── Table ── #}
-    <div class="doc-scroll">
-
-      <table class="doc-table">
+    <table class="doc-table">
 
         <thead>
-          <tr>
+            <tr>
+                <th>
+                    <i class="bi bi-hash"></i> Reference
+                </th>
 
-            <th>
-              <i class="bi bi-hash"></i> Reference
-            </th>
+                <th>
+                    <i class="bi bi-arrow-left-right"></i> Type
+                </th>
 
-            <th>
-              <i class="bi bi-arrow-left-right"></i> Type
-            </th>
+                <th>
+                    <i class="bi bi-person"></i> Partner
+                </th>
 
-            <th>
-              <i class="bi bi-person"></i> Partner
-            </th>
+                <th>
+                    <i class="bi bi-file-earmark-text"></i> Source Doc
+                </th>
 
-            <th>
-              <i class="bi bi-file-earmark-text"></i> Source Doc
-            </th>
+                <th>
+                    <i class="bi bi-calendar3"></i> Date
+                </th>
 
-            <th>
-              <i class="bi bi-calendar3"></i> Date
-            </th>
+                <th class="col-center">
+                    <i class="bi bi-circle-half"></i> Status
+                </th>
 
-            <th class="col-center">
-              <i class="bi bi-circle-half"></i> Status
-            </th>
-
-            <th class="col-center">
-              <i class="bi bi-box-seam"></i> Backorders
-            </th>
-
-          </tr>
+                <th class="col-center">
+                    <i class="bi bi-box-seam"></i> Backorders
+                </th>
+            </tr>
         </thead>
-
 
         <tbody>
 
-          {% for item in pickings %}
+            {% for item in pickings %}
 
-          <tr hx-get="{% url 'inventory:picking_detail' item.id %}"
-              hx-target="#inventory-display"
-              hx-push-url="true">
+                <tr hx-get="{% url 'inventory:picking_detail' item.id %}"
+                    hx-target="#inventory-display"
+                    hx-push-url="true">
 
-            {# Reference #}
-            <td class="td-mono">
-              {{ item.name }}
-            </td>
+                    {# Reference #}
+                    <td class="td-mono">
+                        {{ item.name }}
+                    </td>
 
+                    {# Picking Type #}
+                    <td>
+                        {% if item.picking_type.code == "incoming" %}
 
-            {# Picking Type #}
-            <td>
+                            <span class="badge badge--pending">
+                                <i class="bi bi-box-arrow-in-down"></i>
+                                Receipt
+                            </span>
 
-              {% if item.picking_type.code == "incoming" %}
+                        {% elif item.picking_type.code == "outgoing" %}
 
-                <span class="badge badge--pending">
-                  <i class="bi bi-box-arrow-in-down"></i>
-                  Receipt
-                </span>
+                            <span class="badge badge--paid">
+                                <i class="bi bi-truck"></i>
+                                Delivery
+                            </span>
 
-              {% elif item.picking_type.code == "outgoing" %}
+                        {% elif item.picking_type.code == "return" %}
 
-                <span class="badge badge--paid">
-                  <i class="bi bi-truck"></i>
-                  Delivery
-                </span>
+                            <span class="badge badge--warning">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                                Return
+                            </span>
 
-              {% elif item.picking_type.code == "return" %}
+                        {% else %}
 
-                <span class="badge badge--warning">
-                  <i class="bi bi-arrow-counterclockwise"></i>
-                  Return
-                </span>
+                            <span class="badge badge--partial">
+                                <i class="bi bi-arrow-left-right"></i>
+                                Internal
+                            </span>
 
-              {% else %}
+                        {% endif %}
+                    </td>
 
-                <span class="badge badge--partial">
-                  <i class="bi bi-arrow-left-right"></i>
-                  Internal
-                </span>
+                    {# Partner #}
+                    <td class="td-primary">
 
-              {% endif %}
+                        {% if item.partner %}
 
-            </td>
+                            <span class="td-person">
+                                <span class="doc-avatar">
+                                    {{ item.partner.name|slice:":1"|upper }}
+                                </span>
 
+                                {{ item.partner.name }}
+                            </span>
 
-            {# Partner #}
-            <td class="td-primary">
+                        {% else %}
+                            <span class="td-dash">—</span>
+                        {% endif %}
 
-              {% if item.partner %}
+                    </td>
 
-                <span class="td-person">
+                    {# Source Document #}
+                    <td class="td-mono">
+                        {{ item.origin|default:"—" }}
+                    </td>
 
-                  <span class="doc-avatar">
-                    {{ item.partner.name|slice:":1"|upper }}
-                  </span>
+                    {# Date #}
+                    <td>
+                        {{ item.created_at|date:"M d, Y H:i" }}
+                    </td>
 
-                  {{ item.partner.name }}
+                    {# Status #}
+                    <td class="col-center">
 
-                </span>
+                        {% if item.status == "DRAFT" %}
 
-              {% else %}
+                            <span class="badge badge--draft">
+                                <i class="bi bi-pencil-square"></i>
+                                Draft
+                            </span>
 
-                <span class="td-dash">—</span>
+                        {% elif item.status == "WAITING" or item.status == "CONFIRMED" %}
 
-              {% endif %}
+                            <span class="badge badge--pending">
+                                <i class="bi bi-hourglass-top"></i>
+                                {{ item.get_status_display }}
+                            </span>
 
-            </td>
+                        {% elif item.status == "ASSIGNED" %}
 
+                            <span class="badge badge--partial">
+                                <i class="bi bi-box-seam"></i>
+                                {{ item.get_status_display }}
+                            </span>
 
-            {# Source Document #}
-            <td class="td-mono">
-              {{ item.origin|default:"—" }}
-            </td>
+                        {% elif item.status == "COMPLETED" %}
 
+                            <span class="badge badge--paid">
+                                <i class="bi bi-check-circle-fill"></i>
+                                Completed
+                            </span>
 
-            {# Date #}
-            <td>
-              {{ item.created_at|date:"M d, Y H:i" }}
-            </td>
+                        {% elif item.status == "CANCELLED" %}
 
+                            <span class="badge badge--cancelled">
+                                <i class="bi bi-x-circle-fill"></i>
+                                Cancelled
+                            </span>
 
-            {# Status #}
-            <td class="col-center">
+                        {% else %}
 
-              {% if item.status == "DRAFT" %}
+                            <span class="badge">
+                                {{ item.get_status_display|default:item.status }}
+                            </span>
 
-                <span class="badge badge--draft">
-                  <i class="bi bi-pencil-square"></i>
-                  Draft
-                </span>
+                        {% endif %}
 
-              {% elif item.status == "WAITING" or item.status == "CONFIRMED" %}
+                    </td>
 
-                <span class="badge badge--pending">
-                  <i class="bi bi-hourglass-top"></i>
-                  {{ item.get_status_display }}
-                </span>
+                    {# Backorders #}
+                    <td class="col-center">
 
-              {% elif item.status == "ASSIGNED" %}
+                        {% if item.backorder_count > 0 %}
 
-                <span class="badge badge--partial">
-                  <i class="bi bi-box-seam"></i>
-                  {{ item.get_status_display }}
-                </span>
+                            <span class="badge badge--overdue">
+                                {{ item.backorder_count }}
+                            </span>
 
-              {% elif item.status == "COMPLETED" %}
+                        {% else %}
 
-                <span class="badge badge--paid">
-                  <i class="bi bi-check-circle-fill"></i>
-                  Completed
-                </span>
+                            <span class="td-dash">—</span>
 
-              {% elif item.status == "CANCELLED" %}
+                        {% endif %}
 
-                <span class="badge badge--cancelled">
-                  <i class="bi bi-x-circle-fill"></i>
-                  Cancelled
-                </span>
+                    </td>
 
-              {% else %}
+                </tr>
 
-                <span class="badge">
-                  {{ item.get_status_display|default:item.status }}
-                </span>
+            {% empty %}
 
-              {% endif %}
+                <tr>
+                    <td colspan="7" class="doc-table__empty">
 
-            </td>
+                        <div class="doc-table__empty-icon">
+                            <i class="bi bi-boxes"></i>
+                        </div>
 
+                        <div class="doc-table__empty-title">
+                            No pickings found
+                        </div>
 
-            {# Backorders #}
-            <td class="col-center">
+                        <div class="doc-table__empty-desc">
+                            There are no transfer records matching your current filter criteria.
+                        </div>
 
-              {% if item.backorders.count > 0 %}
+                    </td>
+                </tr>
 
-                <span class="badge badge--overdue">
-                  {{ item.backorders.count }}
-                </span>
-
-              {% else %}
-
-                <span class="td-dash">—</span>
-
-              {% endif %}
-
-            </td>
-
-          </tr>
-
-
-          {% empty %}
-
-          <tr>
-
-            <td colspan="7" class="doc-table__empty">
-
-              <div class="doc-table__empty-icon">
-                <i class="bi bi-boxes"></i>
-              </div>
-
-              <div class="doc-table__empty-title">
-                No pickings found
-              </div>
-
-              <div class="doc-table__empty-desc">
-                There are no transfer records matching your current filter criteria.
-              </div>
-
-            </td>
-
-          </tr>
-
-          {% endfor %}
+            {% endfor %}
 
         </tbody>
 
-      </table>
+    </table>
 
-    </div>
+    {# Footer and pagination #}
+<div class="doc-footer">
 
-
-    {# ── Footer: count + pagination ── #}
-    <div class="doc-footer">
-
-      <small class="doc-footer__count">
-
+    <small class="doc-footer__count">
         {% if pickings.paginator.count %}
-
-          Showing {{ pickings.start_index }}–{{ pickings.end_index }}
-          of {{ pickings.paginator.count }}
-          picking{{ pickings.paginator.count|pluralize }}
-
+            Showing {{ pickings.start_index }}–{{ pickings.end_index }}
+            of {{ pickings.paginator.count }}
+            picking{{ pickings.paginator.count|pluralize }}
         {% else %}
-
-          0 pickings
-
+            0 pickings
         {% endif %}
+    </small>
 
-      </small>
+    {% if pickings.paginator.num_pages > 1 %}
 
+        <div class="doc-pager">
 
-      {% if pickings.paginator.num_pages > 1 %}
+            {# First and Previous #}
+            {% if pickings.has_previous %}
 
-      <div class="doc-pager">
+                <a class="doc-pager__btn doc-pager__btn--arrow"
+                   hx-get="?{% replace_query page=1 source='search' %}"
+                   hx-target="#list-display"
+                   hx-swap="outerHTML"
+                   hx-push-url="true">
+                    <i class="bi bi-chevron-double-left"></i>
+                </a>
 
-        {# First + Previous #}
-        {% if pickings.has_previous %}
+                <a class="doc-pager__btn doc-pager__btn--arrow"
+                   hx-get="?{% replace_query page=pickings.previous_page_number source='search' %}"
+                   hx-target="#list-display"
+                   hx-swap="outerHTML"
+                   hx-push-url="true">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
 
-          <a class="doc-pager__btn doc-pager__btn--arrow"
-             hx-get="?{% replace_query page=1 %}"
-             hx-target="#inventory-display"
-             hx-swap="innerHTML"
-             hx-push-url="true">
-            <i class="bi bi-chevron-double-left"></i>
-          </a>
+            {% else %}
 
-          <a class="doc-pager__btn doc-pager__btn--arrow"
-             hx-get="?{% replace_query page=pickings.previous_page_number %}"
-             hx-target="#inventory-display"
-             hx-swap="innerHTML"
-             hx-push-url="true">
-            <i class="bi bi-chevron-left"></i>
-          </a>
+                <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+                    <i class="bi bi-chevron-double-left"></i>
+                </span>
 
-        {% else %}
+                <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+                    <i class="bi bi-chevron-left"></i>
+                </span>
 
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
-            <i class="bi bi-chevron-double-left"></i>
-          </span>
+            {% endif %}
 
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
-            <i class="bi bi-chevron-left"></i>
-          </span>
+            {# Page numbers #}
+            {% for num in pickings.paginator.page_range %}
 
-        {% endif %}
+                {% if pickings.number == num %}
 
+                    <span class="doc-pager__btn is-active">
+                        {{ num }}
+                    </span>
 
-        {# Page numbers #}
-        {% for num in pickings.paginator.page_range %}
+                {% elif num > pickings.number|add:'-3' and num < pickings.number|add:'3' %}
 
-          {% if pickings.number == num %}
+                    <a class="doc-pager__btn"
+                       hx-get="?{% replace_query page=num source='search' %}"
+                       hx-target="#list-display"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        {{ num }}
+                    </a>
 
-            <span class="doc-pager__btn is-active">
-              {{ num }}
-            </span>
+                {% endif %}
 
-          {% elif num > pickings.number|add:'-3' and num < pickings.number|add:'3' %}
+            {% endfor %}
 
-            <a class="doc-pager__btn"
-               hx-get="?{% replace_query page=num %}"
-               hx-target="#inventory-display"
-               hx-swap="innerHTML"
-               hx-push-url="true">
-              {{ num }}
-            </a>
+            {# Next and Last #}
+            {% if pickings.has_next %}
 
-          {% endif %}
+                <a class="doc-pager__btn doc-pager__btn--arrow"
+                   hx-get="?{% replace_query page=pickings.next_page_number source='search' %}"
+                   hx-target="#list-display"
+                   hx-swap="outerHTML"
+                   hx-push-url="true">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
 
-        {% endfor %}
+                <a class="doc-pager__btn doc-pager__btn--arrow"
+                   hx-get="?{% replace_query page=pickings.paginator.num_pages source='search' %}"
+                   hx-target="#list-display"
+                   hx-swap="outerHTML"
+                   hx-push-url="true">
+                    <i class="bi bi-chevron-double-right"></i>
+                </a>
 
+            {% else %}
 
-        {# Next + Last #}
-        {% if pickings.has_next %}
+                <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+                    <i class="bi bi-chevron-right"></i>
+                </span>
 
-          <a class="doc-pager__btn doc-pager__btn--arrow"
-             hx-get="?{% replace_query page=pickings.next_page_number %}"
-             hx-target="#inventory-display"
-             hx-swap="innerHTML"
-             hx-push-url="true">
-            <i class="bi bi-chevron-right"></i>
-          </a>
+                <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+                    <i class="bi bi-chevron-double-right"></i>
+                </span>
 
-          <a class="doc-pager__btn doc-pager__btn--arrow"
-             hx-get="?{% replace_query page=pickings.paginator.num_pages %}"
-             hx-target="#inventory-display"
-             hx-swap="innerHTML"
-             hx-push-url="true">
-            <i class="bi bi-chevron-double-right"></i>
-          </a>
+            {% endif %}
 
-        {% else %}
+        </div>
 
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
-            <i class="bi bi-chevron-right"></i>
-          </span>
+    {% endif %}
 
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
-            <i class="bi bi-chevron-double-right"></i>
-          </span>
-
-        {% endif %}
-
-      </div>
-
-      {% endif %}
-
-    </div>
-
-  </div>
-
+</div>
 </div>

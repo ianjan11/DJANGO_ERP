@@ -68,15 +68,30 @@
 
     // Clear all
     const clearAll = e.target.closest('.toolbar-clear-btn');
-    if (clearAll) {
-      const form = getForm(clearAll);
-      if (!form) return;
-      form.querySelectorAll('.toolbar-search, .date-select-input, .preset-input, .toolbar-select')
-          .forEach(el => (el.value = ''));
-      form.querySelectorAll('.date-select-preset').forEach(b => b.classList.remove('active'));
-      syncToolbarVisuals(form);
-      fire(form);
-    }
+
+if (clearAll) {
+    e.preventDefault();
+
+    const form = getForm(clearAll);
+    if (!form) return;
+
+    form.querySelectorAll(
+        '.toolbar-search, .date-select-input, .preset-input, .toolbar-select'
+    ).forEach(el => {
+        el.value = '';
+    });
+
+    // Preserve the search response selector.
+    const source = form.querySelector('[name="source"]');
+    if (source) source.value = 'search';
+
+    form.querySelectorAll('.date-select-preset').forEach(btn => {
+        btn.classList.remove('active');
+    });
+
+    syncToolbarVisuals(form);
+    fire(form);
+}
   });
 
   const initAll = () => document.querySelectorAll(FORM).forEach(syncToolbarVisuals);

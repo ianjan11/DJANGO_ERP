@@ -1,0 +1,226 @@
+{% load humanize %}
+{% load querystring %}
+
+<div id="move-operations-table">
+
+    <div class="doc-scroll">
+
+        <table class="doc-table">
+
+            <thead>
+                <tr>
+                    <th style="width:200px">Product</th>
+                    <th style="width:160px">Source Location</th>
+                    <th style="width:160px">Destination Location</th>
+                    <th style="width:140px">Lot / Serial</th>
+                    <th style="width:120px" class="col-right">Quantity</th>
+                    <th style="width:110px" class="col-center">UoM</th>
+                </tr>
+            </thead>
+
+            <tbody id="table-body">
+
+                {% for line in lines %}
+
+                    <tr>
+
+                        <td class="td-primary">
+                            {{ line.product.name }}
+                        </td>
+
+                        <td>
+                            <span class="badge badge--pending">
+                                <i class="bi bi-geo-alt me-1"></i>
+                                {{ line.source_location }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="badge badge--completed">
+                                <i class="bi bi-geo-alt-fill me-1"></i>
+                                {{ line.dest_location }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if line.lot %}
+                                <span class="td-mono">
+                                    {{ line.lot.name }}
+                                </span>
+                            {% else %}
+                                <span class="td-dash">—</span>
+                            {% endif %}
+                        </td>
+
+                        <td class="col-right">
+                            <span class="td-amount">
+                                {{ line.quantity|floatformat:2|intcomma }}
+                            </span>
+                        </td>
+
+                        <td class="col-center">
+                            <span class="badge badge--draft">
+                                {{ line.product_uom.name|default:"Pcs" }}
+                            </span>
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+                        <td colspan="6" class="doc-table__empty">
+
+                            <div class="table-empty-icon">
+                                <i class="bi bi-boxes"></i>
+                            </div>
+
+                            <div class="table-empty-title">
+                                No Operational Lines Found
+                            </div>
+
+                            <div class="table-empty-desc">
+                                There are no move operations or bin allocations
+                                matching your current search criteria.
+                            </div>
+
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {# Footer / Pagination #}
+    <div class="doc-footer">
+
+        <small class="doc-footer__count">
+
+            {% if lines.paginator.count %}
+
+                Showing {{ lines.start_index }}–{{ lines.end_index }}
+                of {{ lines.paginator.count }}
+                operation{{ lines.paginator.count|pluralize }}
+
+            {% else %}
+
+                Showing 0 operations
+
+            {% endif %}
+
+        </small>
+
+        {% if lines.paginator.num_pages > 1 %}
+
+            <div class="doc-pager">
+
+                {# First Page #}
+                {% if lines.has_previous %}
+
+                    <a class="doc-pager__btn"
+                       hx-get="?{% replace_query page=1 source='search' %}"
+                       hx-target="#move-operations-table"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        <i class="bi bi-chevron-double-left"></i>
+                    </a>
+
+                {% else %}
+
+                    <span class="doc-pager__btn disabled">
+                        <i class="bi bi-chevron-double-left"></i>
+                    </span>
+
+                {% endif %}
+
+                {# Previous Page #}
+                {% if lines.has_previous %}
+
+                    <a class="doc-pager__btn"
+                       hx-get="?{% replace_query page=lines.previous_page_number source='search' %}"
+                       hx-target="#move-operations-table"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+
+                {% else %}
+
+                    <span class="doc-pager__btn disabled">
+                        <i class="bi bi-chevron-left"></i>
+                    </span>
+
+                {% endif %}
+
+                {# Page Numbers #}
+                {% for num in lines.paginator.page_range %}
+
+                    {% if lines.number == num %}
+
+                        <span class="doc-pager__btn is-active">
+                            {{ num }}
+                        </span>
+
+                    {% elif num > lines.number|add:'-3' and num < lines.number|add:'3' %}
+
+                        <a class="doc-pager__btn"
+                           hx-get="?{% replace_query page=num source='search' %}"
+                           hx-target="#move-operations-table"
+                           hx-swap="outerHTML"
+                           hx-push-url="true">
+                            {{ num }}
+                        </a>
+
+                    {% endif %}
+
+                {% endfor %}
+
+                {# Next Page #}
+                {% if lines.has_next %}
+
+                    <a class="doc-pager__btn"
+                       hx-get="?{% replace_query page=lines.next_page_number source='search' %}"
+                       hx-target="#move-operations-table"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+
+                {% else %}
+
+                    <span class="doc-pager__btn disabled">
+                        <i class="bi bi-chevron-right"></i>
+                    </span>
+
+                {% endif %}
+
+                {# Last Page #}
+                {% if lines.has_next %}
+
+                    <a class="doc-pager__btn"
+                       hx-get="?{% replace_query page=lines.paginator.num_pages source='search' %}"
+                       hx-target="#move-operations-table"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        <i class="bi bi-chevron-double-right"></i>
+                    </a>
+
+                {% else %}
+
+                    <span class="doc-pager__btn disabled">
+                        <i class="bi bi-chevron-double-right"></i>
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>

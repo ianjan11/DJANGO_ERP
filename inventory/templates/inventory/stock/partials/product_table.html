@@ -1,372 +1,231 @@
 {% load humanize %}
 {% load querystring %}
 
-<div class="main-wrapper">
+<div class="doc-scroll" id="list-display">
 
-  <div class="doc-card">
-
-    {# ── Toolbar: title | filters | new product ── #}
-    <form data-toolbar
-          id="product-filters"
-          class="doc-form"
-          hx-get="{% url 'inventory:view_stock' %}"
-          hx-trigger="input changed delay:500ms from:.toolbar-search,
-                      change from:.toolbar-select,
-                      change from:.date-select-input,
-                      filters:changed"
-          hx-target="#inventory-display"
-          hx-replace-url="true">
-
-      <div class="doc-toolbar">
-
-        <h5 class="doc-toolbar__title">Products</h5>
-
-        <div class="doc-toolbar__actions">
-
-                              {% include "core/actions.html" with resource_key="products" %}
-
-                                 <span class="doc-toolbar__sep"></span>
-
-
-          <div class="doc-search">
-            <i class="bi bi-search doc-search__icon"></i>
-
-            <input type="text"
-                   class="doc-search__input toolbar-search"
-                   name="product_search"
-                   placeholder="Search products…"
-                   value="{{ request.GET.product_search }}"
-                   autocomplete="off">
-
-            <button type="button"
-                    class="toolbar-search-clear"
-                    aria-label="Clear search">
-              <i class="ti ti-x"></i>
-            </button>
-          </div>
-
-          {# ── Filters ── #}
-          <details class="doc-filter">
-
-              <summary class="doc-filter__btn"
-                     aria-label="Filters"
-                     title="Filters">
-               <i class="bi bi-funnel"></i>
-              <span class="doc-filter__count" hidden></span>
-            </summary>
-
-            <div class="doc-filter__panel">
-
-              <div class="doc-filter__head">
-                <span>Filter Products</span>
-              </div>
-
-              <div class="doc-filter__body">
-
-                <div class="doc-filter__group">
-                  <label class="doc-filter__label">Category</label>
-
-                  <select class="toolbar-select"
-                          name="product_category">
-                    <option value="">All Categories</option>
-
-                    {% for category in category_choices %}
-                      <option value="{{ category.name }}"
-                        {% if request.GET.product_category == category.name %}selected{% endif %}>
-                        {{ category.name }}
-                      </option>
-                    {% endfor %}
-                  </select>
-                </div>
-
-                <div class="doc-filter__group">
-                  <label class="doc-filter__label">Stock Status</label>
-
-                  <select class="toolbar-select" name="stock_status">
-                    <option value="">All Stock Status</option>
-                    <option value="ok"
-                      {% if request.GET.stock_status == "ok" %}selected{% endif %}>
-                      In Stock
-                    </option>
-                    <option value="low"
-                      {% if request.GET.stock_status == "low" %}selected{% endif %}>
-                      Low Stock
-                    </option>
-                    <option value="out"
-                      {% if request.GET.stock_status == "out" %}selected{% endif %}>
-                      Out of Stock
-                    </option>
-                  </select>
-                </div>
-
-              </div>
-
-              <div class="doc-filter__foot">
-                <button type="button" class="doc-filter__reset toolbar-clear-btn">
-                  <i class="ti ti-x"></i> Clear filters
-                </button>
-              </div>
-
-            </div>
-          </details>
-
-          <button type="button"
-                  class="btn btn-primary btn-sm"
-                  hx-get="{% url 'inventory:new_product' %}"
-                  hx-disable-elt="this"
-                  hx-target="#inventory-display"
-                  hx-push-url="true">
-            <i class="bi bi-plus-lg"></i> New
-          </button>
-
-        </div>
-      </div>
-    </form>
-
-    {# ── Product table ── #}
-    <div class="doc-scroll">
-
-      <table class="doc-table" data-checkbox-table>
+    <table class="doc-table" data-checkbox-table>
 
         <thead>
-          <tr>
-              <th class="col-check">
-              <input type="checkbox" data-select-all>
-              </th>
-
-            <th>Product Name</th>
-            <th class="col-center">Available Stock</th>
-            <th class="col-center">Reserved</th>
-            <th class="col-left">Price</th>
-            <th>Category</th>
-            <th class="col-center">Status</th>
-              <th> Actions </th>
-          </tr>
+            <tr>
+                <th class="col-check">
+                    <input type="checkbox" data-select-all>
+                </th>
+                <th>Product Name</th>
+                <th class="col-center">Available Stock</th>
+                <th class="col-center">Reserved</th>
+                <th class="col-left">Price</th>
+                <th>Category</th>
+                <th class="col-center">Status</th>
+                <th>Actions</th>
+            </tr>
         </thead>
 
         <tbody>
 
-          {% for p in products %}
-          <tr>
+            {% for p in products %}
+                <tr>
+                    <td class="col-check">
+                        <input type="checkbox"
+                               name="ids"
+                               value="{{ p.id }}"
+                               data-select-row
+                               data-row-id="{{ p.id }}">
+                    </td>
 
+                    <td class="td-primary">
+                        {{ p.name }}
+                    </td>
 
-          <td class="col-check">
+                    <td class="col-center">
+                        <span class="td-mono">
+                            {{ p.available_stock|floatformat:2|intcomma }}
+                        </span>
+                    </td>
 
-              <input
-                type="checkbox"
-                name="ids"
-                value="{{ p.id }}"
-                data-select-row
-                data-row-id="{{ p.id }}"
-              >
+                    <td class="col-center">
+                        <span class="td-mono" style="color:var(--color-slate)">
+                            {{ p.reserved_stock|floatformat:2|intcomma }}
+                        </span>
+                    </td>
 
-            </td>
+                    <td class="col-left">
+                        <span class="td-amount">
+                            {{ p.default_price|floatformat:2|intcomma }}
+                        </span>
+                    </td>
 
-            <td class="td-primary">
-              {{ p.name }}
-            </td>
+                    <td>
+                        {{ p.category|default:"—" }}
+                    </td>
 
-            <td class="col-center">
-              <span class="td-mono">
-                {{ p.available_stock|floatformat:2|intcomma }}
-              </span>
-            </td>
+                    <td class="col-center">
+                        {% if p.available_stock <= 0 %}
+                            <span class="badge badge--cancelled">
+                                <span class="badge-dot"></span>
+                                Out of Stock
+                            </span>
+                        {% elif p.available_stock <= 50 %}
+                            <span class="badge badge--overdue">
+                                <span class="badge-dot"></span>
+                                Low Stock
+                            </span>
+                        {% else %}
+                            <span class="badge badge--paid">
+                                <span class="badge-dot"></span>
+                                In Stock
+                            </span>
+                        {% endif %}
+                    </td>
 
-            <td class="col-center">
-              <span class="td-mono" style="color:var(--color-slate)">
-                {{ p.reserved_stock|floatformat:2|intcomma }}
-              </span>
-            </td>
+                    <td>
+                        <button type="button"
+                                class="btn btn-ghost btn-sm"
+                                hx-get="{% url 'inventory:stock_detail' p.id %}"
+                                hx-target="#inventory-display"
+                                hx-push-url="true"
+                                hx-disabled-elt="this">
+                            <i class="bi bi-eye"></i>
+                        </button>
 
-            <td class="col-left">
-              <span class="td-amount">
-                {{ p.default_price|floatformat:2|intcomma }}
-              </span>
-            </td>
+                        <button type="button"
+                                class="btn btn-ghost btn-sm"
+                                hx-post="{{ delete_url }}"
+                                hx-vals='{"ids": "{{ p.id }}"}'
+                                hx-target="#inventory-display"
+                                hx-swap="innerHTML"
+                                hx-confirm="Delete this product?"
+                                hx-disabled-elt="this">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
 
-            <td>
-              {{ p.category|default:"—" }}
-            </td>
+            {% empty %}
+                <tr>
+                    <td colspan="8" class="doc-table__empty">
+                        <div class="doc-table__empty-icon">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
 
-            <td class="col-center">
-              {% if p.available_stock <= 0 %}
-                <span class="badge badge--cancelled">
-                  <span class="badge-dot"></span>
-                  Out of Stock
-                </span>
-              {% elif p.available_stock <= 50 %}
-                <span class="badge badge--overdue">
-                  <span class="badge-dot"></span>
-                  Low Stock
-                </span>
-              {% else %}
-                <span class="badge badge--paid">
-                  <span class="badge-dot"></span>
-                  In Stock
-                </span>
-              {% endif %}
-            </td>
+                        <div class="doc-table__empty-title">
+                            No products found
+                        </div>
 
-              <td>
-                  <button
-                type="button"
-                class="btn btn-ghost btn-sm"
-                hx-get="{% url 'inventory:stock_detail' p.id %}"
-                hx-target="#inventory-display"
-                hx-push-url="true"
-                hx-disable-elt="this"
-              >
-                <i class="bi bi-eye"></i>
-              </button>
-
-                  <button
-    type="button"
-    class="btn btn-ghost btn-sm"
-    hx-post="{{ delete_url }}"
-    hx-vals='{"ids": "{{ p.id }}"}'
-    hx-target="#inventory-display"
-    hx-swap="innerHTML"
-    hx-confirm="Delete this product?"
->
-    <i class="bi bi-trash"></i>
-</button>
-
-              </td>
-
-          </tr>
-
-          {% empty %}
-          <tr>
-            <td colspan="6" class="doc-table__empty">
-
-              <div class="doc-table__empty-icon">
-                <i class="bi bi-box-seam"></i>
-              </div>
-
-              <div class="doc-table__empty-title">
-                No products found
-              </div>
-
-              <div class="doc-table__empty-desc">
-                No products match your current filter criteria.
-              </div>
-
-            </td>
-          </tr>
-          {% endfor %}
+                        <div class="doc-table__empty-desc">
+                            No products match your current filter criteria.
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
 
         </tbody>
-      </table>
-    </div>
+    </table>
 
-    {# ── Footer: count + pagination ── #}
-    <div class="doc-footer">
+    {# Footer and pagination #}
+<div class="doc-footer">
 
-      <small class="doc-footer__count">
+    <small class="doc-footer__count">
         {% if products.paginator.count %}
-          Showing {{ products.start_index }}–{{ products.end_index }}
-          of {{ products.paginator.count }}
-          product{{ products.paginator.count|pluralize }}
+            Showing {{ products.start_index }}–{{ products.end_index }}
+            of {{ products.paginator.count }}
+            product{{ products.paginator.count|pluralize }}
         {% else %}
-          0 products
+            0 products
         {% endif %}
-      </small>
+    </small>
 
-      {% if products.paginator.num_pages > 1 %}
-      <div class="doc-pager">
+    {% if products.paginator.num_pages > 1 %}
 
-        {# First and previous #}
-        {% if products.has_previous %}
+        <div class="doc-pager">
 
-          <a class="doc-pager__btn doc-pager__btn--arrow"
-             hx-get="?{% replace_query page=1 %}"
-             hx-target="#inventory-display"
-             hx-swap="innerHTML"
-             hx-push-url="true">
-            <i class="bi bi-chevron-double-left"></i>
-          </a>
+            {# First and Previous #}
+            {% if products.has_previous %}
 
-          <a class="doc-pager__btn doc-pager__btn--arrow"
-             hx-get="?{% replace_query page=products.previous_page_number %}"
-             hx-target="#inventory-display"
-             hx-swap="innerHTML"
-             hx-push-url="true">
-            <i class="bi bi-chevron-left"></i>
-          </a>
+                <a class="doc-pager__btn doc-pager__btn--arrow"
+                   hx-get="?{% replace_query page=1 source='search' %}"
+                   hx-target="#list-display"
+                   hx-swap="outerHTML"
+                   hx-push-url="true">
+                    <i class="bi bi-chevron-double-left"></i>
+                </a>
 
-        {% else %}
+                <a class="doc-pager__btn doc-pager__btn--arrow"
+                   hx-get="?{% replace_query page=products.previous_page_number source='search' %}"
+                   hx-target="#list-display"
+                   hx-swap="outerHTML"
+                   hx-push-url="true">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
 
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
-            <i class="bi bi-chevron-double-left"></i>
-          </span>
+            {% else %}
 
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
-            <i class="bi bi-chevron-left"></i>
-          </span>
+                <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+                    <i class="bi bi-chevron-double-left"></i>
+                </span>
 
-        {% endif %}
+                <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+                    <i class="bi bi-chevron-left"></i>
+                </span>
 
-        {# Page numbers #}
-        {% for num in products.paginator.page_range %}
+            {% endif %}
 
-          {% if products.number == num %}
+            {# Page numbers #}
+            {% for num in products.paginator.page_range %}
 
-            <span class="doc-pager__btn is-active">
-              {{ num }}
-            </span>
+                {% if products.number == num %}
 
-          {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
+                    <span class="doc-pager__btn is-active">
+                        {{ num }}
+                    </span>
 
-            <a class="doc-pager__btn"
-               hx-get="?{% replace_query page=num %}"
-               hx-target="#inventory-display"
-               hx-swap="innerHTML"
-               hx-push-url="true">
-              {{ num }}
-            </a>
+                {% elif num > products.number|add:'-3' and num < products.number|add:'3' %}
 
-          {% endif %}
+                    <a class="doc-pager__btn"
+                       hx-get="?{% replace_query page=num source='search' %}"
+                       hx-target="#list-display"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        {{ num }}
+                    </a>
 
-        {% endfor %}
+                {% endif %}
 
-        {# Next and last #}
-        {% if products.has_next %}
+            {% endfor %}
 
-          <a class="doc-pager__btn doc-pager__btn--arrow"
-             hx-get="?{% replace_query page=products.next_page_number %}"
-             hx-target="#inventory-display"
-             hx-swap="innerHTML"
-             hx-push-url="true">
-            <i class="bi bi-chevron-right"></i>
-          </a>
+            {# Next and Last #}
+            {% if products.has_next %}
 
-          <a class="doc-pager__btn doc-pager__btn--arrow"
-             hx-get="?{% replace_query page=products.paginator.num_pages %}"
-             hx-target="#inventory-display"
-             hx-swap="innerHTML"
-             hx-push-url="true">
-            <i class="bi bi-chevron-double-right"></i>
-          </a>
+                <a class="doc-pager__btn doc-pager__btn--arrow"
+                   hx-get="?{% replace_query page=products.next_page_number source='search' %}"
+                   hx-target="#list-display"
+                   hx-swap="outerHTML"
+                   hx-push-url="true">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
 
-        {% else %}
+                <a class="doc-pager__btn doc-pager__btn--arrow"
+                   hx-get="?{% replace_query page=products.paginator.num_pages source='search' %}"
+                   hx-target="#list-display"
+                   hx-swap="outerHTML"
+                   hx-push-url="true">
+                    <i class="bi bi-chevron-double-right"></i>
+                </a>
 
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
-            <i class="bi bi-chevron-right"></i>
-          </span>
+            {% else %}
 
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
-            <i class="bi bi-chevron-double-right"></i>
-          </span>
+                <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+                    <i class="bi bi-chevron-right"></i>
+                </span>
 
-        {% endif %}
+                <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+                    <i class="bi bi-chevron-double-right"></i>
+                </span>
 
-      </div>
-      {% endif %}
+            {% endif %}
 
-    </div>
+        </div>
 
-  </div>
+    {% endif %}
+
 </div>
-
-
-{% load export_tags %}{% export_modal "products" %}
+</div>

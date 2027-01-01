@@ -1,388 +1,322 @@
 {% load humanize %}
 {% load querystring %}
 
-<div class="main-wrapper">
+<div class="doc-scroll" id="list-display">
 
-  <div class="doc-card">
-
-    {# ── Header: title + search · filter · New ── #}
-    <form data-toolbar id="purchase-filters" class="doc-form"
-          hx-get="{% url 'purchases:purchases_list' %}"
-          hx-trigger="input changed delay:500ms from:.toolbar-search,
-                      change from:.toolbar-select,
-                      filters:changed, change from:.date-select-input"
-          hx-target="#purchases-display"
-          hx-replace-url="true">
-
-      <div class="doc-toolbar">
-
-        <h5 class="doc-toolbar__title">
-          Purchases
-          <span class="badge badge--count">
-            {{ purchases.paginator.count }}
-          </span>
-        </h5>
-
-        <div class="doc-toolbar__actions">
-
-            <span class="doc-toolbar__sep"></span>
-
-
-          {# Search #}
-          <div class="doc-search">
-            <i class="bi bi-search doc-search__icon"></i>
-
-            <input type="text"
-                   class="doc-search__input toolbar-search"
-                   name="search_purchase"
-                   placeholder="Search purchases…"
-                   value="{{ request.GET.search_purchase }}"
-                   autocomplete="off">
-
-            <button type="button"
-                    class="toolbar-search-clear"
-                    aria-label="Clear search">
-              <i class="ti ti-x"></i>
-            </button>
-          </div>
-
-          {# Filters #}
-          <details class="doc-filter">
-
-            <summary class="doc-filter__btn"
-                     aria-label="Filters"
-                     title="Filters">
-              <i class="bi bi-funnel"></i>
-              <span class="doc-filter__count" hidden></span>
-            </summary>
-
-            <div class="doc-filter__panel">
-
-              <div class="doc-filter__head">Filters</div>
-
-              <div class="doc-filter__body">
-
-                {# Date filter #}
-                <div class="doc-filter__group">
-                  <span class="doc-filter__label">Date</span>
-                  {% include "core/date_filters.html" %}
-                </div>
-
-                {# Status filter #}
-                <div class="doc-filter__group">
-
-                  <label class="doc-filter__label"
-                         for="f-purchase-status">
-                    Status
-                  </label>
-
-                  <select id="f-purchase-status"
-                          name="purchase_status"
-                          class="toolbar-select">
-
-                    <option value="">All purchases</option>
-
-                    <option value="DRAFT"
-                      {% if request.GET.purchase_status == "DRAFT" %}selected{% endif %}>
-                      Draft
-                    </option>
-
-                    <option value="CONFIRMED"
-                      {% if request.GET.purchase_status == "CONFIRMED" %}selected{% endif %}>
-                      Confirmed
-                    </option>
-
-                    <option value="PARTIALLY_RECEIVED"
-                      {% if request.GET.purchase_status == "PARTIALLY_RECEIVED" %}selected{% endif %}>
-                      Partially Received
-                    </option>
-
-                    <option value="RECEIVED"
-                      {% if request.GET.purchase_status == "RECEIVED" %}selected{% endif %}>
-                      Received
-                    </option>
-
-                    <option value="CANCELLED"
-                      {% if request.GET.purchase_status == "CANCELLED" %}selected{% endif %}>
-                      Cancelled
-                    </option>
-
-                  </select>
-
-                </div>
-
-              </div>
-
-              <div class="doc-filter__foot">
-                <button type="button" class="doc-filter__reset toolbar-clear-btn">
-                  <i class="ti ti-x"></i> Clear filters
-                </button>
-              </div>
-
-
-            </div>
-          </details>
-
-          {# New Purchase #}
-          <button type="button"
-                  class="btn btn-primary btn-sm"
-                  hx-get="{% url 'purchases:purchase_create_or_detail' %}"
-                  hx-target="#purchases-display"
-                  hx-push-url="true">
-
-            <i class="bi bi-plus-lg"></i> New
-
-          </button>
-
-        </div>
-      </div>
-
-    </form>
-
-
-    {# ── Table ── #}
-    <div class="doc-scroll">
-
-      <table class="doc-table">
+    <table class="doc-table">
 
         <thead>
-          <tr>
-            <th><i class="bi bi-hash"></i> Reference</th>
-            <th><i class="bi bi-truck"></i> Supplier</th>
-            <th><i class="bi bi-calendar3"></i> Order Date</th>
-            <th><i class="bi bi-calendar-check"></i> Expected Date</th>
-            <th class="col-right">
-              <i class="bi bi-cash-stack"></i> Amount
-            </th>
-            <th class="col-center">
-              <i class="bi bi-circle-half"></i> Status
-            </th>
-            <th class="col-center"><i class="bi bi-truck"></i> Receipt Status </th>
+            <tr>
+                <th>
+                    <i class="bi bi-hash"></i> Reference
+                </th>
 
-          </tr>
+                <th>
+                    <i class="bi bi-truck"></i> Supplier
+                </th>
+
+                <th>
+                    <i class="bi bi-calendar3"></i> Order Date
+                </th>
+
+                <th>
+                    <i class="bi bi-calendar-check"></i> Expected Date
+                </th>
+
+                <th class="col-right">
+                    <i class="bi bi-cash-stack"></i> Amount
+                </th>
+
+                <th class="col-center">
+                    <i class="bi bi-circle-half"></i> Status
+                </th>
+
+                <th class="col-center">
+                    <i class="bi bi-truck"></i> Receipt Status
+                </th>
+            </tr>
         </thead>
 
         <tbody>
 
-          {% for purchase in purchases %}
+            {% for purchase in purchases %}
 
-          <tr hx-get="{% url 'purchases:purchase_create_or_detail' purchase.id %}"
-              hx-target="#purchases-display"
-              hx-push-url="true">
+                <tr hx-get="{% url 'purchases:purchase_create_or_detail' purchase.id %}"
+                    hx-target="#purchases-display"
+                    hx-push-url="true">
 
-            {# Reference #}
-            <td class="td-mono">
-              {{ purchase.reference }}
-            </td>
+                    {# Reference #}
+                    <td class="td-mono">
+                        {{ purchase.reference }}
+                    </td>
 
-            {# Supplier #}
-            <td class="td-primary">
-              <span class="td-person">
+                    {# Supplier #}
+                    <td class="td-primary">
 
-                <span class="doc-avatar">
-                  {{ purchase.partner.name|default:purchase.partner|slice:":1"|upper }}
-                </span>
+                        {% if purchase.partner %}
 
-                {{ purchase.partner }}
+                            <span class="td-person">
 
-              </span>
-            </td>
+                                <span class="doc-avatar">
+                                    {{ purchase.partner.name|default:purchase.partner|slice:":1"|upper }}
+                                </span>
 
-            {# Order date #}
-            <td>
-              {{ purchase.issue_date|date:'M d, Y ' }}
-            </td>
+                                {{ purchase.partner }}
 
-            {# Expected date #}
-            <td>
-              {{ purchase.expected_date|date:'M d, Y'|default:"—" }}
-            </td>
+                            </span>
 
-            {# Amount #}
-            <td class="col-right">
-              <span class="td-amount">
-                {{ purchase.currency.symbol }}
-                {{ purchase.total_amount|floatformat:2|intcomma }}
-              </span>
-            </td>
+                        {% else %}
 
-            {# Status #}
-            <td class="col-center">
-        {% if purchase.status == "DRAFT" %}
-          <span class="badge badge--draft"><i class="bi bi-pencil-square"></i> RFQ</span>
-        {% elif purchase.status == "TO_APPROVE" %}
-          <span class="badge badge--completed"><i class="bi bi-x-check-fill"></i> To approve</span>
-        {% elif purchase.status == "CANCELLED" %}
-          <span class="badge badge--cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
-        {% elif purchase.status == "PURCHASE" %}
-          <span class="badge badge--partial"><i class="bi bi-circle-half"></i> Purchase</span>
-        {% else %}
-          <span class="badge">{{ purchase.status }}</span>
-        {% endif %}
-        </td>
+                            <span class="td-dash">—</span>
 
-        <td class="col-center">
-                {% if purchase.shipment_status == "NOT_RECEIVED" %}
-          <span class="badge badge--pending"><i class="bi bi-clock"></i> Not Received</span>
-        {% elif purchase.shipment_status == "PARTIALLY_RECEIVED" %}
-          <span class="badge badge--posted"><i class="bi bi-hourglass-split"></i> Partially Received</span>
-        {% elif purchase.shipment_status == "RECEIVED" %}
-          <span class="badge badge--completed"><i class="bi bi-check-circle-fill"></i> Received</span>
-        {% elif purchase.shipment_status == "CANCELLED" %}
-          <span class="badge badge--cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
-        {% else %}
-          <span class="badge">{{purchase.shipment_status}}</span>
-        {% endif %}
-        </td>
+                        {% endif %}
 
-          </tr>
+                    </td>
 
-          {% empty %}
+                    {# Order Date #}
+                    <td>
+                        {{ purchase.issue_date|date:"M d, Y" }}
+                    </td>
 
-          <tr>
-            <td colspan="6" class="doc-table__empty">
+                    {# Expected Date #}
+                    <td>
+                        {{ purchase.expected_date|date:"M d, Y"|default:"—" }}
+                    </td>
 
-              <div class="doc-table__empty-icon">
-                <i class="bi bi-cart3"></i>
-              </div>
+                    {# Amount #}
+                    <td class="col-right">
+                        <span class="td-amount">
+                            {{ purchase.currency.symbol }}
+                            {{ purchase.total_amount|floatformat:2|intcomma }}
+                        </span>
+                    </td>
 
-              <div class="doc-table__empty-title">
-                No purchases found
-              </div>
+                    {# Purchase Status #}
+                    <td class="col-center">
 
-              <div class="doc-table__empty-desc">
-                There are no records matching your current filter criteria.
-              </div>
+                        {% if purchase.status == "DRAFT" %}
 
-            </td>
-          </tr>
+                            <span class="badge badge--draft">
+                                <i class="bi bi-pencil-square"></i>
+                                RFQ
+                            </span>
 
-          {% endfor %}
+                        {% elif purchase.status == "TO_APPROVE" %}
+
+                            <span class="badge badge--completed">
+                                <i class="bi bi-check-circle"></i>
+                                To approve
+                            </span>
+
+                        {% elif purchase.status == "CANCELLED" %}
+
+                            <span class="badge badge--cancelled">
+                                <i class="bi bi-x-circle-fill"></i>
+                                Cancelled
+                            </span>
+
+                        {% elif purchase.status == "PURCHASE" %}
+
+                            <span class="badge badge--partial">
+                                <i class="bi bi-circle-half"></i>
+                                Purchase
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge">
+                                {{ purchase.status }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    {# Receipt Status #}
+                    <td class="col-center">
+
+                        {% if purchase.shipment_status == "NOT_RECEIVED" %}
+
+                            <span class="badge badge--pending">
+                                <i class="bi bi-clock"></i>
+                                Not Received
+                            </span>
+
+                        {% elif purchase.shipment_status == "PARTIALLY_RECEIVED" %}
+
+                            <span class="badge badge--posted">
+                                <i class="bi bi-hourglass-split"></i>
+                                Partially Received
+                            </span>
+
+                        {% elif purchase.shipment_status == "RECEIVED" %}
+
+                            <span class="badge badge--completed">
+                                <i class="bi bi-check-circle-fill"></i>
+                                Received
+                            </span>
+
+                        {% elif purchase.shipment_status == "CANCELLED" %}
+
+                            <span class="badge badge--cancelled">
+                                <i class="bi bi-x-circle-fill"></i>
+                                Cancelled
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge">
+                                {{ purchase.shipment_status }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+                    <td colspan="7" class="doc-table__empty">
+
+                        <div class="doc-table__empty-icon">
+                            <i class="bi bi-cart3"></i>
+                        </div>
+
+                        <div class="doc-table__empty-title">
+                            No purchases found
+                        </div>
+
+                        <div class="doc-table__empty-desc">
+                            There are no records matching your current filter criteria.
+                        </div>
+
+                    </td>
+                </tr>
+
+            {% endfor %}
 
         </tbody>
 
-      </table>
+    </table>
 
-    </div>
-
-
-    {# ── Footer: count + pagination ── #}
+    {# Footer and pagination #}
     <div class="doc-footer">
 
-      <small class="doc-footer__count">
+        <small class="doc-footer__count">
 
-        {% if purchases.paginator.count %}
+            {% if purchases.paginator.count %}
 
-          Showing {{ purchases.start_index }}–{{ purchases.end_index }}
-          of {{ purchases.paginator.count }}
-          purchase{{ purchases.paginator.count|pluralize }}
+                Showing {{ purchases.start_index }}–{{ purchases.end_index }}
+                of {{ purchases.paginator.count }}
+                purchase{{ purchases.paginator.count|pluralize }}
 
-        {% else %}
+            {% else %}
 
-          0 purchases
+                0 purchases
+
+            {% endif %}
+
+        </small>
+
+        {% if purchases.paginator.num_pages > 1 %}
+
+            <div class="doc-pager">
+
+                {# First and Previous #}
+                {% if purchases.has_previous %}
+
+                    <a class="doc-pager__btn doc-pager__btn--arrow"
+                       hx-get="?{% replace_query page=1 source='search' %}"
+                       hx-target="#list-display"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        <i class="bi bi-chevron-double-left"></i>
+                    </a>
+
+                    <a class="doc-pager__btn doc-pager__btn--arrow"
+                       hx-get="?{% replace_query page=purchases.previous_page_number source='search' %}"
+                       hx-target="#list-display"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+
+                {% else %}
+
+                    <span class="doc-pager__btn doc-pager__btn--arrow"
+                          aria-disabled="true">
+                        <i class="bi bi-chevron-double-left"></i>
+                    </span>
+
+                    <span class="doc-pager__btn doc-pager__btn--arrow"
+                          aria-disabled="true">
+                        <i class="bi bi-chevron-left"></i>
+                    </span>
+
+                {% endif %}
+
+                {# Page numbers #}
+                {% for num in purchases.paginator.page_range %}
+
+                    {% if purchases.number == num %}
+
+                        <span class="doc-pager__btn is-active">
+                            {{ num }}
+                        </span>
+
+                    {% elif num > purchases.number|add:'-3' and num < purchases.number|add:'3' %}
+
+                        <a class="doc-pager__btn"
+                           hx-get="?{% replace_query page=num source='search' %}"
+                           hx-target="#list-display"
+                           hx-swap="outerHTML"
+                           hx-push-url="true">
+                            {{ num }}
+                        </a>
+
+                    {% endif %}
+
+                {% endfor %}
+
+                {# Next and Last #}
+                {% if purchases.has_next %}
+
+                    <a class="doc-pager__btn doc-pager__btn--arrow"
+                       hx-get="?{% replace_query page=purchases.next_page_number source='search' %}"
+                       hx-target="#list-display"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+
+                    <a class="doc-pager__btn doc-pager__btn--arrow"
+                       hx-get="?{% replace_query page=purchases.paginator.num_pages source='search' %}"
+                       hx-target="#list-display"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        <i class="bi bi-chevron-double-right"></i>
+                    </a>
+
+                {% else %}
+
+                    <span class="doc-pager__btn doc-pager__btn--arrow"
+                          aria-disabled="true">
+                        <i class="bi bi-chevron-right"></i>
+                    </span>
+
+                    <span class="doc-pager__btn doc-pager__btn--arrow"
+                          aria-disabled="true">
+                        <i class="bi bi-chevron-double-right"></i>
+                    </span>
+
+                {% endif %}
+
+            </div>
 
         {% endif %}
-
-      </small>
-
-
-      {% if purchases.paginator.num_pages > 1 %}
-
-      <div class="doc-pager">
-
-        {# First + Previous #}
-        {% if purchases.has_previous %}
-
-          <a class="doc-pager__btn doc-pager__btn--arrow"
-             hx-get="?{% replace_query page=1 %}"
-             hx-target="#purchases-display"
-             hx-swap="innerHTML"
-             hx-push-url="true">
-            <i class="bi bi-chevron-double-left"></i>
-          </a>
-
-          <a class="doc-pager__btn doc-pager__btn--arrow"
-             hx-get="?{% replace_query page=purchases.previous_page_number %}"
-             hx-target="#purchases-display"
-             hx-swap="innerHTML"
-             hx-push-url="true">
-            <i class="bi bi-chevron-left"></i>
-          </a>
-
-        {% else %}
-
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
-            <i class="bi bi-chevron-double-left"></i>
-          </span>
-
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
-            <i class="bi bi-chevron-left"></i>
-          </span>
-
-        {% endif %}
-
-
-        {# Page numbers #}
-        {% for num in purchases.paginator.page_range %}
-
-          {% if purchases.number == num %}
-
-            <span class="doc-pager__btn is-active">
-              {{ num }}
-            </span>
-
-          {% elif num > purchases.number|add:'-3' and num < purchases.number|add:'3' %}
-
-            <a class="doc-pager__btn"
-               hx-get="?{% replace_query page=num %}"
-               hx-target="#purchases-display"
-               hx-swap="innerHTML"
-               hx-push-url="true">
-              {{ num }}
-            </a>
-
-          {% endif %}
-
-        {% endfor %}
-
-
-        {# Next + Last #}
-        {% if purchases.has_next %}
-
-          <a class="doc-pager__btn doc-pager__btn--arrow"
-             hx-get="?{% replace_query page=purchases.next_page_number %}"
-             hx-target="#purchases-display"
-             hx-swap="innerHTML"
-             hx-push-url="true">
-            <i class="bi bi-chevron-right"></i>
-          </a>
-
-          <a class="doc-pager__btn doc-pager__btn--arrow"
-             hx-get="?{% replace_query page=purchases.paginator.num_pages %}"
-             hx-target="#purchases-display"
-             hx-swap="innerHTML"
-             hx-push-url="true">
-            <i class="bi bi-chevron-double-right"></i>
-          </a>
-
-        {% else %}
-
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
-            <i class="bi bi-chevron-right"></i>
-          </span>
-
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
-            <i class="bi bi-chevron-double-right"></i>
-          </span>
-
-        {% endif %}
-
-      </div>
-
-      {% endif %}
 
     </div>
-
-  </div>
 
 </div>

@@ -1,20 +1,14 @@
-
 from decimal import Decimal
 
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-from django.db.models import (
-    Q,
-    Sum,
-    DecimalField,
-    Value,
-)
+from django.db.models import Q, Sum, DecimalField, Value
 from django.db.models.functions import Coalesce
 from django.shortcuts import render
-from django.urls.base import reverse
+from django.urls import reverse
 from django.views.decorators.http import require_GET
 
-from data_exchange.resources.inventory.product import ProductResource
+from core.utils.template_resolver import resolve_template
 from inventory.models import Product, ProductsCategory
 from inventory.utils.permissions import (
     require_inventory_permission,
@@ -25,42 +19,27 @@ from inventory.utils.permissions import (
 @login_required
 @require_GET
 def stock_view(request):
-    require_inventory_permission(
-        request,
-        "inventory.view_product",
-    )
-
-    require_inventory_permission(
-        request,
-        "inventory.view_productscategory",
-    )
+    require_inventory_permission(request, "inventory.view_product")
+    require_inventory_permission(request, "inventory.view_productscategory")
 
     company = request.company
 
-    # ---------------------------------------------------------
-    # PRODUCTS
-    # ---------------------------------------------------------
+    # Products
     products = (
         Product.objects
         .filter(company=company)
         .order_by("-name")
     )
 
-    # ---------------------------------------------------------
-    # CATEGORY CHOICES
-    # ---------------------------------------------------------
+    # Category choices
     category_choices = (
         ProductsCategory.objects
         .filter(company=company)
         .order_by("name")
     )
 
-    # ---------------------------------------------------------
-    # PRODUCT SEARCH
-    # ---------------------------------------------------------
-    search_product = (
-        request.GET.get("product_search") or ""
-    ).strip()
+    # Search
+    search_product = (request.GET.get("product_search") or "").strip()
 
     if search_product:
         products = products.filter(
@@ -68,12 +47,8 @@ def stock_view(request):
             | Q(sku__icontains=search_product)
         )
 
-    # ---------------------------------------------------------
-    # CATEGORY FILTER
-    # ---------------------------------------------------------
-    product_category = (
-        request.GET.get("product_category") or ""
-    ).strip()
+    # Category
+    product_category = (request.GET.get("product_category") or "").strip()
 
     if product_category:
         products = products.filter(
@@ -81,9 +56,7 @@ def stock_view(request):
             category__name__icontains=product_category,
         )
 
-    # ---------------------------------------------------------
-    # COMPUTED STOCK
-    # ---------------------------------------------------------
+    # Stock annotation
     stock_decimal_field = DecimalField(
         max_digits=24,
         decimal_places=6,
@@ -107,59 +80,39 @@ def stock_view(request):
         )
     )
 
-    # ---------------------------------------------------------
-    # STOCK STATUS FILTER
-    # ---------------------------------------------------------
-    stock_status = request.GET.get("stock_status")
+    # Stock status
+    stock_status = request.GET.get("stock_status") or ""
 
     if stock_status == "out":
-        products = products.filter(
-            computed_stock__lte=0,
-        )
+        products = products.filter(computed_stock__lte=0)
 
     elif stock_status == "ok":
-        products = products.filter(
-            computed_stock__gte=50,
-        )
+        products = products.filter(computed_stock__gt=50)
 
     elif stock_status == "low":
         products = products.filter(
-            computed_stock__lte=50,
             computed_stock__gt=0,
+            computed_stock__lte=50,
         )
 
-    # ---------------------------------------------------------
-    # PAGINATION
-    # ---------------------------------------------------------
+    # Pagination
     paginator = Paginator(products, 10)
+    page_obj = paginator.get_page(request.GET.get("page"))
 
-    page_obj = paginator.get_page(
-        request.GET.get("page")
-    )
-
-    # ---------------------------------------------------------
-    # CONTEXT
-    # ---------------------------------------------------------
     context = {
         "products": page_obj,
         "category_choices": category_choices,
         "permissions": _inventory_permissions(request),
         "delete_url": reverse("inventory:delete_product"),
-
     }
 
-    # ---------------------------------------------------------
-    # RESPONSE
-    # ---------------------------------------------------------
-    if request.headers.get("HX-Request"):
-        return render(
-            request,
-            "inventory/stock/partials/stock_view_partial.html",
-            context,
-        )
-
-    return render(
+    # HTMX only refreshes the table and pagination.
+    template = resolve_template(
         request,
-        "inventory/stock/stock_view.html",
-        context,
+        search_template="inventory/stock/partials/product_table.html",
+        partial_template="inventory/stock/partials/stock_view_partial.html",
+        main_template="inventory/stock/stock_view.html",
     )
+
+    return render(request, template, context)
+

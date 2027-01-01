@@ -1,483 +1,144 @@
-{% load humanize l10n %}
-{% load querystring %}
+{% load static %}
 
 <div class="main-wrapper">
 
-  <div class="doc-card">
+    <div class="doc-card">
 
-    {# ── Header: title + search · filters · actions ── #}
-    <form data-toolbar
-          id="physical-inventory-filters"
-          class="doc-form"
-          hx-get="{% url 'inventory:physical_inventory' %}"
-          hx-trigger="input changed delay:500ms from:.toolbar-search,
-                      change from:.toolbar-select,
-                      filters:changed"
-          hx-target="#inventory-display"
-          hx-replace-url="true">
+        {# Header: title + search + filters + actions #}
+        <form data-toolbar
+              id="physical-inventory-filters"
+              class="doc-form"
+              hx-get="{% url 'inventory:physical_inventory' %}"
+              hx-trigger="input changed delay:500ms from:.toolbar-search,
+                          change from:.toolbar-select,
+                          filters:changed"
+              hx-target="#quants-table"
+              hx-swap="outerHTML"
+              hx-replace-url="true">
 
-      <div class="doc-toolbar">
+            <input type="hidden" name="source" value="search">
 
-        <h5 class="doc-toolbar__title">
-          Physical Inventory
-        </h5>
+            <div class="doc-toolbar">
 
-           {% if product %}
-                {% include "core/bread_crumbs.html" %}
-          {% endif %}
+                <h5 class="doc-toolbar__title">
+                    Physical Inventory
+                </h5>
 
+                {% if product %}
+                    {% include "core/bread_crumbs.html" %}
+                {% endif %}
 
+                <div class="doc-toolbar__actions">
 
-        <div class="doc-toolbar__actions">
+                    {# Relocate #}
+                    <button type="button"
+                            class="btn btn-secondary btn-sm"
+                            data-bs-toggle="modal"
+                            data-bs-target="#RelocateModal">
+                        <i class="bi bi-arrows-move me-1"></i>
+                        Relocate
+                    </button>
 
-             {# Relocate #}
-          <button type="button"
-                  class="btn btn-secondary btn-sm"
-                  data-bs-toggle="modal"
-                  data-bs-target="#RelocateModal">
+                    <span class="doc-toolbar__sep"></span>
 
-            <i class="bi bi-arrows-move me-1"></i>
-            Relocate
-          </button>
+                    {# Search #}
+                    <div class="doc-search">
 
+                        <i class="bi bi-search doc-search__icon"></i>
 
-            <span class="doc-toolbar__sep"></span>
+                        <input type="text"
+                               class="doc-search__input toolbar-search"
+                               name="search"
+                               placeholder="Search products, codes, lots…"
+                               value="{{ search_query|default:'' }}"
+                               autocomplete="off">
 
+                        <button type="button"
+                                class="toolbar-search-clear"
+                                aria-label="Clear search">
+                            <i class="ti ti-x"></i>
+                        </button>
 
-          {# Search #}
-          <div class="doc-search">
+                    </div>
 
-            <i class="bi bi-search doc-search__icon"></i>
+                    {# Filters #}
+                    <details class="doc-filter">
 
-            <input type="text"
-                   class="doc-search__input toolbar-search"
-                   name="search"
-                   placeholder="Search products, codes, lots…"
-                   value="{{ search_query|default:'' }}"
-                   autocomplete="off">
+                        <summary class="doc-filter__btn"
+                                 aria-label="Filters"
+                                 title="Filters">
 
-            <button type="button"
-                    class="toolbar-search-clear"
-                    aria-label="Clear search">
-              <i class="ti ti-x"></i>
-            </button>
+                            <i class="bi bi-funnel"></i>
+                            <span class="doc-filter__count" hidden></span>
 
-          </div>
+                        </summary>
 
+                        <div class="doc-filter__panel">
 
-          {# Filters #}
-          <details class="doc-filter">
+                            <div class="doc-filter__head">
+                                Filters
+                            </div>
 
-            <summary class="doc-filter__btn"
-                     aria-label="Filters"
-                     title="Filters">
+                            <div class="doc-filter__body">
 
-              <i class="bi bi-funnel"></i>
-              <span class="doc-filter__count" hidden></span>
+                                <div class="doc-filter__group">
 
-            </summary>
+                                    <label class="doc-filter__label"
+                                           for="f-inventory-location">
+                                        Location
+                                    </label>
 
-            <div class="doc-filter__panel">
+                                    <select id="f-inventory-location"
+                                            name="location_id"
+                                            class="toolbar-select">
 
-              <div class="doc-filter__head">
-                Filters
-              </div>
+                                        <option value="">
+                                            All Internal Locations
+                                        </option>
 
-              <div class="doc-filter__body">
+                                        {% for loc in locations %}
 
-                {# Location #}
-                <div class="doc-filter__group">
+                                            <option value="{{ loc.id }}"
+                                                {% if selected_location|add:0 == loc.id %}selected{% endif %}>
+                                                {{ loc.complete_name }}
+                                            </option>
 
-                  <label class="doc-filter__label"
-                         for="f-inventory-location">
-                    Location
-                  </label>
+                                        {% endfor %}
 
-                  <select id="f-inventory-location"
-                          name="location_id"
-                          class="toolbar-select">
+                                    </select>
 
-                    <option value="">
-                      All Internal Locations
-                    </option>
+                                </div>
 
-                    {% for loc in locations %}
+                            </div>
 
-                      <option value="{{ loc.id }}"
-                        {% if selected_location|add:0 == loc.id %}selected{% endif %}>
-                        {{ loc.complete_name }}
-                      </option>
+                            <div class="doc-filter__foot">
 
-                    {% endfor %}
+                                <button type="button"
+                                        class="doc-filter__reset toolbar-clear-btn">
+                                    <i class="ti ti-x"></i>
+                                    Clear filters
+                                </button>
 
-                  </select>
+                            </div>
+
+                        </div>
+
+                    </details>
 
                 </div>
-
-              </div>
-
-               <div class="doc-filter__foot">
-                <button type="button" class="doc-filter__reset toolbar-clear-btn">
-                  <i class="ti ti-x"></i> Clear filters
-                </button>
-              </div>
 
             </div>
 
-          </details>
+        </form>
 
-
-
-
+        {# Table-only container #}
+        <div id="quants-table">
+            {% include 'inventory/physical_inventory/partials/physical_inventory_table.html' %}
         </div>
-
-      </div>
-
-    </form>
-
-
-    {# ── Physical Inventory Table ── #}
-    <form id="physical-inventory-form">
-
-      {% csrf_token %}
-
-      <div class="doc-scroll">
-
-        <table class="doc-table" data-checkbox-table>
-
-          <thead>
-
-            <tr>
-
-              <th class="col-center" style="width:42px">
-                <input type="checkbox" data-select-all>
-              </th>
-
-              <th>
-                <i class="bi bi-box-seam"></i> Product
-              </th>
-
-              <th>
-                <i class="bi bi-geo-alt"></i> Location
-              </th>
-
-              <th class="col-center">
-                UoM
-              </th>
-
-              <th>
-                Lot / Serial
-              </th>
-
-              <th class="col-right">
-                On Hand
-              </th>
-
-              <th class="col-right">
-                Counted Quantity
-              </th>
-
-              <th class="col-right">
-                Difference
-              </th>
-
-              <th class="col-center">
-                Actions
-              </th>
-
-            </tr>
-
-          </thead>
-
-
-          <tbody>
-
-            {% for quant in quants %}
-
-            <tr id="quant-row-{{ quant.id }}">
-
-              {# Selection #}
-              <td class="col-center">
-
-                <input type="checkbox"
-                       name="quant_ids"
-                       value="{{ quant.id }}"
-                       data-select-row
-                       data-row-id="{{ quant.id }}">
-
-              </td>
-
-
-              {# Product #}
-              <td class="td-primary">
-
-                <div>{{ quant.product.name }}</div>
-
-                {% if quant.product.sku %}
-                  <small class="text-muted">
-                    [{{ quant.product.sku }}]
-                  </small>
-                {% endif %}
-
-              </td>
-
-
-              {# Location #}
-              <td>
-
-                <span>
-                  <i class="bi bi-geo-alt me-1"></i>
-                  {{ quant.location.complete_name }}
-                </span>
-
-              </td>
-
-
-              {# UoM #}
-              <td class="col-center">
-
-                <span class="badge badge--draft">
-                  {{ quant.product.uom.name|default:"Pcs" }}
-                </span>
-
-              </td>
-
-
-              {# Lot / Serial #}
-              <td>
-
-                {% if quant.lot %}
-
-                  <span class="td-mono">
-                    {{ quant.lot.name }}
-                  </span>
-
-                {% else %}
-
-                  <span class="td-dash">—</span>
-
-                {% endif %}
-
-              </td>
-
-
-              {# On Hand #}
-              <td class="col-right">
-
-                <span class="td-amount"
-                      id="on-hand-{{ quant.id }}">
-                  {{ quant.quantity|floatformat:2|intcomma }}
-                </span>
-
-              </td>
-
-
-              {# Counted Quantity #}
-              <td class="col-right">
-
-                <input type="number"
-                       step="any"
-                       min="0"
-                       name="counted_quantity"
-                       id="counted-{{ quant.id }}"
-                       class="form-control form-control-sm text-end fw-bold"
-                       value=""
-                       data-on-hand="{{ quant.quantity|unlocalize }}">
-
-                <input type="hidden"
-                       name="expected_quantity"
-                       value="{{ quant.quantity|unlocalize }}">
-
-              </td>
-
-
-              {# Difference #}
-              <td class="col-right">
-
-                <span id="diff-{{ quant.id }}"
-                      class="td-amount text-muted">
-                  0.00
-                </span>
-
-              </td>
-
-
-              {# Apply Adjustment #}
-              <td class="col-center">
-
-                <button type="button"
-                        class="btn btn-secondary btn-sm js-loading-button"
-                        hx-post="{% url 'inventory:stock_adjustment' quant.id %}"
-                        hx-target="#inventory-display"
-                        hx-vals='js:{
-                          counted_quantity: document.getElementById("counted-{{ quant.id }}").value,
-                          expected_quantity: "{{ quant.quantity|unlocalize }}"
-                        }'>
-
-                  <i class="ti ti-check"></i>
-                  Apply
-
-                </button>
-
-              </td>
-
-            </tr>
-
-
-            {% empty %}
-
-            <tr>
-
-              <td colspan="9" class="doc-table__empty">
-
-                <div class="doc-table__empty-icon">
-                  <i class="bi bi-box-seam"></i>
-                </div>
-
-                <div class="doc-table__empty-title">
-                  No stock quants found
-                </div>
-
-                <div class="doc-table__empty-desc">
-                  There are no inventory items matching your selected location or search criteria.
-                </div>
-
-              </td>
-
-            </tr>
-
-            {% endfor %}
-
-          </tbody>
-
-        </table>
-
-      </div>
-
-    </form>
-
-
-    {# ── Footer: count + pagination ── #}
-    <div class="doc-footer">
-
-      <small class="doc-footer__count">
-
-        {% if quants.paginator.count %}
-
-          Showing {{ quants.start_index }}–{{ quants.end_index }}
-          of {{ quants.paginator.count }}
-          quant record{{ quants.paginator.count|pluralize }}
-
-        {% else %}
-
-          0 records
-
-        {% endif %}
-
-      </small>
-
-
-      {% if quants.paginator.num_pages > 1 %}
-
-      <div class="doc-pager">
-
-        {# First + Previous #}
-        {% if quants.has_previous %}
-
-          <a class="doc-pager__btn doc-pager__btn--arrow"
-             hx-get="?{% replace_query page=1 %}"
-             hx-target="#inventory-display"
-             hx-swap="innerHTML"
-             hx-push-url="true">
-            <i class="bi bi-chevron-double-left"></i>
-          </a>
-
-          <a class="doc-pager__btn doc-pager__btn--arrow"
-             hx-get="?{% replace_query page=quants.previous_page_number %}"
-             hx-target="#inventory-display"
-             hx-swap="innerHTML"
-             hx-push-url="true">
-            <i class="bi bi-chevron-left"></i>
-          </a>
-
-        {% else %}
-
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
-            <i class="bi bi-chevron-double-left"></i>
-          </span>
-
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
-            <i class="bi bi-chevron-left"></i>
-          </span>
-
-        {% endif %}
-
-
-        {# Page numbers #}
-        {% for num in quants.paginator.page_range %}
-
-          {% if quants.number == num %}
-
-            <span class="doc-pager__btn is-active">
-              {{ num }}
-            </span>
-
-          {% elif num > quants.number|add:'-3' and num < quants.number|add:'3' %}
-
-            <a class="doc-pager__btn"
-               hx-get="?{% replace_query page=num %}"
-               hx-target="#inventory-display"
-               hx-swap="innerHTML"
-               hx-push-url="true">
-              {{ num }}
-            </a>
-
-          {% endif %}
-
-        {% endfor %}
-
-
-        {# Next + Last #}
-        {% if quants.has_next %}
-
-          <a class="doc-pager__btn doc-pager__btn--arrow"
-             hx-get="?{% replace_query page=quants.next_page_number %}"
-             hx-target="#inventory-display"
-             hx-swap="innerHTML"
-             hx-push-url="true">
-            <i class="bi bi-chevron-right"></i>
-          </a>
-
-          <a class="doc-pager__btn doc-pager__btn--arrow"
-             hx-get="?{% replace_query page=quants.paginator.num_pages %}"
-             hx-target="#inventory-display"
-             hx-swap="innerHTML"
-             hx-push-url="true">
-            <i class="bi bi-chevron-double-right"></i>
-          </a>
-
-        {% else %}
-
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
-            <i class="bi bi-chevron-right"></i>
-          </span>
-
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
-            <i class="bi bi-chevron-double-right"></i>
-          </span>
-
-        {% endif %}
-
-      </div>
-
-      {% endif %}
 
     </div>
 
-  </div>
-
 </div>
 
-
-{# ── Relocation Modal ── #}
+{# Keep modal outside the table so table refreshes do not remove it #}
 {% include 'inventory/physical_inventory/partials/relocate_modal.html' %}

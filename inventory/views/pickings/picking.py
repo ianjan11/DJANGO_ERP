@@ -11,6 +11,7 @@ from django.urls import reverse, NoReverseMatch
 from django.utils import timezone
 
 from core.utils.company_roles import has_company_permission
+from core.utils.template_resolver import resolve_template
 
 from inventory.models import StockPicking, StockPickingType, StockLocation
 from inventory.utils.permissions import _inventory_permissions
@@ -257,19 +258,16 @@ def get_pickings(request, picking_type=None):
     # RESPONSE
     # --------------------------------------------------
 
-    if request.headers.get("HX-Request"):
-
-        return render(
-            request,
-            "inventory/pickings/partials/pickings_table.html",
-            context,
-        )
-
-    return render(
+    template = resolve_template(
         request,
-        "inventory/pickings/pickings.html",
-        context,
+        search_template="inventory/pickings/partials/pickings_table.html",
+        partial_template="inventory/pickings/partials/pickings_partial.html",
+        main_template= "inventory/pickings/pickings.html",
+
     )
+
+    return render(request, template, context)
+
 
 
 # ==========================================================
@@ -329,7 +327,12 @@ def _build_context(request, pickings, picking_type):
             "id",
             filter=Q(status=S.CANCELLED),
         ),
+
+        backorder_count=Count("backorders", distinct=True)
+
     )
+
+
 
     # --------------------------------------------------
     # PAGINATION

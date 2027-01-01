@@ -6,8 +6,29 @@
   <component name="ChangeListManager">
     <list default="true" id="45b7f3c0-8f21-4351-bbe9-0251d494e96a" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/importers/base.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_exchange/importers/base.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/data_exchange/resources/widgets/M2M_widget.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_exchange/resources/widgets/M2M_widget.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/static/js/general/clear_buton.js" beforeDir="false" afterPath="$PROJECT_DIR$/core/static/js/general/clear_buton.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/move_operations/move_operations.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/move_operations/move_operations.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/move_operations/partials/move_operations_partial.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/move_operations/partials/move_operations_partial.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/physical_inventory/partials/physical_inventory_partial.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/physical_inventory/partials/physical_inventory_partial.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/physical_inventory/physical_inventory.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/physical_inventory/physical_inventory.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/pickings/partials/pickings_table.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/pickings/partials/pickings_table.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/pickings/pickings.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/pickings/pickings.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/stock/partials/product_table.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/stock/partials/product_table.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/stock/partials/stock_move_history_partial.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/stock/partials/stock_move_history_partial.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/stock/partials/stock_view_partial.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/stock/partials/stock_view_partial.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/stock/stock_move_history.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/stock/stock_move_history.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/views/pickings/picking.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/views/pickings/picking.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/views/stock_moves/stock_move_operations.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/views/stock_moves/stock_move_operations.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/views/stock_package/physical_inventory.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/views/stock_package/physical_inventory.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/views/stock_package/stock.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/views/stock_package/stock.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/views/stock_package/stock_move_history.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/views/stock_package/stock_move_history.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/purchases/templates/purchases/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/templates/purchases/base.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/purchases/templates/purchases/partials/purchases_table.html" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/templates/purchases/partials/purchases_table.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/purchases/templates/purchases/purchases_list.html" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/templates/purchases/purchases_list.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/purchases/views/purchase.py" beforeDir="false" afterPath="$PROJECT_DIR$/purchases/views/purchase.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sales/templates/sales/orders_list.html" beforeDir="false" afterPath="$PROJECT_DIR$/sales/templates/sales/orders_list.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sales/templates/sales/partials/orders_table.html" beforeDir="false" afterPath="$PROJECT_DIR$/sales/templates/sales/partials/orders_table.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/sales/views/orders.py" beforeDir="false" afterPath="$PROJECT_DIR$/sales/views/orders.py" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -17,8 +38,8 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="HTML File" />
         <option value="Python Script" />
+        <option value="HTML File" />
       </list>
     </option>
   </component>
@@ -51,30 +72,30 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
-    &quot;Python.account.executor&quot;: &quot;Debug&quot;,
-    &quot;Python.admin.executor&quot;: &quot;Run&quot;,
-    &quot;Python.picking_state_service.executor&quot;: &quot;Debug&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/home/kali11/PycharmProjects/DJANGO_ERP/documents&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;reference.settingsdialog.project.grazie&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "DefaultHtmlFileTemplate": "HTML File",
+    "Python.account.executor": "Debug",
+    "Python.admin.executor": "Run",
+    "Python.picking_state_service.executor": "Debug",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "main",
+    "last_opened_file_path": "/home/kali11/PycharmProjects/DJANGO_ERP/sales/templates/sales/partials",
+    "settings.editor.selected.configurable": "reference.settingsdialog.project.grazie"
   }
-}</component>
+}]]></component>
   <component name="ReadonlyStatusHandler">
     <option name="SHOW_DIALOG" value="false" />
   </component>
   <component name="RecentsManager">
     <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/sales/templates/sales/partials" />
       <recent name="$PROJECT_DIR$/documents" />
       <recent name="$PROJECT_DIR$/documents/templates/documents/accounting" />
       <recent name="$PROJECT_DIR$/inventory/templates/inventory/stock" />
       <recent name="$PROJECT_DIR$/data_exchange" />
-      <recent name="$PROJECT_DIR$/data_exchange/templates/data_exchange" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
       <recent name="$PROJECT_DIR$/data_exchange/resources/widgets" />
@@ -308,16 +329,6 @@
           <url>file://$PROJECT_DIR$/inventory/views/stock_package/product.py</url>
           <line>161</line>
           <option name="timeStamp" value="82" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/data_exchange/views/imports.py</url>
-          <line>70</line>
-          <option name="timeStamp" value="107" />
-        </line-breakpoint>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/data_exchange/views/imports.py</url>
-          <line>133</line>
-          <option name="timeStamp" value="108" />
         </line-breakpoint>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/data_exchange/importers/mapping_engine.py</url>

@@ -1,0 +1,309 @@
+{% load humanize l10n %}
+{% load querystring %}
+
+<div id="quants-table">
+
+    <form id="physical-inventory-form">
+
+        {% csrf_token %}
+
+        <div class="doc-scroll">
+
+            <table class="doc-table" data-checkbox-table>
+
+                <thead>
+                    <tr>
+
+                        <th class="col-center" style="width:42px">
+                            <input type="checkbox" data-select-all>
+                        </th>
+
+                        <th>
+                            <i class="bi bi-box-seam"></i> Product
+                        </th>
+
+                        <th>
+                            <i class="bi bi-geo-alt"></i> Location
+                        </th>
+
+                        <th class="col-center">
+                            UoM
+                        </th>
+
+                        <th>
+                            Lot / Serial
+                        </th>
+
+                        <th class="col-right">
+                            On Hand
+                        </th>
+
+                        <th class="col-right">
+                            Counted Quantity
+                        </th>
+
+                        <th class="col-right">
+                            Difference
+                        </th>
+
+                        <th class="col-center">
+                            Actions
+                        </th>
+
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for quant in quants %}
+
+                        <tr id="quant-row-{{ quant.id }}">
+
+                            {# Selection #}
+                            <td class="col-center">
+                                <input type="checkbox"
+                                       name="quant_ids"
+                                       value="{{ quant.id }}"
+                                       data-select-row
+                                       data-row-id="{{ quant.id }}">
+                            </td>
+
+                            {# Product #}
+                            <td class="td-primary">
+
+                                <div>{{ quant.product.name }}</div>
+
+                                {% if quant.product.sku %}
+                                    <small class="text-muted">
+                                        [{{ quant.product.sku }}]
+                                    </small>
+                                {% endif %}
+
+                            </td>
+
+                            {# Location #}
+                            <td>
+                                <span>
+                                    <i class="bi bi-geo-alt me-1"></i>
+                                    {{ quant.location.complete_name }}
+                                </span>
+                            </td>
+
+                            {# UoM #}
+                            <td class="col-center">
+                                <span class="badge badge--draft">
+                                    {{ quant.product.uom.name|default:"Pcs" }}
+                                </span>
+                            </td>
+
+                            {# Lot / Serial #}
+                            <td>
+                                {% if quant.lot %}
+                                    <span class="td-mono">
+                                        {{ quant.lot.name }}
+                                    </span>
+                                {% else %}
+                                    <span class="td-dash">—</span>
+                                {% endif %}
+                            </td>
+
+                            {# On Hand #}
+                            <td class="col-right">
+                                <span class="td-amount"
+                                      id="on-hand-{{ quant.id }}">
+                                    {{ quant.quantity|floatformat:2|intcomma }}
+                                </span>
+                            </td>
+
+                            {# Counted Quantity #}
+                            <td class="col-right">
+
+                                <input type="number"
+                                       step="any"
+                                       min="0"
+                                       name="counted_quantity"
+                                       id="counted-{{ quant.id }}"
+                                       class="form-control form-control-sm text-end fw-bold"
+                                       value=""
+                                       data-on-hand="{{ quant.quantity|unlocalize }}">
+
+                                <input type="hidden"
+                                       name="expected_quantity"
+                                       value="{{ quant.quantity|unlocalize }}">
+
+                            </td>
+
+                            {# Difference #}
+                            <td class="col-right">
+                                <span id="diff-{{ quant.id }}"
+                                      class="td-amount text-muted">
+                                    0.00
+                                </span>
+                            </td>
+
+                            {# Apply Adjustment #}
+                            <td class="col-center">
+
+                                <button type="button"
+                                        class="btn btn-secondary btn-sm js-loading-button"
+                                        hx-post="{% url 'inventory:stock_adjustment' quant.id %}"
+                                        hx-target="#inventory-display"
+                                        hx-vals='js:{
+                                            counted_quantity: document.getElementById("counted-{{ quant.id }}").value,
+                                            expected_quantity: "{{ quant.quantity|unlocalize }}"
+                                        }'>
+
+                                    <i class="ti ti-check"></i>
+                                    Apply
+
+                                </button>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="9" class="doc-table__empty">
+
+                                <div class="doc-table__empty-icon">
+                                    <i class="bi bi-box-seam"></i>
+                                </div>
+
+                                <div class="doc-table__empty-title">
+                                    No stock quants found
+                                </div>
+
+                                <div class="doc-table__empty-desc">
+                                    There are no inventory items matching your selected location or search criteria.
+                                </div>
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </form>
+
+    {# Footer: count + pagination #}
+    <div class="doc-footer">
+
+        <small class="doc-footer__count">
+
+            {% if quants.paginator.count %}
+
+                Showing {{ quants.start_index }}–{{ quants.end_index }}
+                of {{ quants.paginator.count }}
+                quant record{{ quants.paginator.count|pluralize }}
+
+            {% else %}
+
+                0 records
+
+            {% endif %}
+
+        </small>
+
+        {% if quants.paginator.num_pages > 1 %}
+
+            <div class="doc-pager">
+
+                {# First + Previous #}
+                {% if quants.has_previous %}
+
+                    <a class="doc-pager__btn doc-pager__btn--arrow"
+                       hx-get="?{% replace_query page=1 source='search' %}"
+                       hx-target="#quants-table"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        <i class="bi bi-chevron-double-left"></i>
+                    </a>
+
+                    <a class="doc-pager__btn doc-pager__btn--arrow"
+                       hx-get="?{% replace_query page=quants.previous_page_number source='search' %}"
+                       hx-target="#quants-table"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+
+                {% else %}
+
+                    <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+                        <i class="bi bi-chevron-double-left"></i>
+                    </span>
+
+                    <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+                        <i class="bi bi-chevron-left"></i>
+                    </span>
+
+                {% endif %}
+
+                {# Page numbers #}
+                {% for num in quants.paginator.page_range %}
+
+                    {% if quants.number == num %}
+
+                        <span class="doc-pager__btn is-active">
+                            {{ num }}
+                        </span>
+
+                    {% elif num > quants.number|add:'-3' and num < quants.number|add:'3' %}
+
+                        <a class="doc-pager__btn"
+                           hx-get="?{% replace_query page=num source='search' %}"
+                           hx-target="#quants-table"
+                           hx-swap="outerHTML"
+                           hx-push-url="true">
+                            {{ num }}
+                        </a>
+
+                    {% endif %}
+
+                {% endfor %}
+
+                {# Next + Last #}
+                {% if quants.has_next %}
+
+                    <a class="doc-pager__btn doc-pager__btn--arrow"
+                       hx-get="?{% replace_query page=quants.next_page_number source='search' %}"
+                       hx-target="#quants-table"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+
+                    <a class="doc-pager__btn doc-pager__btn--arrow"
+                       hx-get="?{% replace_query page=quants.paginator.num_pages source='search' %}"
+                       hx-target="#quants-table"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        <i class="bi bi-chevron-double-right"></i>
+                    </a>
+
+                {% else %}
+
+                    <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+                        <i class="bi bi-chevron-right"></i>
+                    </span>
+
+                    <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true">
+                        <i class="bi bi-chevron-double-right"></i>
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>

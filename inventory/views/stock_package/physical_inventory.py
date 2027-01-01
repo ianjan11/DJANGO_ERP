@@ -5,6 +5,7 @@ from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 
+from core.utils.template_resolver import resolve_template
 from inventory.forms import (
     StockRelocateForm,
     PhysicalAdjustmentForm,
@@ -167,15 +168,11 @@ def physical_inventory_views(request, product_id=None):
     # ---------------------------------------------------------
     # RESPONSE
     # ---------------------------------------------------------
-    if request.headers.get("HX-Request"):
-        return render(
-            request,
-            "inventory/physical_inventory/partials/physical_inventory_partial.html",
-            context,
-        )
-
-    return render(
+    template = resolve_template(
         request,
-        "inventory/physical_inventory/physical_inventory.html",
-        context,
+        search_template="inventory/physical_inventory/partials/physical_inventory_table.html",
+        partial_template="inventory/physical_inventory/partials/physical_inventory_partial.html",
+        main_template="inventory/physical_inventory/physical_inventory.html",
     )
+
+    return render(request, template, context)

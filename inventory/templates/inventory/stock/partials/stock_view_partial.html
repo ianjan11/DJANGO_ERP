@@ -1,8 +1,137 @@
 {% load static %}
-{% load humanize %}
+{% load querystring %}
+{% load export_tags %}
 
+<div class="main-wrapper">
+    <div class="doc-card">
 
-{% block content %}
- {% include 'inventory/stock/partials/product_table.html' %}
-{% endblock %}
+        {# Toolbar remains outside the HTMX swap target #}
+        <form data-toolbar
+              id="product-filters"
+              class="doc-form"
+              hx-get="{% url 'inventory:view_stock' %}"
+              hx-trigger="input changed delay:300ms from:.toolbar-search,
+                          change from:.toolbar-select,
+                          filters:changed"
+              hx-target="#list-display"
+              hx-swap="innerHTML"
+              hx-replace-url="true">
 
+            <div class="doc-toolbar">
+
+                <h5 class="doc-toolbar__title">Products</h5>
+
+                <div class="doc-toolbar__actions">
+
+                    {% include "core/actions.html" with resource_key="products" %}
+
+                    <span class="doc-toolbar__sep"></span>
+
+                    <input type="hidden" name="source" value="search">
+
+                    <div class="doc-search">
+                        <i class="bi bi-search doc-search__icon"></i>
+
+                        <input type="search"
+                               class="doc-search__input toolbar-search"
+                               name="product_search"
+                               placeholder="Search products…"
+                               value="{{ request.GET.product_search }}"
+                               autocomplete="off">
+
+                        <button type="button"
+                                class="toolbar-search-clear"
+                                aria-label="Clear search">
+                            <i class="ti ti-x"></i>
+                        </button>
+                    </div>
+
+                    <details class="doc-filter">
+
+                        <summary class="doc-filter__btn"
+                                 aria-label="Filters"
+                                 title="Filters">
+                            <i class="bi bi-funnel"></i>
+                            <span class="doc-filter__count" hidden></span>
+                        </summary>
+
+                        <div class="doc-filter__panel">
+
+                            <div class="doc-filter__head">
+                                <span>Filter Products</span>
+                            </div>
+
+                            <div class="doc-filter__body">
+
+                                <div class="doc-filter__group">
+                                    <label class="doc-filter__label">Category</label>
+
+                                    <select class="toolbar-select"
+                                            name="product_category">
+                                        <option value="">All Categories</option>
+
+                                        {% for category in category_choices %}
+                                            <option value="{{ category.name }}"
+                                                {% if request.GET.product_category == category.name %}selected{% endif %}>
+                                                {{ category.name }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <div class="doc-filter__group">
+                                    <label class="doc-filter__label">Stock Status</label>
+
+                                    <select class="toolbar-select"
+                                            name="stock_status">
+                                        <option value="">All Stock Status</option>
+
+                                        <option value="ok"
+                                            {% if request.GET.stock_status == "ok" %}selected{% endif %}>
+                                            In Stock
+                                        </option>
+
+                                        <option value="low"
+                                            {% if request.GET.stock_status == "low" %}selected{% endif %}>
+                                            Low Stock
+                                        </option>
+
+                                        <option value="out"
+                                            {% if request.GET.stock_status == "out" %}selected{% endif %}>
+                                            Out of Stock
+                                        </option>
+                                    </select>
+                                </div>
+
+                            </div>
+
+                            <div class="doc-filter__foot">
+                                <button type="button"
+                                        class="doc-filter__reset toolbar-clear-btn">
+                                    <i class="ti ti-x"></i> Clear filters
+                                </button>
+                            </div>
+
+                        </div>
+                    </details>
+
+                    <button type="button"
+                            class="btn btn-primary btn-sm"
+                            hx-get="{% url 'inventory:new_product' %}"
+                            hx-disabled-elt="this"
+                            hx-target="#inventory-display"
+                            hx-push-url="true">
+                        <i class="bi bi-plus-lg"></i> New
+                    </button>
+
+                </div>
+            </div>
+        </form>
+
+        {# Only this area gets replaced #}
+        {% include "inventory/stock/partials/product_table.html" %}
+
+    </div>
+</div>
+
+{% export_modal "products" %}

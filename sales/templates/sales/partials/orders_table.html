@@ -1,183 +1,313 @@
 {% load humanize %}
 {% load querystring %}
 
-<div class="main-wrapper">
+<div class="doc-scroll" id="list-display">
 
-  <div class="doc-card">
+    <table class="doc-table">
 
-    {# ── Header: title + count | search · filter · New ── #}
-    <form data-toolbar id="order-filters" class="doc-form"
-          hx-get="{% url 'sales:sales_orders_list' %}"
-          hx-trigger="input changed delay:500ms from:.toolbar-search, change from:.toolbar-select, filters:changed,change from:.date-select-input"
-          hx-target="#sales-display"
-          hx-replace-url="true">
-
-      <div class="doc-toolbar">
-        <h5 class="doc-toolbar__title">Sales Orders </h5>
-
-        <div class="doc-toolbar__actions">
-
-            <span class="doc-toolbar__sep"></span>
-
-          <div class="doc-search">
-            <i class="bi bi-search doc-search__icon"></i>
-            <input type="text" class="doc-search__input toolbar-search"
-                   name="search_order" placeholder="Search orders…"
-                   value="{{ request.GET.search_order }}" autocomplete="off">
-              <button type="button" class="toolbar-search-clear" aria-label="Clear search">
-      <i class="ti ti-x"></i>
-    </button>
-          </div>
-
-          <details class="doc-filter">
-            <summary class="doc-filter__btn" aria-label="Filters" title="Filters">
-              <i class="bi bi-funnel"></i>
-              <span class="doc-filter__count" hidden></span>
-            </summary>
-            <div class="doc-filter__panel">
-              <div class="doc-filter__head">Filters</div>
-              <div class="doc-filter__body">
-                <div class="doc-filter__group">
-                  <span class="doc-filter__label">Date</span>
-                  {% include "core/date_filters.html" %}
-                </div>
-                <div class="doc-filter__group">
-                  <label class="doc-filter__label" for="f-order-status">Status</label>
-                  <select id="f-order-status" name="order_status" class="toolbar-select">
-                    <option value="">All orders</option>
-                    <option value="DRAFT"     {% if request.GET.order_status == "DRAFT" %}selected{% endif %}>Draft</option>
-                    <option value="CONFIRMED" {% if request.GET.order_status == "CONFIRMED" %}selected{% endif %}>Confirmed</option>
-                    <option value="DONE"      {% if request.GET.order_status == "DONE" %}selected{% endif %}>Done</option>
-                    <option value="CANCELLED" {% if request.GET.order_status == "CANCELLED" %}selected{% endif %}>Cancelled</option>
-                  </select>
-                </div>
-              </div>
-              <div class="doc-filter__foot">
-                <button type="button" class="doc-filter__reset toolbar-clear-btn">
-                  <i class="ti ti-x"></i> Clear filters
-                </button>
-              </div>
-            </div>
-          </details>
-
-          <button type="button" class="btn btn-primary btn-sm"
-                  hx-get="{% url 'sales:sales_order_create' %}" hx-target="#sales-display" hx-push-url="true">
-            <i class="bi bi-plus-lg"></i> New
-          </button>
-        </div>
-      </div>
-    </form>
-
-    {# ── Table ── #}
-    <div class="doc-scroll">
-      <table class="doc-table">
         <thead>
-          <tr>
-            <th><i class="bi bi-hash"></i>Order No</th>
-            <th><i class="bi bi-person"></i>Customer</th>
-            <th><i class="bi bi-calendar3"></i>Date</th>
-            <th class="col-right"><i class="bi bi-cash-stack"></i>Amount</th>
-            <th class="col-center"><i class="bi bi-circle-half"></i>Status</th>
-              <th class="col-center"><i class="bi bi-truck"></i> Delivery Status </th>
+            <tr>
+                <th>
+                    <i class="bi bi-hash"></i> Order No
+                </th>
 
-          </tr>
+                <th>
+                    <i class="bi bi-person"></i> Customer
+                </th>
+
+                <th>
+                    <i class="bi bi-calendar3"></i> Date
+                </th>
+
+                <th class="col-right">
+                    <i class="bi bi-cash-stack"></i> Amount
+                </th>
+
+                <th class="col-center">
+                    <i class="bi bi-circle-half"></i> Status
+                </th>
+
+                <th class="col-center">
+                    <i class="bi bi-truck"></i> Delivery Status
+                </th>
+            </tr>
         </thead>
 
         <tbody>
-          {% for order in orders %}
-          <tr hx-get="{% url 'sales:sales_order_create_or_detail' order.id %}"
-              hx-target="#sales-display"
-              hx-push-url="true">
 
-            <td class="td-mono">{{ order.order_number }}</td>
-            <td class="td-primary"><span class="td-person"><span class="doc-avatar">{{ order.partner.name|slice:":1"|upper }}</span>{{ order.partner.name }}</span></td>
-            <td>{{ order.created_at|date:'M d, Y H:i' }}</td>
-            <td class="col-right">
-              <span class="td-amount">{{ order.currency.symbol }} {{ order.total_amount|floatformat:2|intcomma }}</span>
-            </td>
-            <td class="col-center">
-                {% if order.status == "DRAFT" %}
-          <span class="badge badge--draft"><i class="bi bi-pencil-square"></i> Quotation</span>
-        {% elif order.status == "CONFIRMED" %}
-          <span class="badge badge--completed"><i class="bi bi-check-circle-fill"></i> Confirmed</span>
-        {% elif order.status == "CANCELLED" %}
-          <span class="badge badge--cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
-        {% else %}
-          <span class="badge">{{ order.status }}</span>
-        {% endif %}
-            </td>
+            {% for order in orders %}
 
-              <td class="col-center">
-                {% if order.delivery_status == "NOT_DELIVERED" %}
-          <span class="badge badge--pending"><i class="bi bi-clock"></i> Not Delivered</span>
-        {% elif order.delivery_status == "PARTIALLY_DELIVERED" %}
-          <span class="badge badge--posted"><i class="bi bi-hourglass-split"></i> Partially Delivered</span>
-        {% elif order.delivery_status == "DELIVERED" %}
-          <span class="badge badge--completed"><i class="bi bi-check-circle-fill"></i> Delivered</span>
-        {% elif order.delivery_status == "CANCELLED" %}
-          <span class="badge badge--cancelled"><i class="bi bi-x-circle-fill"></i> Cancelled</span>
-        {% else %}
-          <span class="badge">{{ order.delivery_status }}</span>
-        {% endif %}
-            </td>
+                <tr hx-get="{% url 'sales:sales_order_create_or_detail' order.id %}"
+                    hx-target="#sales-display"
+                    hx-push-url="true">
 
-          </tr>
-          {% empty %}
-          <tr>
-            <td colspan="5" class="doc-table__empty">
-              <div class="doc-table__empty-icon"><i class="bi bi-receipt"></i></div>
-              <div class="doc-table__empty-title">No orders found</div>
-              <div class="doc-table__empty-desc">There are no records matching your current filter criteria.</div>
-            </td>
-          </tr>
-          {% endfor %}
+                    {# Order Number #}
+                    <td class="td-mono">
+                        {{ order.order_number }}
+                    </td>
+
+                    {# Customer #}
+                    <td class="td-primary">
+
+                        {% if order.partner %}
+
+                            <span class="td-person">
+
+                                <span class="doc-avatar">
+                                    {{ order.partner.name|slice:":1"|upper }}
+                                </span>
+
+                                {{ order.partner.name }}
+
+                            </span>
+
+                        {% else %}
+
+                            <span class="td-dash">—</span>
+
+                        {% endif %}
+
+                    </td>
+
+                    {# Date #}
+                    <td>
+                        {{ order.created_at|date:"M d, Y H:i" }}
+                    </td>
+
+                    {# Amount #}
+                    <td class="col-right">
+                        <span class="td-amount">
+                            {{ order.currency.symbol }}
+                            {{ order.total_amount|floatformat:2|intcomma }}
+                        </span>
+                    </td>
+
+                    {# Order Status #}
+                    <td class="col-center">
+
+                        {% if order.status == "DRAFT" %}
+
+                            <span class="badge badge--draft">
+                                <i class="bi bi-pencil-square"></i>
+                                Quotation
+                            </span>
+
+                        {% elif order.status == "CONFIRMED" %}
+
+                            <span class="badge badge--completed">
+                                <i class="bi bi-check-circle-fill"></i>
+                                Confirmed
+                            </span>
+
+                        {% elif order.status == "DONE" %}
+
+                            <span class="badge badge--paid">
+                                <i class="bi bi-check-circle-fill"></i>
+                                Done
+                            </span>
+
+                        {% elif order.status == "CANCELLED" %}
+
+                            <span class="badge badge--cancelled">
+                                <i class="bi bi-x-circle-fill"></i>
+                                Cancelled
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge">
+                                {{ order.status }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    {# Delivery Status #}
+                    <td class="col-center">
+
+                        {% if order.delivery_status == "NOT_DELIVERED" %}
+
+                            <span class="badge badge--pending">
+                                <i class="bi bi-clock"></i>
+                                Not Delivered
+                            </span>
+
+                        {% elif order.delivery_status == "PARTIALLY_DELIVERED" %}
+
+                            <span class="badge badge--posted">
+                                <i class="bi bi-hourglass-split"></i>
+                                Partially Delivered
+                            </span>
+
+                        {% elif order.delivery_status == "DELIVERED" %}
+
+                            <span class="badge badge--completed">
+                                <i class="bi bi-check-circle-fill"></i>
+                                Delivered
+                            </span>
+
+                        {% elif order.delivery_status == "CANCELLED" %}
+
+                            <span class="badge badge--cancelled">
+                                <i class="bi bi-x-circle-fill"></i>
+                                Cancelled
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge">
+                                {{ order.delivery_status }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+            {% empty %}
+
+                <tr>
+                    <td colspan="6" class="doc-table__empty">
+
+                        <div class="doc-table__empty-icon">
+                            <i class="bi bi-receipt"></i>
+                        </div>
+
+                        <div class="doc-table__empty-title">
+                            No orders found
+                        </div>
+
+                        <div class="doc-table__empty-desc">
+                            There are no records matching your current filter criteria.
+                        </div>
+
+                    </td>
+                </tr>
+
+            {% endfor %}
+
         </tbody>
-      </table>
-    </div>
 
-    {# ── Footer: count + pager ── #}
+    </table>
+
+    {# Footer and pagination #}
     <div class="doc-footer">
-      <small class="doc-footer__count">
-        {% if orders.paginator.count %}
-          Showing {{ orders.start_index }}–{{ orders.end_index }}
-          of {{ orders.paginator.count }} order{{ orders.paginator.count|pluralize }}
-        {% else %}0 orders{% endif %}
-      </small>
 
-      {% if orders.paginator.num_pages > 1 %}
-      <div class="doc-pager">
+        <small class="doc-footer__count">
 
-        {% if orders.has_previous %}
-          <a class="doc-pager__btn doc-pager__btn--arrow" hx-get="?{% replace_query page=1 %}"
-             hx-target="#sales-display" hx-swap="innerHTML" hx-push-url="true"><i class="bi bi-chevron-double-left"></i></a>
-          <a class="doc-pager__btn doc-pager__btn--arrow" hx-get="?{% replace_query page=orders.previous_page_number %}"
-             hx-target="#sales-display" hx-swap="innerHTML" hx-push-url="true"><i class="bi bi-chevron-left"></i></a>
-        {% else %}
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true"><i class="bi bi-chevron-double-left"></i></span>
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true"><i class="bi bi-chevron-left"></i></span>
+            {% if orders.paginator.count %}
+
+                Showing {{ orders.start_index }}–{{ orders.end_index }}
+                of {{ orders.paginator.count }}
+                order{{ orders.paginator.count|pluralize }}
+
+            {% else %}
+
+                0 orders
+
+            {% endif %}
+
+        </small>
+
+        {% if orders.paginator.num_pages > 1 %}
+
+            <div class="doc-pager">
+
+                {# First and Previous #}
+                {% if orders.has_previous %}
+
+                    <a class="doc-pager__btn doc-pager__btn--arrow"
+                       hx-get="?{% replace_query page=1 source='search' %}"
+                       hx-target="#list-display"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        <i class="bi bi-chevron-double-left"></i>
+                    </a>
+
+                    <a class="doc-pager__btn doc-pager__btn--arrow"
+                       hx-get="?{% replace_query page=orders.previous_page_number source='search' %}"
+                       hx-target="#list-display"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+
+                {% else %}
+
+                    <span class="doc-pager__btn doc-pager__btn--arrow"
+                          aria-disabled="true">
+                        <i class="bi bi-chevron-double-left"></i>
+                    </span>
+
+                    <span class="doc-pager__btn doc-pager__btn--arrow"
+                          aria-disabled="true">
+                        <i class="bi bi-chevron-left"></i>
+                    </span>
+
+                {% endif %}
+
+                {# Page numbers #}
+                {% for num in orders.paginator.page_range %}
+
+                    {% if orders.number == num %}
+
+                        <span class="doc-pager__btn is-active">
+                            {{ num }}
+                        </span>
+
+                    {% elif num > orders.number|add:'-3' and num < orders.number|add:'3' %}
+
+                        <a class="doc-pager__btn"
+                           hx-get="?{% replace_query page=num source='search' %}"
+                           hx-target="#list-display"
+                           hx-swap="outerHTML"
+                           hx-push-url="true">
+                            {{ num }}
+                        </a>
+
+                    {% endif %}
+
+                {% endfor %}
+
+                {# Next and Last #}
+                {% if orders.has_next %}
+
+                    <a class="doc-pager__btn doc-pager__btn--arrow"
+                       hx-get="?{% replace_query page=orders.next_page_number source='search' %}"
+                       hx-target="#list-display"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+
+                    <a class="doc-pager__btn doc-pager__btn--arrow"
+                       hx-get="?{% replace_query page=orders.paginator.num_pages source='search' %}"
+                       hx-target="#list-display"
+                       hx-swap="outerHTML"
+                       hx-push-url="true">
+                        <i class="bi bi-chevron-double-right"></i>
+                    </a>
+
+                {% else %}
+
+                    <span class="doc-pager__btn doc-pager__btn--arrow"
+                          aria-disabled="true">
+                        <i class="bi bi-chevron-right"></i>
+                    </span>
+
+                    <span class="doc-pager__btn doc-pager__btn--arrow"
+                          aria-disabled="true">
+                        <i class="bi bi-chevron-double-right"></i>
+                    </span>
+
+                {% endif %}
+
+            </div>
+
         {% endif %}
 
-        {% for num in orders.paginator.page_range %}
-          {% if orders.number == num %}
-            <span class="doc-pager__btn is-active">{{ num }}</span>
-          {% elif num > orders.number|add:'-3' and num < orders.number|add:'3' %}
-            <a class="doc-pager__btn" hx-get="?{% replace_query page=num %}"
-               hx-target="#sales-display" hx-swap="innerHTML" hx-push-url="true">{{ num }}</a>
-          {% endif %}
-        {% endfor %}
-
-        {% if orders.has_next %}
-          <a class="doc-pager__btn doc-pager__btn--arrow" hx-get="?{% replace_query page=orders.next_page_number %}"
-             hx-target="#sales-display" hx-swap="innerHTML" hx-push-url="true"><i class="bi bi-chevron-right"></i></a>
-          <a class="doc-pager__btn doc-pager__btn--arrow" hx-get="?{% replace_query page=orders.paginator.num_pages %}"
-             hx-target="#sales-display" hx-swap="innerHTML" hx-push-url="true"><i class="bi bi-chevron-double-right"></i></a>
-        {% else %}
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true"><i class="bi bi-chevron-right"></i></span>
-          <span class="doc-pager__btn doc-pager__btn--arrow" aria-disabled="true"><i class="bi bi-chevron-double-right"></i></span>
-        {% endif %}
-      </div>
-      {% endif %}
     </div>
 
-  </div>
 </div>
