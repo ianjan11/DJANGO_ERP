@@ -477,15 +477,15 @@ def resolve_barcode(code, company=None):
         return None, None
     scoped = lambda qs: qs.filter(company=company) if company else qs
 
-    obj = scoped(Product.objects.filter(barcode=code, active=True)).first()
+    obj = scoped(Product.objects.filter(barcode=code)).first()
     if obj:
         return 'product', obj
 
-    obj = scoped(ProductPackaging.objects.filter(barcode=code, active=True)).first()
+    obj = scoped(ProductPackaging.objects.filter(barcode=code)).first()
     if obj:
         return 'packaging', obj
 
-    obj = scoped(StockLocation.objects.filter(barcode=code, active=True)).first()
+    obj = scoped(StockLocation.objects.filter(barcode=code)).first()
     if obj:
         return 'location', obj
 

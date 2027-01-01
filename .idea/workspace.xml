@@ -4,7 +4,22 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="45b7f3c0-8f21-4351-bbe9-0251d494e96a" name="Changes" comment="" />
+    <list default="true" id="45b7f3c0-8f21-4351-bbe9-0251d494e96a" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/SM_SYSTEM/settings/development.py" beforeDir="false" afterPath="$PROJECT_DIR$/SM_SYSTEM/settings/development.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/SM_SYSTEM/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/SM_SYSTEM/urls.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/core/templates/core/actions.html" beforeDir="false" afterPath="$PROJECT_DIR$/core/templates/core/actions.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_exchange/importers/base.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_exchange/importers/base.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/data_exchange/resources/inventory/product.py" beforeDir="false" afterPath="$PROJECT_DIR$/data_exchange/resources/inventory/product.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/models/product.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/models/product.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/stock/opening_stock.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/stock/opening_stock.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/stock/partials/opening_stock_partial.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/stock/partials/opening_stock_partial.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/templates/inventory/stock/partials/product_table.html" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/templates/inventory/stock/partials/product_table.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/urls.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/views/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/views/__init__.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/views/stock_package/product.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/views/stock_package/product.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/inventory/views/stock_package/stock.py" beforeDir="false" afterPath="$PROJECT_DIR$/inventory/views/stock_package/stock.py" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -73,11 +88,11 @@
       <recent name="$PROJECT_DIR$/data_exchange/templates/data_exchange" />
     </key>
     <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/data_exchange/resources/widgets" />
       <recent name="$PROJECT_DIR$/inventory/services/stock_picking_document_service" />
       <recent name="$PROJECT_DIR$/documents/templates/documents/accounting" />
       <recent name="$PROJECT_DIR$/documents/templates/documents" />
       <recent name="$PROJECT_DIR$/documents" />
-      <recent name="$PROJECT_DIR$/documents/services" />
     </key>
   </component>
   <component name="SharedIndexes">
@@ -369,6 +384,11 @@
           <url>file://$PROJECT_DIR$/sales/views/orders_updates.py</url>
           <line>148</line>
           <option name="timeStamp" value="127" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/inventory/views/stock_package/product.py</url>
+          <line>38</line>
+          <option name="timeStamp" value="128" />
         </line-breakpoint>
       </breakpoints>
       <default-breakpoints>

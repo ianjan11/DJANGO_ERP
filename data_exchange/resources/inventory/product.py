@@ -1,7 +1,5 @@
 from decimal import Decimal
-
 from import_export import fields
-
 from accounting.models import Tax
 from data_exchange.exceptions import ExportError
 from data_exchange.importers.mixins import BlankToNullMixin
@@ -12,6 +10,7 @@ from data_exchange.resources.widgets.product_widgets import (
     SystemUomWidget,
 )
 from inventory.models import Product
+from django.core.exceptions import FieldDoesNotExist
 
 _PRODUCT_FIELDS = (
     "sku", "name", "barcode", "description", "product_type", "category",
@@ -29,6 +28,7 @@ class ProductResource(BlankToNullMixin, CompanyResource):
     category = fields.Field(
         column_name="category", attribute="category",
         widget=CompanyCategoryWidget(),
+
     )
     uom = fields.Field(
         column_name="uom", attribute="uom", widget=SystemUomWidget(),
@@ -156,3 +156,16 @@ class ProductResource(BlankToNullMixin, CompanyResource):
         super().before_save_instance(instance, row, **kwargs)
         if instance.pk is None and instance.default_price is None:
             instance.default_price = Decimal("0.00")
+
+    def import_field(self, field, instance, row, *args, **kwargs):
+        value = row.get(field.column_name)
+        if field.column_name in row and (value is None or str(value).strip() == ""):
+            try:
+                model_field = instance._meta.get_field(field.attribute)
+            except FieldDoesNotExist:
+                model_field = None
+            # Blank cell on a required column: keep the current value
+            # (or the model default for a new product).
+            if model_field and not model_field.null and not model_field.many_to_many:
+                return
+        super().import_field(field, instance, row, *args, **kwargs)

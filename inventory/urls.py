@@ -32,7 +32,8 @@ urlpatterns = [
    path('inventory/product/<int:product_id>/', views.product_detail_view, name='stock_detail'),
    path('inventory/product/new/', views.get_empty_product_form, name='new_product'),
    path('inventory/product/create/', views.create_product_view, name='create_product'),
-   path('inventory/product/<int:product_id>/edit/', views.edit_product_view, name='edit_product'),
+    path('inventory/product/delete/', views.delete_product_view, name='delete_product'),
+    path('inventory/product/<int:product_id>/edit/', views.edit_product_view, name='edit_product'),
 
    path('inventory/configurations/categories/', views.categories_view, name='view_categories'),
    path('inventory/configurations/category/<int:category_id>/', views.category_detail_view, name='category_detail'),

@@ -7,7 +7,7 @@ from .pickings.picking_details import (picking_create_or_detail_view, cancel_pic
                                        picking_received_qty)
 
 from inventory.views.stock_package.product import (create_product_view, edit_product_view,
-                                                   get_empty_product_form,product_detail_view)
+                                                   get_empty_product_form,product_detail_view, delete_product_view)
 from inventory.views.stock_package.stock import stock_view
 from .charts import stock_view_charts
 from .invetory_dashboard import inventory_dashboard

@@ -35,10 +35,18 @@
     </li>
 
     <li class="dx-menu__section">
-      <button type="button" class="dropdown-item dx-menu__item dx-menu__item--danger">
-        <i class="bi bi-trash"></i>
-        <span>Delete</span>
-      </button>
+      <button
+    type="button"
+    class="dropdown-item dx-menu__item dx-menu__item--danger"
+    hx-post="{{ delete_url }}"
+    hx-include="[data-checkbox-table] input[name='ids']:checked"
+    hx-target="closest .module-display"
+    hx-swap="innerHTML"
+    hx-confirm="Delete selected records?"
+>
+    <i class="bi bi-trash"></i>
+    <span>Delete  </span>
+</button>
     </li>
 
   </ul>

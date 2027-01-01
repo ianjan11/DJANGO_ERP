@@ -1,7 +1,25 @@
 
 <div class="main-wrapper">
 
-  <div class="doc-card">
+  <div class="doc-toolbar">
+    <div>
+      <h5 class="doc-toolbar__title">Opening Stock</h5>
+      <small class="text-muted">Initialize inventory already owned by your company.</small>
+    </div>
+
+    <div class="doc-toolbar__actions">
+      <div class="doc-search">
+        <i class="bi bi-search doc-search__icon"></i>
+        <input type="text" id="opening-stock-search"
+               class="doc-search__input toolbar-search"
+               placeholder="Search products…">
+        <button type="button" class="toolbar-search-clear is-visible" aria-label="Clear search">
+          <i class="ti ti-x"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
 
     <form id="opening-stock-form"
           method="post"
@@ -13,23 +31,6 @@
       {% csrf_token %}
 
       {{ formset.management_form }}
-
-      {# Header #}
-      <div class="doc-toolbar">
-
-        <div>
-          <h5 class="doc-toolbar__title">
-            Opening Stock
-          </h5>
-
-          <small class="text-muted">
-            Initialize inventory already owned by your company.
-          </small>
-        </div>
-
-
-      </div>
-
 
       {# Formset table #}
       <div class="doc-scroll">

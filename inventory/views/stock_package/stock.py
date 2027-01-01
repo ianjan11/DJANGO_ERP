@@ -144,6 +144,8 @@ def stock_view(request):
         "products": page_obj,
         "category_choices": category_choices,
         "permissions": _inventory_permissions(request),
+        "delete_url": reverse("inventory:delete_product"),
+
     }
 
     # ---------------------------------------------------------

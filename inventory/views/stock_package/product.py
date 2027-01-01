@@ -417,3 +417,89 @@ def edit_product_view(request, product_id):
     )
 
 
+
+
+
+# ---------------------------------------------------------------------------
+# DELETE PRODUCT
+# ---------------------------------------------------------------------------
+
+from django.db import transaction
+from django.db.models.deletion import ProtectedError
+from django.core.exceptions import ValidationError
+
+
+@login_required
+@require_POST
+def delete_product_view(request):
+    require_inventory_permission(
+        request,
+        "inventory.change_product",
+    )
+
+    message = "Products deleted successfully."
+
+    try:
+        with transaction.atomic():
+
+            raw_ids = list(dict.fromkeys(
+                request.POST.getlist("ids")
+            ))
+
+            if not raw_ids:
+                return htmx_error(
+                    request,
+                    "Select at least one product to delete.",
+                )
+
+
+            # Resolve and lock all selected products first.
+            products = [
+                load_product(
+                    p_id,
+                    request,
+                    for_update=True,
+                )
+                for p_id in raw_ids
+            ]
+
+            # Delete individually to preserve model delete behaviour.
+            for product in products:
+                product.delete()
+
+    except ProtectedError:
+        return htmx_error(
+            request,
+            "One or more products cannot be deleted because they are referenced by existing records.",
+        )
+
+    except ValidationError as e:
+        errors = (
+            e.message_dict
+            if hasattr(e, "message_dict")
+            else {"__all__": e.messages}
+        )
+
+        return htmx_error(request, errors)
+
+    except Exception:
+        logger.exception(
+            "Unexpected error occurred during product deletion"
+        )
+
+        return htmx_error(
+            request,
+            "Failed to delete products due to an internal server error.",
+        )
+
+    return htmx_success(
+        request,
+        message,
+        redirect_url=reverse("inventory:view_stock"),
+        target="#inventory-display",
+
+    )
+
+
+
+

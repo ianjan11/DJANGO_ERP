@@ -1,9 +1,11 @@
 """Shared importer contract. Subclass once per importable model."""
 import logging
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 from django.core.exceptions import ValidationError  # add to imports
 import tablib
+from import_export.widgets import ForeignKeyWidget
 from django.db.models import UniqueConstraint
 from django.db.models.functions import Lower
 from django.core.exceptions import FieldDoesNotExist, ObjectDoesNotExist
@@ -399,14 +401,43 @@ class BaseImporter:
         i = number - 1
         return prepared.row_numbers[i] if 0 <= i < len(prepared.row_numbers) else number + 1
 
+    @contextmanager
+    def _cached_lookups(self):
+        """
+        Query each distinct foreign key value once per run, not once per row.
+        The cache is dropped afterwards, so a dry run never leaks into a real one.
+        Assumes a lookup depends only on the cell value, not on other columns.
+        """
+        widgets = [f.widget for f in self.resource.fields.values()
+                   if isinstance(f.widget, ForeignKeyWidget)]
+
+        def cached(lookup):
+            cache = {}
+
+            def get(value, row, **kwargs):
+                if value not in cache:
+                    cache[value] = lookup(value, row, **kwargs)
+                return cache[value]
+
+            return get
+
+        for widget in widgets:
+            widget.get_instance_by_lookup_fields = cached(widget.get_instance_by_lookup_fields)
+        try:
+            yield
+        finally:
+            for widget in widgets:
+                widget.__dict__.pop("get_instance_by_lookup_fields", None)
+
     def _run(self, prepared, dry_run):
-        result = self.resource.import_data(
-            prepared.dataset,
-            dry_run=dry_run,
-            raise_errors=False,
-            use_transactions=True,
-            user=self.user,
-        )
+        with self._cached_lookups():
+            result = self.resource.import_data(
+                prepared.dataset,
+                dry_run=dry_run,
+                raise_errors=False,
+                use_transactions=True,
+                user=self.user,
+            )
         errors = []
 
 

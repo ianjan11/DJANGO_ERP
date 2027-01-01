@@ -63,4 +63,30 @@
     document.getElementById("id_items-TOTAL_FORMS").value = rows.length;
 }
 </script>
+
+<script>
+document.addEventListener("input", e => {
+    if (e.target.id !== "opening-stock-search") return;
+
+    const query = e.target.value.trim().toLowerCase();
+
+    document.querySelectorAll(".opening-stock-row").forEach(row => {
+        const option = row.querySelector('select[name$="-product"]')?.selectedOptions[0];
+        // Hide only lines whose selected product doesn't match.
+        row.hidden = Boolean(option?.value) && !option.textContent.toLowerCase().includes(query);
+    });
+});
+
+document.addEventListener("click", e => {
+    if (!e.target.closest(".toolbar-search-clear")) return;
+
+    const search = document.getElementById("opening-stock-search");
+    if (!search) return;
+
+    search.value = "";
+    search.dispatchEvent(new Event("input", { bubbles: true }));  // re-run the filter
+    search.focus();
+});
+</script>
+
 {% endblock %}
