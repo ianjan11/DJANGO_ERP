@@ -1,4 +1,6 @@
 from decimal import Decimal
+
+from django.db.models import Sum
 from import_export import fields
 from accounting.models import Tax
 from data_exchange.exceptions import ExportError
@@ -9,7 +11,7 @@ from data_exchange.resources.widgets.product_widgets import (
     CompanyCategoryWidget,
     SystemUomWidget,
 )
-from inventory.models import Product
+from inventory.models import Product, StockMove, StockLocation, StockQuant
 from django.core.exceptions import FieldDoesNotExist
 
 _PRODUCT_FIELDS = (
@@ -20,7 +22,10 @@ _PRODUCT_FIELDS = (
     "is_active",          # NOTE: Product has no is_active field, see end
     "sales_taxes",
     "purchase_taxes",
+    "on_hand", "reserved", "available", "counted_qty",
+
 )
+
 
 
 class ProductResource(BlankToNullMixin, CompanyResource):
@@ -35,6 +40,15 @@ class ProductResource(BlankToNullMixin, CompanyResource):
     )
     uom_po = fields.Field(
         column_name="uom_po", attribute="uom_po", widget=SystemUomWidget(),
+    )
+
+    on_hand = fields.Field(column_name="on_hand", readonly=True)
+    reserved = fields.Field(column_name="reserved", readonly=True)
+    available = fields.Field(column_name="available", readonly=True)
+
+    counted_qty = fields.Field(
+        column_name="counted_qty",
+        readonly=True,
     )
 
     class Meta:
@@ -67,6 +81,10 @@ class ProductResource(BlankToNullMixin, CompanyResource):
         "volume": "Volume",
         "sales_taxes": "Sales Taxes",
         "purchase_taxes": "Purchase Taxes",
+        "on_hand": "On Hand",
+        "reserved": "Reserved",
+        "available": "Available",
+        "counted_qty": "Counted Quantity",
     }
 
     EXPORT_FIELD_PERMISSIONS = {
@@ -125,6 +143,30 @@ class ProductResource(BlankToNullMixin, CompanyResource):
                        "sales_invoicing_method", "return_invoicing_method"],
             "format": "xlsx",
         },
+
+        "stock": {
+            "label": "Stock Levels",
+            "fields": [
+                "sku", "name", "category", "uom",
+                "on_hand", "reserved", "available",
+            ],
+            "format": "xlsx",
+        },
+
+        "stock_counting": {
+            "label": "Physical Stock Count",
+            "fields": [
+                "sku",
+                "name",
+                "category",
+                "uom",
+                "on_hand",
+                "counted_qty",
+                "reserved",
+                "available",
+            ],
+            "format": "xlsx",
+        },
     }
 
     DEFAULT_EXPORT_TEMPLATE = "all"
@@ -134,6 +176,7 @@ class ProductResource(BlankToNullMixin, CompanyResource):
             raise ValueError("An active company is required.")
         super().__init__(*args, company=company, **kwargs)
         self.selected_export_fields = selected_export_fields
+        self.company = company
 
         self.fields["category"].widget.company = company
         # self.fields is a per-instance copy, so this is safe per request.
@@ -141,6 +184,8 @@ class ProductResource(BlankToNullMixin, CompanyResource):
             self.fields[name].widget = CompanyManyToManyWidget(
                 Tax, company, field="name"
             )
+
+
 
     def get_export_order(self):
         if self.selected_export_fields is None:
@@ -169,3 +214,35 @@ class ProductResource(BlankToNullMixin, CompanyResource):
             if model_field and not model_field.null and not model_field.many_to_many:
                 return
         super().import_field(field, instance, row, *args, **kwargs)
+
+
+    def before_export(self, queryset, *args, **kwargs):
+        super().before_export(queryset, *args, **kwargs)
+        ids = [p.pk for p in queryset]
+
+        def totals(qs):
+            rows = qs.values("product_id").annotate(total=Sum("quantity"))
+            return {r["product_id"]: r["total"] for r in rows.order_by()}
+
+        self._on_hand = totals(StockQuant.objects.filter(
+            product_id__in=ids, company=self.company,
+            location__company=self.company,
+            location__usage=StockLocation.Usage.INTERNAL,
+        ))
+        self._reserved = totals(StockMove.objects.filter(
+            product_id__in=ids, status__in=StockMove.ACTIVE_STATUSES,
+            source_location__company=self.company,
+            source_location__usage=StockLocation.Usage.INTERNAL,
+        ))
+
+    def dehydrate_on_hand(self, product):
+        return self._on_hand.get(product.pk, Decimal("0"))
+
+    def dehydrate_reserved(self, product):
+        return self._reserved.get(product.pk, Decimal("0"))
+
+    def dehydrate_available(self, product):
+        return self.dehydrate_on_hand(product) - self.dehydrate_reserved(product)
+
+    def dehydrate_counted_qty(self, product):
+        return None
