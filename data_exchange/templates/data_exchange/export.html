@@ -91,6 +91,22 @@
 
           </div>
 
+
+            <div>
+  <span class="dx-group__label" id="ExportScopeLabel">Rows</span>
+  <div class="dx-seg" role="radiogroup" aria-labelledby="ExportScopeLabel">
+    <input class="dx-seg__input" type="radio" name="scope" value="selected" id="ExportScopeSelected" checked>
+    <label class="dx-seg__label" for="ExportScopeSelected">
+      <span class="dx-seg__dot"></span> Selected rows
+    </label>
+
+    <input class="dx-seg__input" type="radio" name="scope" value="all" id="ExportScopeAll">
+    <label class="dx-seg__label" for="ExportScopeAll">
+      <span class="dx-seg__dot"></span> All {{ label }}
+    </label>
+  </div>
+</div>
+
           {# ── Format + save as template ── #}
           <div class="dx-row">
 

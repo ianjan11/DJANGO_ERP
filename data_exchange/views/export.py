@@ -210,18 +210,35 @@ def export_view(request, resource_key):
     allowed = allowed_export_fields(request.user, company, resource_cls)
 
     # rows
-    raw_ids = list(dict.fromkeys(request.POST.getlist("ids")))
-    if not raw_ids:
-        return htmx_error(request, "Select at least one row to export.")
-    if len(raw_ids) > ExportService.MAX_ROWS:
-        return htmx_error(
-            request, f"Export is limited to {ExportService.MAX_ROWS} rows."
-        )
-    try:
-        pk_field = model._meta.pk
-        ids = list(dict.fromkeys(pk_field.to_python(i) for i in raw_ids))
-    except (ValidationError, ValueError, TypeError):
-        return htmx_error(request, "Invalid selection.")
+    # rows
+    scope = request.POST.get("scope", "selected")
+    queryset = model.objects.filter(company=company)
+
+    if scope == "selected":
+        raw_ids = list(dict.fromkeys(request.POST.getlist("ids")))
+        if not raw_ids:
+            return htmx_error(request, "Select at least one row to export.")
+        if len(raw_ids) > ExportService.MAX_ROWS:
+            return htmx_error(
+                request, f"Export is limited to {ExportService.MAX_ROWS} rows."
+            )
+        try:
+            pk_field = model._meta.pk
+            ids = list(dict.fromkeys(pk_field.to_python(i) for i in raw_ids))
+        except (ValidationError, ValueError, TypeError):
+            return htmx_error(request, "Invalid selection.")
+
+        queryset = queryset.filter(pk__in=ids)
+        # Same message for foreign and non-existent ids: no tenant probing.
+        if queryset.count() != len(ids):
+            logger.warning(
+                "Export rejected, ids not in company | company=%s | user=%s | "
+                "resource=%s | requested=%s",
+                company.pk, request.user.pk, resource_key, len(ids),
+            )
+            return htmx_error(request, "Some selected rows are unavailable.")
+    elif scope != "all":
+        return htmx_error(request, "Invalid export scope.")
 
     # fields: keep the user's order, drop unknown / duplicate / forbidden
     fields = []
@@ -236,21 +253,11 @@ def export_view(request, resource_key):
         return htmx_error(request, "Unsupported file type.")
 
     queryset = (
-        model.objects
-        .filter(company=company, pk__in=ids)
+        queryset
         .select_related(*config.get("select_related", ()))
-        .prefetch_related(*config.get("prefetch_related", ()))   # taxes etc.
+        .prefetch_related(*config.get("prefetch_related", ()))
         .order_by(*config.get("ordering", ("pk",)))
     )
-
-    # Same message for foreign and non-existent ids: no tenant probing.
-    if queryset.count() != len(ids):
-        logger.warning(
-            "Export rejected, ids not in company | company=%s | user=%s | "
-            "resource=%s | requested=%s",
-            company.pk, request.user.pk, resource_key, len(ids),
-        )
-        return htmx_error(request, "Some selected rows are unavailable.")
 
     resource = resource_cls(company=company, selected_export_fields=fields)
 
@@ -333,3 +340,6 @@ def export_download(request, token):
 
     except (signing.BadSignature, KeyError, OSError, ValueError):
         raise Http404("Export file is unavailable.")
+
+
+
